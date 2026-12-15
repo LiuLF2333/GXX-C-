@@ -33,8 +33,8 @@ Assert(images.Requests[0].Effect == TColorEffect.ceGrayScale, "grayscale2 render
 Assert(images.Requests[1].Effect == TColorEffect.ceNone && images.Requests[2].Effect == TColorEffect.ceNone,
     "grayscale2 does not tint either body effect");
 
-// Even when the primary target effect is disabled by its config, recognizers in Saying
-// still receive their configured effect. Those extra effects keep Delphi's nil MagOwner.
+// The Delphi target-config gate encloses Saying processing. With target effects disabled,
+// recognizers in Saying do not receive effects.
 var magicConfig = new TClientCustomMonsterConfig();
 var attack = magicConfig.AttackConfigs[0];
 attack.Fly_StartIndex = -1;
@@ -55,8 +55,28 @@ runtime.MagicSelf = magicActor;
 runtime.SceneActors[22] = new TActor { CurrX = 2, CurrY = 3 };
 runtime.SceneActors[23] = new TActor { CurrX = 4, CurrY = 5 };
 magicActor.Run();
+
+Assert(runtime.Effects.OfType<TCustomMonTargetEffect>().Count() == 0,
+    "Saying effects are skipped when the Delphi target-config gate is disabled");
+
+// With a valid target effect configuration, Saying IDs resolve and receive effects.
+attack.Target_StartIndex = 7;
+attack.Target_PlayCount = 2;
+var configuredMagicActor = new CustomActor(magicConfig)
+{
+    Appearance = 0,
+    UseMagic = true,
+    CurEffectFrame = 0,
+    SpellFrame = 1,
+    CurMagic = new TUseMagicInfo { EffectNumber = -ClientActorConstants.Attack01 },
+    TargetRecog = 999,
+    Saying = "22, 23"
+};
+runtime.Effects.Clear();
+runtime.MagicSelf = configuredMagicActor;
+configuredMagicActor.Run();
 Assert(runtime.Effects.OfType<TCustomMonTargetEffect>().Count() == 2,
-    "Saying effects are created while the primary target effect is disabled");
+    "Saying effects are created when the Delphi target-config gate is enabled");
 Assert(runtime.Effects.OfType<TCustomMonTargetEffect>().All(effect => effect.MagOwner is null),
     "Saying effects preserve the Delphi nil MagOwner");
 

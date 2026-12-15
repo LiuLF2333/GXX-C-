@@ -541,11 +541,11 @@ public class CustomActor : Actor
             bool playTarget = (config.Target_StartIndex >= 0 || config.Target_StartIndex2 >= 0) &&
                               config.Target_PlayCount > 0 &&
                               (!config.Target_KeepPlay || config.Target_KeepTime == 0);
-            TGameImages? targetImages = config.Target_File >= 0 && config.Target_File < EffectImageList.Count
-                ? (TGameImages)EffectImageList.Objects[config.Target_File]!
-                : WMonImages.Images[Appearance];
             if (playTarget)
             {
+                TGameImages? targetImages = config.Target_File >= 0 && config.Target_File < EffectImageList.Count
+                    ? (TGameImages)EffectImageList.Objects[config.Target_File]!
+                    : WMonImages.Images[Appearance];
                 TActor? target = PlayScene.FindActor(TargetRecog);
                 if (target != null)
                 {
@@ -576,14 +576,13 @@ public class CustomActor : Actor
                     if (!found)
                         AddTargetEffect(config, targetImages, target, assignOwner: true);
                 }
-            }
-
-            foreach (long targetId in ParseDelimitedInt64(Saying))
-            {
-                if (targetId == 0) continue;
-                TActor? extraTarget = PlayScene.FindActor(targetId);
-                if (extraTarget != null)
-                    AddTargetEffect(config, targetImages, extraTarget, assignOwner: false);
+                foreach (long targetId in ParseDelimitedInt64(Saying))
+                {
+                    if (targetId == 0) continue;
+                    TActor? extraTarget = PlayScene.FindActor(targetId);
+                    if (extraTarget != null)
+                        AddTargetEffect(config, targetImages, extraTarget, assignOwner: false);
+                }
             }
             return;
         }
