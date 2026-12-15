@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\LogDataServer\LDShare.cs" />
+    <Compile Include="staged\LogDataServer\LogManage.cs" />
+    <Compile Update="staged\LogDataServer\LogManage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="staged\LogDataServer\LogManage.Designer.cs" />
+    <Compile Include="staged\LogDataServer\FileSearchPool.cs" />
+    <Compile Include="staged\LogDataServer\LogDataMain.cs" />
+    <Compile Include="staged\LogDataServer\RecoveredSlices\LogManagePathPolicy.cs" />
+    <Compile Include="staged\LogDataServer\RecoveredSlices\SearchActionPolicy.cs" />
+    <Compile Include="staged\LogDataServer\uFrmRemoteQuerySetting.cs" />
+    <Compile Include="staged\LogDataServer\uFrmRemoteQuerySetting.Designer.cs" />
+    <Compile Update="staged\LogDataServer\uFrmRemoteQuerySetting.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="staged\LogDataServer\uFrmRemoteQuerySetting.Designer.cs">
+      <DependentUpon>uFrmRemoteQuerySetting.cs</DependentUpon>
+    </Compile>
+    <Compile Include="staged\LogDataServer\RecoveredSlices\Wave9_027_RemoteQueryDeleteSelectionPolicy.cs" />
+    <Compile Include="staged\LogDataServer\RecoveredSlices\Wave9_052_ThreadPoolLifecyclePolicy.cs" />
+    <Compile Include="staged\LogDataServer\RecoveredSlices\SearchLogEncoding.cs" />
+    <Compile Include="staged\LogDataServer\uFastFileStream.cs" />
+  </ItemGroup>
+</Project>

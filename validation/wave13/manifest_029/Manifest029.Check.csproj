@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <Compile Include="../../../staged/GameCenter/ParadoxDataSet.cs" Link="ParadoxDataSet.cs" />
+    <Compile Include="../../../staged/GameCenter/uSqliteDB.cs" Link="uSqliteDB.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/DesUtils.cs" Link="ClientDatBuilder.DesUtils.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/GxxClientData.cs" Link="GxxClientData.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/GxxCrypto.cs" Link="GxxCrypto.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/UnitDes.cs" Link="UnitDes.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/UnitHash.cs" Link="UnitHash.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/ZlibEx.cs" Link="ZlibEx.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

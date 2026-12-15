@@ -1,0 +1,124 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GameOfGeeM2.CSharp</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.Foundation</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Common\AESUtils.cs" />
+    <Compile Include="staged\Common\Base64.cs" />
+    <Compile Include="staged\Common\EDcode.cs" />
+    <Compile Include="staged\Common\DesUnit.cs" />
+    <Compile Include="staged\Common\CheckUnit.cs" />
+    <Compile Include="staged\Common\SqliteCreateTableSql.cs" />
+    <Compile Include="staged\Common\MsSqlCreateTableSql.cs" />
+    <Compile Include="staged\Common\MySqlCreateTableSql.cs" />
+    <Compile Include="staged\Common\HUtil32.cs" />
+    <Compile Include="staged\Common\HardInfo.cs" />
+    <Compile Include="staged\Common\EncodingHelper.cs" />
+    <Compile Include="staged\Common\MemoryStreamEx.cs" />
+    <Compile Include="staged\Common\SDK.cs" />
+    <Compile Include="staged\Common\MudUtil.cs" />
+    <Compile Include="staged\Common\IniFilesEx.cs" />
+    <Compile Include="staged\Common\MemoryIniFiles.cs" />
+    <Compile Include="staged\Common\HashList.cs" />
+    <Compile Include="staged\Common\DES.cs" />
+    <Compile Include="staged\Common\EncryptUnit.cs" />
+    <Compile Include="staged\Common\EncryptUnit_LF.cs" />
+    <Compile Include="staged\Common\MD5Util.cs" />
+    <Compile Include="staged\Common\HashTable.cs" />
+    <Compile Include="staged\Common\HashObjList.cs" />
+    <Compile Include="staged\Common\HashUnit.cs" />
+    <Compile Include="staged\Common\UnitHash.cs" />
+    <Compile Include="staged\Common\RLEUnit.cs" />
+    <Compile Include="staged\Common\MapFiles.cs" />
+    <Compile Include="staged\Common\Share.cs" />
+    <Compile Include="staged\Common\Common.cs" />
+    <Compile Include="staged\Common\DragFromShell.cs" />
+    <Compile Include="staged\Common\UpdateCommon.cs" />
+    <Compile Include="staged\Common\MemoryModuleDef.cs" />
+    <Compile Include="staged\Common\Grobal2.cs" />
+    <Compile Include="staged\Common\Grobal2.Helpers.cs" />
+    <Compile Include="staged\Common\UnitDes.cs" />
+    <Compile Include="staged\Common\UnitExpCalc.cs" />
+    <Compile Include="staged\Common\UnitPath.cs" />
+    <Compile Include="staged\Common\PathFind.cs" />
+    <Compile Include="staged\Common\VersionHelper.cs" />
+    <Compile Include="staged\GameCenter\ParadoxConv.cs" />
+    <Compile Include="staged\Launcher\ClientDatBuilder\DesUtils.cs" />
+    <Compile Include="staged\Launcher\ClientDatBuilder\UnitDes.cs" />
+    <Compile Include="staged\Launcher\ClientDatBuilder\GxxClientData.cs" />
+    <Compile Include="staged\Launcher\ClientDatBuilder\ZlibEx.cs" />
+    <Compile Include="staged\LoginGate\DesUtils.cs" />
+    <Compile Include="staged\LoginGate\EDcode.cs" />
+    <Compile Include="staged\MircroServer\vendor\crypto\AESUtils.cs" />
+    <Compile Include="staged\MircroServer\vendor\crypto\DesUtils.cs" />
+    <Compile Include="staged\MircroServer\vendor\crypto\UnitDes.cs" />
+    <Compile Include="staged\MircroServer\DelphiSource\uQqwryLookup.cs" />
+    <Compile Include="staged\MircroServer\DelphiSource\uPakPwd.cs" />
+    <Compile Include="staged\MircroServer\DelphiSource\uCacheBuild.cs" />
+    <Compile Include="staged\MircroServer\DelphiSource\uPortListener.cs" />
+    <Compile Include="staged\M2Engine\DesUtils.cs" />
+    <Compile Include="staged\M2Engine\Forms\uFrmCombatPowerAddVar.cs" />
+    <Compile Include="staged\M2Engine\RecoveredSlices\Wave8_037_CombatPowerVariableNamePolicy.cs" />
+    <Compile Include="staged\M2Engine\Forms\dlgReplaceText.cs" />
+    <Compile Include="staged\M2Engine\Forms\GameCommand.cs" />
+    <Compile Include="staged\M2Engine\M2Share.cs" />
+    <Compile Include="staged\M2Engine\ItemEffects.cs" />
+    <Compile Include="staged\M2Engine\RecoveredSlices\Wave6ItemEffectsSaveFailurePolicy.cs" />
+    <Compile Include="staged\M2Engine\ItemRules.cs" />
+    <Compile Include="staged\M2Engine\PathFind.cs" />
+    <Compile Include="staged\M2Engine\PathFind_Hero.cs" />
+    <Compile Include="staged\M2Engine\PathFindClient.cs" />
+    <Compile Include="staged\M2Engine\MagicIntervalUtils.cs" />
+    <Compile Include="staged\M2Engine\StringListHelper.cs" />
+    <Compile Include="staged\M2Engine\ObjGame.cs" />
+    <Compile Include="staged\M2Engine\NoticeM.cs" />
+    <Compile Include="staged\M2Engine\uMagicACUtils.cs" />
+    <Compile Include="staged\M2Engine\StruckDamageAbsorbUtils.cs" />
+    <Compile Include="staged\M2Engine\UserCmds.cs" />
+    <Compile Include="staged\M2Engine\Forms\dlgConfirmReplace.cs" />
+    <Compile Include="staged\M2Engine\RecoveredSlices\ScriptEditorSearchSelectionPolicy.cs" />
+    <Compile Include="staged\M2Engine\Forms\GroupItemSkillPowerConfig.cs" />
+    <Compile Include="staged\M2Engine\Forms\AttackSabukWallConfig.cs" />
+    <Compile Include="staged\M2Engine\Forms\GlobaSession.cs" />
+    <Compile Include="staged\M2Engine\Forms\ConfigMonGen.cs" />
+    <Compile Include="staged\M2Engine\RecoveredSlices\ConfigMonGenLockPolicy.cs" />
+    <Compile Include="staged\M2Engine\Forms\uFrmUserShopView.cs" />
+    <Compile Include="staged\M2Engine\RecoveredHandlers\Wave8_065_UserShopViewDelphiTextPolicy.cs" />
+    <Compile Include="staged\M2Engine\Forms\uFrmItemDropLog.cs" />
+    <Compile Include="staged\M2Engine\Forms\ViewSession.cs" />
+    <Compile Include="staged\M2Engine\GroupItems.cs" />
+    <Compile Include="staged\M2Engine\RecoveredSlices\Wave9_083_GroupItemNameComparisonPolicy.cs" />
+    <Compile Include="staged\M2Engine\GrobalItemRecords.cs" />
+    <Compile Include="staged\M2Engine\M2DataCommon.cs" />
+    <Compile Include="staged\M2Engine\UserShopDB_Old.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\DesUtils.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\DesNew2.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\ParadoxConv.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\Grobal2_Ex.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmGameSpeed.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmSafeFilter.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\uBuffer.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpTcpServer.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RunGatePluginInterface.cs" />
+    <Compile Include="staged\Client-HGE\ReadResources\DesUtils.cs" />
+    <Compile Include="staged\Client-HGE\ReadResources\GameImages.cs" />
+    <Compile Include="staged\Client-HGE\StringHashMap.cs" />
+    <Compile Include="staged\Client-HGE\ReadResources\Wzl.cs" />
+    <Compile Include="staged\Client-HGE\ReadResources\Wis.cs" />
+    <Compile Include="staged\Client-HGE\ReadResources\WisGameImageArchive.cs" />
+    <Compile Include="staged\Client-HGE\PathFind.cs" />
+    <Compile Include="staged\Client-HGE\MapUnit.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\Main.cs" />
+    <Compile Include="staged\TcpListServer\ServerListData.cs" />
+  </ItemGroup>
+</Project>
+

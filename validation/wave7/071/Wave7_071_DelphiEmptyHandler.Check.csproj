@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MicroServer/RecoveredHandlers/Wave7_062_UpdateGateLegacyButton1Click.cs" Link="Wave7_062_UpdateGateLegacyButton1Click.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../MircroServer/ports/uMirUpdateGate/TfrmMain.btn1Click.pas" Link="TfrmMain.btn1Click.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uMirUpdateGate.dfm" Link="uMirUpdateGate.dfm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

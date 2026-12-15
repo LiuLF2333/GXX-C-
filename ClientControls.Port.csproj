@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GameOfGeeM2.CSharp.ClientHge.DxComponent</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.ClientControls</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Client-HGE\DxComponent\DxCoreContracts.cs" />
+    <Compile Include="staged\Client-HGE\ClientSdkUiLoader.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DXConsts.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\StreamClipbrd.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxControlClpbrd.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxLine.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxComponents.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxImageButton.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxImageForm.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxMagicBall.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxMainBottomForm.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxPageControl.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxGroupAttackProgress.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxLabel.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\Wave9_028_DxLabelImageIndexAssignPolicy.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxSwitchButton.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\GfxFonts.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxComboBox.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\Wave9_044_DxComboBoxTextViewportPolicy.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\AsphyreTimer.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DIB.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxCanvas.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxCanvas.DefaultPalette.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxControlBehavior.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxControls.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxEdit.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxImageEdit.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxImageGrid.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxImageProgress.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxMemo.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxPopupMenu.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxSexPanel.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\DxTrackBar.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\GuiManage.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\LoginDlg.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\Wave9_019_LoginDlgPathTrimPolicy.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\Main.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\Magnetic.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\Objects.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\Share.cs" />
+    <Compile Include="staged\M2Engine\RecoveredSlices\Wave9_083_GroupItemNameComparisonPolicy.cs" />
+    <Compile Include="staged\Client-HGE\DxComponent\Structure.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\Wave9_097_DxImageButtonMarkupComparisonPolicy.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\Wave9_099_DelphiImageMarkupFieldsPolicy.cs" />
+    <Compile Include="staged\Client-HGE\DxImageButtonEx.cs" />
+    <Compile Include="staged\Client-HGE\LoadDxControl.cs" />
+    <Compile Include="staged\Client-HGE\LoadDxControlEx.cs" />
+  </ItemGroup>
+</Project>

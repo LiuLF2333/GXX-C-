@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Foundation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="staged\DBServer\uFrmMain.cs" />
+    <Compile Include="staged\DBServer\DbServerMainForm.Designer.cs" />
+    <Compile Update="staged\DBServer\uFrmMain.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="staged\DBServer\DbServerMainForm.Designer.cs"><DependentUpon>uFrmMain.cs</DependentUpon></Compile>
+    <Compile Include="staged\DBServer\Setting.cs" />
+    <Compile Include="staged\DBServer\DbServerSettingForm.Designer.cs" />
+    <Compile Update="staged\DBServer\Setting.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="staged\DBServer\DbServerSettingForm.Designer.cs"><DependentUpon>Setting.cs</DependentUpon></Compile>
+    <Compile Include="staged\DBServer\CreateChr.cs" />
+    <Compile Include="staged\DBServer\CreateId.cs" />
+    <Compile Include="staged\DBServer\RecoveredSlices\Wave9_003_CreateChrInputPolicy.cs" />
+    <Compile Include="staged\DBServer\AddrEdit.cs" />
+    <Compile Include="staged\DBServer\DBShare.cs" />
+    <Compile Include="staged\DBServer\RouteEdit.cs" />
+    <Compile Include="staged\DBServer\RouteManage.cs" />
+    <Compile Include="staged\DBServer\SelectClient.cs" />
+    <Compile Include="staged\DBServer\ServerClient.cs" />
+    <Compile Include="staged\DBServer\uRunGateList.cs" />
+    <Compile Include="staged\DBServer\PlugIn.cs" />
+    <Compile Include="staged\DBServer\RecoveredHandlers\Wave8_041_PluginEntryTrimPolicy.cs" />
+    <Compile Include="staged\DBServer\FDBexpl.cs" />
+    <Compile Include="staged\DBServer\RecoveredSlices\Wave9_063_AutoCleanClockSamplingPolicy.cs" />
+    <Compile Include="staged\DBServer\IDSocCli.cs" />
+    <Compile Include="staged\DBServer\Ranking.cs" />
+    <Compile Include="staged\DBServer\RecoveredSlices\Wave9_056_ManualRankingRefreshPolicy.cs" />
+    <Compile Include="staged\DBServer\MySqlRoleDB.cs" />
+    <Compile Include="staged\DBServer\HumanExportMySqlDataSource.cs" />
+    <Compile Include="staged\DBServer\HumanExportSqliteDataSource.cs" />
+    <Compile Include="staged\DBServer\DbServerRuntimeComposition.cs" />
+    <Compile Include="staged\DBServer\DbServerSqliteRuntimeFactory.cs" />
+    <Compile Include="staged\DBServer\HumanExportMenuAdapter.cs" />
+    <Compile Include="staged\DBServer\DbServerSelectGateDialogAdapter.cs" />
+    <Compile Include="staged\DBServer\SqliteRoleDB.cs" />
+    <Compile Include="staged\DBServer\uFrmHumanExport.cs" />
+    <Compile Include="staged\DBServer\uFrmRoleDataEdit.cs" />
+    <Compile Include="staged\DBServer\uFrmRoleDataEdit.Designer.cs" />
+    <Compile Update="staged\DBServer\uFrmRoleDataEdit.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="staged\DBServer\uFrmRoleDataEdit.Designer.cs"><DependentUpon>uFrmRoleDataEdit.cs</DependentUpon></Compile>
+    <Compile Include="staged\DBServer\TestSelGate.cs" />
+    <Compile Include="staged\DBServer\RoleDB.cs" />
+  </ItemGroup>
+</Project>

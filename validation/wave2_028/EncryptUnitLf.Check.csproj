@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/Common/EncryptUnit_LF.cs" />
+    <Compile Include="../../staged/Common/UnitDes.cs" />
+    <Compile Include="../../staged/Common/Base64.cs" />
+    <Compile Include="../../staged/Common/EDcode.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

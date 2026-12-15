@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/M2Engine/M2Share.cs" Link="M2Share.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/DummyPathMovementPolicy.cs" Link="DummyPathMovementPolicy.cs" />
+    <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

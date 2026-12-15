@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0465</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/Bass/Bass.cs" Link="Bass.cs" />
+    <Compile Include="../../../staged/Client-HGE/Bass/BassSound.cs" Link="BassSound.cs" />
+    <Compile Include="../../../staged/Client-HGE/Bass/DLLLoader.cs" Link="DLLLoader.cs" />
+    <Compile Include="../../../staged/Client-HGE/CheckProcessModules.cs" Link="CheckProcessModules.cs" />
+    <Compile Include="../../../staged/Client-HGE/clEvent.cs" Link="clEvent.cs" />
+    <Compile Include="../../../staged/Client-HGE/ClFunc.cs" Link="ClFunc.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

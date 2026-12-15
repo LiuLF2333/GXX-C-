@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxCoreContracts.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageForm.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageGrid.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageProgress.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxLabel.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxLine.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxMagicBall.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_028_DxLabelImageIndexAssignPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Support.cs" />
+  </ItemGroup>
+</Project>

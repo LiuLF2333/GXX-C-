@@ -1,0 +1,11 @@
+<Project>
+  <ItemGroup>
+    <!-- Microsoft.Data.Sqlite 10.0.0 resolves SQLitePCLRaw.lib.e_sqlite3 2.1.11,
+         which bundles SQLite older than 3.50.2 (CVE-2025-6965). Keep all local
+         SQLite apps and validators on the compatible .NET 10 provider line and
+         use the current SQLitePCLRaw 3.x bundle with SQLite 3.53.4+. -->
+    <PackageReference Update="Microsoft.Data.Sqlite" Version="10.0.4" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5"
+                      Condition="'$(DisableSharedSqliteBundle)' != 'true'" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/RunGate-NewIOCP2/uFrmProcessBlacklist.cs" Link="uFrmProcessBlacklist.cs" />
+    <Compile Include="../../staged/RunGate-NewIOCP2/RecoveredSlices/Wave9_016_ProcessBlacklistPopupPolicy.cs" Link="Wave9_016_ProcessBlacklistPopupPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../staged/RunGate-NewIOCP2/GateShare.cs" Link="GateShare.cs" />
+    <Compile Include="../../staged/RunGate-NewIOCP2/EDcode.cs" Link="EDcode.cs" />
+    <Compile Include="../../staged/MircroServer/vendor/crypto/DesUtils.cs" Link="DesUtils.cs" />
+    <Compile Include="../../staged/MircroServer/vendor/crypto/UnitDes.cs" Link="UnitDes.cs" />
+    <Compile Include="../../staged/MircroServer/vendor/crypto/AESUtils.cs" Link="AESUtils.cs" />
+    <Compile Include="../../staged/RunGate-NewIOCP2/DesNew2.cs" Link="DesNew2.cs" />
+    <Compile Include="../../staged/RunGate-NewIOCP2/DesUtils.cs" Link="GateDesUtils.cs" />
+  </ItemGroup>
+</Project>

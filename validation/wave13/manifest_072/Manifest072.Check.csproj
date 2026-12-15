@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MicroServer/uCacheFile.cs" Link="uCacheFile.cs" />
+    <Compile Include="../../../staged/MicroServer/uDirWalk.cs" Link="uDirWalk.cs" />
+    <Compile Include="../../../staged/MicroServer/uFrmAddProtectFile.cs" Link="uFrmAddProtectFile.cs" />
+    <Compile Include="../../../staged/MicroServer/uFrmAddProtectFileIndex.cs" Link="uFrmAddProtectFileIndex.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uCacheFile.pas" Link="uCacheFile.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uDirWalk.pas" Link="uDirWalk.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmAddProtectFile.pas" Link="uFrmAddProtectFile.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmAddProtectFile.ports.pas" Link="uFrmAddProtectFile.ports.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmAddProtectFileIndex.pas" Link="uFrmAddProtectFileIndex.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

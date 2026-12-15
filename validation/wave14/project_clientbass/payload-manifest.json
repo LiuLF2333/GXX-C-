@@ -1,0 +1,10 @@
+{
+  "bassPayload": {
+    "compressedLength": 97778,
+    "compressedSha256": "378C0BEB6E8684A872372FC3B84D9F081B2B42C5C55FF4811D827B7E86E6BDF8",
+    "uncompressedLength": 100408,
+    "uncompressedSha256": "5CE72179B327B79AF31A1824430AB6F86E3A6ED46D858E0A799B6B65999D5E0E",
+    "peMachine": "I386",
+    "provenance": "BassDllFiles.pas compressed resource; metadata only; never load or execute"
+  }
+}

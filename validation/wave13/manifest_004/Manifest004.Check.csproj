@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/DrawScrn.cs" Link="DrawScrn.cs" />
+    <Compile Include="../../../staged/Client-HGE/DropItemsMgr.cs" Link="DropItemsMgr.cs" />
+    <Compile Include="../../../staged/Client-HGE/uDropItemEffectList.cs" Link="uDropItemEffectList.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/AsphyreTimer.cs" Link="AsphyreTimer.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DIB.cs" Link="DIB.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxCanvas.cs" Link="DxCanvas.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxCanvas.DefaultPalette.cs" Link="DxCanvas.DefaultPalette.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

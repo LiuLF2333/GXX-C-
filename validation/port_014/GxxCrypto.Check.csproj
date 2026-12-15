@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../staged/Launcher/ClientDatBuilder/GxxCrypto.cs" Link="GxxCrypto.cs" />
+    <Compile Include="../../staged/Launcher/ClientDatBuilder/UnitDes.cs" Link="UnitDes.cs" />
+    <Compile Include="../../staged/Launcher/ClientDatBuilder/DesUtils.cs" Link="DesUtils.cs" />
+    <Compile Include="../../staged/Launcher/ClientDatBuilder/ZlibEx.cs" Link="ZlibEx.cs" />
+    <Compile Include="../../staged/MircroServer/vendor/crypto/UnitDes.cs" Link="ReferenceUnitDes.cs" />
+  </ItemGroup>
+</Project>

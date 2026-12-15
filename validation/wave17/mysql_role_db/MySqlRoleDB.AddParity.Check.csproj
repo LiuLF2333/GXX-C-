@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/DBServer/MySqlRoleDB.cs" Link="MySqlRoleDB.cs" />
+    <Compile Include="../../../staged/DBServer/HumanExportMySqlDataSource.cs" Link="HumanExportMySqlDataSource.cs" />
+    <Compile Include="../../../staged/DBServer/uFrmHumanExport.cs" Link="uFrmHumanExport.cs" />
+    <Compile Include="../../../staged/DBServer/RoleDB.cs" Link="RoleDB.cs" />
+    <Compile Include="../../../staged/DBServer/DBShare.cs" Link="DBShare.cs" />
+  </ItemGroup>
+</Project>

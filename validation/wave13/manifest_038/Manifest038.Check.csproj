@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/LoginSrv/EditUserInfo.cs" Link="EditUserInfo.cs" />
+    <Compile Include="../../../staged/LoginSrv/FAccountView.cs" Link="FAccountView.cs" />
+    <Compile Include="../../../staged/LoginSrv/FrmFindId.cs" Link="FrmFindId.cs" />
+    <Compile Include="../../../staged/LoginSrv/FrmFindUserIdForm.Designer.cs" Link="FrmFindUserIdForm.Designer.cs" />
+    <Compile Include="../../../staged/LoginSrv/EditUserInfo.Designer.cs" Link="EditUserInfo.Designer.cs" />
+    <Compile Include="../../../staged/LoginSrv/GateSet.cs" Link="GateSet.cs" />
+    <Compile Include="../../../staged/LoginSrv/GrobalSession.cs" Link="GrobalSession.cs" />
+    <Compile Include="../../../staged/LoginSrv/LSShare.cs" Link="LSShare.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave8_085_GateSetTrimPolicy.cs" Link="Wave8_085_GateSetTrimPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredHandlers/Wave8_073_EditUserInfoDelphiTextPolicy.cs" Link="Wave8_073_EditUserInfoDelphiTextPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_018_FindAccountInputPolicy.cs" Link="Wave9_018_FindAccountInputPolicy.cs" />
+    <None Include="../../../../LoginSrv/EditUserInfo.pas" Link="EditUserInfo.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/EditUserInfo.dfm" Link="EditUserInfo.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/FAccountView.pas" Link="FAccountView.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/FAccountView.dfm" Link="FAccountView.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/FrmFindId.pas" Link="FrmFindId.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/FrmFindId.dfm" Link="FrmFindId.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/GateSet.pas" Link="GateSet.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/GateSet.dfm" Link="GateSet.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/GrobalSession.pas" Link="GrobalSession.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/GrobalSession.dfm" Link="GrobalSession.dfm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

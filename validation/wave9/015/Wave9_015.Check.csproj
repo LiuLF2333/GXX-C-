@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/SelGate/RecoveredSlices/Wave9_015_OutOfConnectionMessagePolicy.cs" />
+    <Compile Include="../../../staged/Common/ServerProtocolConstants.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../SelGate/Misc.pas" Link="SelGateMisc.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/Misc.cs" Link="Misc.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

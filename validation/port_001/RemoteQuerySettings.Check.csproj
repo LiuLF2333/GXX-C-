@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/LogDataServer/uFrmRemoteQuerySetting.cs" />
+    <Compile Include="../../staged/LogDataServer/uFrmRemoteQuerySetting.Designer.cs" />
+    <Compile Include="../../staged/LogDataServer/RecoveredSlices/Wave9_027_RemoteQueryDeleteSelectionPolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

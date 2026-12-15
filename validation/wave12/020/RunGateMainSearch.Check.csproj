@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RecoveredHandlers/Wave8_077_DelphiSysUtilsTrimPolicy.cs" Link="Wave8_077_DelphiSysUtilsTrimPolicy.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RecoveredSlices/RunGateMainSearchPolicy.cs" Link="RunGateMainSearchPolicy.cs" />
+  </ItemGroup>
+</Project>

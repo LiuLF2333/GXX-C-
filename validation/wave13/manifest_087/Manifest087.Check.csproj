@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/LoginGate/SimpleClass.cs" Link="LoginGate.SimpleClass.cs" />
+    <Compile Include="../../../staged/SelGate/SimpleClass.cs" Link="SelGate.SimpleClass.cs" />
+    <Compile Include="../../../staged/LoginGate/SyncObj.cs" Link="LoginGate.SyncObj.cs" />
+    <Compile Include="../../../staged/SelGate/SyncObj.cs" Link="SelGate.SyncObj.cs" />
+    <Compile Include="../../../staged/LoginGate/ThreadPool.cs" Link="LoginGate.ThreadPool.cs" />
+    <Compile Include="../../../staged/SelGate/ThreadPool.cs" Link="SelGate.ThreadPool.cs" />
+    <Compile Include="../../../staged/Client-HGE/WinSock2.cs" Link="Client-HGE.WinSock2.cs" />
+    <Compile Include="../../../staged/LoginGate/WinSock2.cs" Link="LoginGate.WinSock2.cs" />
+    <Compile Include="../../../staged/SelGate/WinSock2.cs" Link="SelGate.WinSock2.cs" />
+    <Compile Include="../../../staged/TcpListServer/ServerListData.cs" Link="TcpListServer.ServerListData.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/SimpleClass.pas" Link="SimpleClass.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/SyncObj.pas" Link="SyncObj.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/ThreadPool.pas" Link="ThreadPool.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/WinSock2.pas" Link="WinSock2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../TcpListServer/DelphiSource/ServerListData.pas" Link="ServerListData.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

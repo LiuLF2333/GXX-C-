@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/LoginGate/ThreadPool.cs" Link="LoginGate.ThreadPool.cs" />
+    <Compile Include="../../../staged/SelGate/ThreadPool.cs" Link="SelGate.ThreadPool.cs" />
+    <Compile Include="../../../staged/LoginGate/uDep.cs" Link="LoginGate.uDep.cs" />
+    <Compile Include="../../../staged/LoginGate/WinSock2.cs" Link="LoginGate.WinSock2.cs" />
+    <Compile Include="../../../staged/SelGate/WinSock2.cs" Link="SelGate.WinSock2.cs" />
+    <Compile Include="../../../staged/Client-HGE/WinSock2.cs" Link="Client-HGE.WinSock2.cs" />
+    <Compile Include="../../../staged/LoginSrv/AccountDB.cs" Link="LoginSrv.AccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/BasicSet.cs" Link="LoginSrv.BasicSet.cs" />
+    <Compile Include="../../../staged/LoginSrv/LSShare.cs" Link="LoginSrv.LSShare.cs" />
+    <Compile Include="../../../staged/Common/HUtil32.cs" Link="Common.HUtil32.cs" />
+    <Compile Include="../../../staged/LoginSrv/SqliteAccountDB.cs" Link="LoginSrv.SqliteAccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/MySqlAccountDB.cs" Link="LoginSrv.MySqlAccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/LoginAccountUpdateValidationPolicy.cs" Link="LoginSrv.LoginAccountUpdateValidationPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_093_MySqlAccountMissOutputPolicy.cs" Link="LoginSrv.Wave9_093_MySqlAccountMissOutputPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../LoginGate/ThreadPool.pas" Link="DelphiLoginGate_ThreadPool.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/uDep.pas" Link="DelphiLoginGate_uDep.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/WinSock2.pas" Link="DelphiLoginGate_WinSock2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/AccountDB.pas" Link="DelphiLoginSrv_AccountDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/BasicSet.pas" Link="DelphiLoginSrv_BasicSet.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/BasicSet.dfm" Link="DelphiLoginSrv_BasicSet.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/LMain.pas" Link="DelphiLoginSrv_LMain.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/WinSock2.pas" Link="DelphiSelGate_WinSock2.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

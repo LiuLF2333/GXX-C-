@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/SelGate/IOCPTypeDef.cs" Link="SelGate.IOCPTypeDef.cs" />
+    <Compile Include="../../../staged/LoginGate/IOCPTypeDef.cs" Link="LoginGate.IOCPTypeDef.cs" />
+    <Compile Include="../../../staged/SelGate/IPAddrFilter.cs" Link="SelGate.IPAddrFilter.cs" />
+    <Compile Include="../../../staged/LoginGate/LogManager.cs" Link="LoginGate.LogManager.cs" />
+    <Compile Include="../../../staged/SelGate/MemPool.cs" Link="SelGate.MemPool.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/IOCPManager.pas" Link="SelGate.IOCPManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/IOCPTypeDef.pas" Link="SelGate.IOCPTypeDef.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/IPAddrFilter.pas" Link="SelGate.IPAddrFilter.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/LogManager.pas" Link="SelGate.LogManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/MemPool.pas" Link="SelGate.MemPool.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/IOCPManager.cs" Link="SelGate.IOCPManager.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginGate/IOCPManager.cs" Link="LoginGate.IOCPManager.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/IOCPTypeDef.cs" Link="SelGate.IOCPTypeDef.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginGate/IOCPTypeDef.cs" Link="LoginGate.IOCPTypeDef.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/IPAddrFilter.cs" Link="SelGate.IPAddrFilter.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginGate/LogManager.cs" Link="LoginGate.LogManager.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/MemPool.cs" Link="SelGate.MemPool.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

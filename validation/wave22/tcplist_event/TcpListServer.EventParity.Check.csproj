@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/TcpListServer/uMainForm.cs" Link="uMainForm.cs" />
+    <Compile Include="../../../staged/TcpListServer/ServerListData.cs" Link="ServerListData.cs" />
+    <Compile Include="../../../staged/TcpListServer/TcpServer.cs" Link="TcpServer.cs" />
+    <Compile Include="../../../staged/TcpListServer/WinSRWLock.cs" Link="WinSRWLock.cs" />
+    <Compile Include="../../../staged/TcpListServer/RecoveredSlices/TcpListServerPortPolicy.cs" Link="TcpListServerPortPolicy.cs" />
+    <Compile Include="../../../staged/TcpListServer/RecoveredSlices/Wave7ServerPortChangePolicy.cs" Link="Wave7ServerPortChangePolicy.cs" />
+    <Compile Include="../../../staged/TcpListServer/RecoveredHandlers/Wave7_095_MaxSilenceTimeChange.cs" Link="Wave7_095_MaxSilenceTimeChange.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

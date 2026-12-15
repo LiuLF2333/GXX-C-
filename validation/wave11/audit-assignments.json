@@ -1,0 +1,3180 @@
+{
+  "sourceFiles": 439,
+  "chunkSize": 5.0,
+  "tasks": [
+    {
+      "id": "001",
+      "files": [
+        {
+          "source": "Client-HGE\\Actor.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Actor.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\AsyncCalls.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\AsyncCalls.cs",
+            "CSharpPort\\staged\\M2Engine\\AsyncCalls.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\AsyncCalls.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\AxeMon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\AxeMon.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\Bass\\Bass.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Bass\\Bass.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\Bass\\BassDllFiles.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Bass\\BassDllFiles.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "002",
+      "files": [
+        {
+          "source": "Client-HGE\\Bass\\BassSound.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Bass\\BassSound.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\Bass\\DLLLoader.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Bass\\DLLLoader.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\CheckProcessModules.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\CheckProcessModules.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\clEvent.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\clEvent.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ClFunc.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ClFunc.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "003",
+      "files": [
+        {
+          "source": "Client-HGE\\ClientBuff.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ClientBuff.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ClMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ClMain.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ClMain20230516.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ClMain20230516.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\CustomActor.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\CustomActor.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DepUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DepUtils.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "004",
+      "files": [
+        {
+          "source": "Client-HGE\\DrawScrn.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DrawScrn.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DropItemsMgr.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DropItemsMgr.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\AsphyreTimer.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\AsphyreTimer.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DIB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DIB.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxCanvas.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxCanvas.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "005",
+      "files": [
+        {
+          "source": "Client-HGE\\DxComponent\\DxComboBox.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxComboBox.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxComponents.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxComponents.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DXConsts.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DXConsts.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxControlClpbrd.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxControlClpbrd.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxControls.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxControls.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "006",
+      "files": [
+        {
+          "source": "Client-HGE\\DxComponent\\DxEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxEdit.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxGroupAttackProgress.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxGroupAttackProgress.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxImageButton.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxImageButton.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxImageEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxImageEdit.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxImageForm.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxImageForm.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "007",
+      "files": [
+        {
+          "source": "Client-HGE\\DxComponent\\DxImageGrid.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxImageGrid.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxImageProgress.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxImageProgress.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxLabel.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxLabel.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxLine.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxLine.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxMagicBall.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxMagicBall.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "008",
+      "files": [
+        {
+          "source": "Client-HGE\\DxComponent\\DxMainBottomForm.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxMainBottomForm.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxMemo.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxMemo.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxPageControl.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxPageControl.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxPopupMenu.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxPopupMenu.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DxSexPanel.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxSexPanel.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "009",
+      "files": [
+        {
+          "source": "Client-HGE\\DxComponent\\DxSwitchButton.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxSwitchButton.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\DXTrackBar.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\DxTrackBar.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\GfxFonts.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\GfxFonts.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\GuiManage.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\GuiManage.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\LoginDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\LoginDlg.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "010",
+      "files": [
+        {
+          "source": "Client-HGE\\DxComponent\\Magnetic.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\Magnetic.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\Main.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\Main.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\Objects.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\Objects.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\Share.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\Share.cs",
+            "CSharpPort\\staged\\Common\\Share.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxComponent\\StreamClipbrd.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\StreamClipbrd.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "011",
+      "files": [
+        {
+          "source": "Client-HGE\\DxComponent\\Structure.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\Structure.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\DxImageButtonEx.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxImageButtonEx.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GameConfig\\GameConfigDlgs.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GameConfigDlgs.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GameConfig\\Mir\\MirConfigDlg.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "Client-HGE\\GameConfig\\MirJSY\\JSYConfigDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GameConfig\\MirJSY\\JSYConfigDlg.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "012",
+      "files": [
+        {
+          "source": "Client-HGE\\GameConfig\\MirReturn\\MirReturnConfigDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GameConfig\\MirReturnConfigDlg.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GameConfig\\Mirs\\MirsConfigDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GameConfig\\Mirs\\MirsConfigDlg.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GlobalString-加密前备份.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "Client-HGE\\GlobalString.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GlobalString.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GUI\\Mir\\HeroWindowsDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\Mir\\HeroWindowsDlg.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "013",
+      "files": [
+        {
+          "source": "Client-HGE\\GUI\\Mir\\Mir176WindowsDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\Mir\\Mir176WindowsDlg.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GUI\\Mir\\Mir185WindowsDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\Mir\\Mir185WindowsDlg.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GUI\\Mir\\MirNewUI205Dlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\Mir\\MirNewUI205Dlg.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GUI\\Mir\\MirSequelDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\Mir\\MirSequelDlg.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "014",
+      "files": [
+        {
+          "source": "Client-HGE\\GUI\\NewStateWin\\StateWindows.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\NewStateWin\\StateWindows.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\GUI\\Share\\FState.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\Share\\FState.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\HerbActor.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\HerbActor.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\IECache.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\IECache.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\imm.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\imm.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "015",
+      "files": [
+        {
+          "source": "Client-HGE\\IntroScn.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\IntroScn.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\LanguagesDEPfix.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\LanguagesDEPfix.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\LoadDxControl.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\LoadDxControl.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\LoadDxControlEx.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\LoadDxControlEx.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\LogHelper.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\LogHelper.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "016",
+      "files": [
+        {
+          "source": "Client-HGE\\Login.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Login.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\magiceff.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\MagicEff.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\MagicImageOffset.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\MagicImageOffset.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\MapUnit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\MapUnit.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\Mpeg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Mpeg.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "017",
+      "files": [
+        {
+          "source": "Client-HGE\\MsCTF.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\MsCTF.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\MShare.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\MShare.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\NearActorHintEffect.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\NearActorHintEffect.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\NPCFormDeBug.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\NPCFormDeBug.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\PathFind.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\PathFind.cs",
+            "CSharpPort\\staged\\M2Engine\\PathFind.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "018",
+      "files": [
+        {
+          "source": "Client-HGE\\PlayScn.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\PlayScn.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\PlugIn\\PlugEngine.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\PlugIn\\PlugEngine.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\Progress.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\Progress.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\QRCode\\DelphiZXIngQRCode.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\QRCode\\DelphiZXIngQRCode.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ReadResources\\DesUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\DesUtils.cs",
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\DesUtils.cs",
+            "CSharpPort\\staged\\LoginGate\\DesUtils.cs",
+            "CSharpPort\\staged\\M2Engine\\DesUtils.cs",
+            "CSharpPort\\staged\\MircroServer\\vendor\\crypto\\DesUtils.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\DesUtils.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "019",
+      "files": [
+        {
+          "source": "Client-HGE\\ReadResources\\GameImages.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\GameImages.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ReadResources\\Pak.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\Pak.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ReadResources\\Uib.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\Uib.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ReadResources\\Wil.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\Wil.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\ReadResources\\Wis.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\Wis.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "020",
+      "files": [
+        {
+          "source": "Client-HGE\\ReadResources\\Wzl.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\Wzl.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\SDK.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Common\\SDK.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\SoundUtil.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\SoundUtil.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\StringHashMap.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\StringHashMap.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\uAntiPlug.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\uAntiPlug.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "021",
+      "files": [
+        {
+          "source": "Client-HGE\\uDropItemEffectList.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\uDropItemEffectList.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\uExceptionStruct.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\uExceptionStruct.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\uFrmNGItemEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\uFrmNGItemEdit.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\UpdateEngine.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\UpdateEngine.cs"
+          ]
+        },
+        {
+          "source": "Client-HGE\\uWeatherEffectDef.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\uWeatherEffectDef.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "022",
+      "files": [
+        {
+          "source": "Client-HGE\\WinSock2.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\WinSock2.cs",
+            "CSharpPort\\staged\\LoginGate\\WinSock2.cs",
+            "CSharpPort\\staged\\SelGate\\WinSock2.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\AddrEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\AddrEdit.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\CreateChr.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\CreateChr.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\CreateId.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\CreateId.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\DBShare.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\DBShare.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "023",
+      "files": [
+        {
+          "source": "DBServer\\FDBexpl.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\FDBexpl.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\IDSocCli.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\IDSocCli.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\MySqlRoleDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\MySqlRoleDB.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\PlugIn.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\PlugIn.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\Ranking.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\Ranking.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "024",
+      "files": [
+        {
+          "source": "DBServer\\RoleDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\RoleDB.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\RouteEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\RouteEdit.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\RouteManage.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\RouteManage.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\SelectClient.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\SelectClient.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\ServerClient.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\ServerClient.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "025",
+      "files": [
+        {
+          "source": "DBServer\\Setting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\Setting.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\SqliteRoleDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\SqliteRoleDB.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\TestSelGate.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\TestSelGate.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\uFrmHumanExport.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\uFrmHumanExport.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\uFrmMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\uFrmMain.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "026",
+      "files": [
+        {
+          "source": "DBServer\\uFrmRoleDataEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\uFrmRoleDataEdit.cs"
+          ]
+        },
+        {
+          "source": "DBServer\\uRunGateList.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\uRunGateList.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\CheckPrevious.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\CheckPrevious.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\DataBackUp.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "GameCenter\\DataBackUp1.pas",
+          "stagedCandidates": []
+        }
+      ]
+    },
+    {
+      "id": "027",
+      "files": [
+        {
+          "source": "GameCenter\\GBDEtoSqlite.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GBDEtoSqlite.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\GCertServerSet.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GCertServerSet.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\GHeroDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GHeroDB.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\GHeroDBConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GHeroDBConfig.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\GLoginServer.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GLoginServer.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "028",
+      "files": [
+        {
+          "source": "GameCenter\\GLoginServerRouteSet.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GLoginServerRouteSet.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\GMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GMain.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\Grobal2.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Common\\Grobal2.cs",
+            "CSharpPort\\staged\\GameCenter\\Grobal2.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\GShare.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\GShare.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\ParadoxConv.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\ParadoxConv.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\ParadoxConv.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "029",
+      "files": [
+        {
+          "source": "GameCenter\\ParadoxDataSet.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\ParadoxDataSet.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\ParadoxDataSet.cs"
+          ]
+        },
+        {
+          "source": "GameCenter\\uSqliteDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\uSqliteDB.cs"
+          ]
+        },
+        {
+          "source": "Launcher\\ClientDatBuilder\\DesUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\DesUtils.cs",
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\DesUtils.cs",
+            "CSharpPort\\staged\\LoginGate\\DesUtils.cs",
+            "CSharpPort\\staged\\M2Engine\\DesUtils.cs",
+            "CSharpPort\\staged\\MircroServer\\vendor\\crypto\\DesUtils.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\DesUtils.cs"
+          ]
+        },
+        {
+          "source": "Launcher\\ClientDatBuilder\\GxxClientData.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\GxxClientData.cs"
+          ]
+        },
+        {
+          "source": "Launcher\\ClientDatBuilder\\GxxCrypto.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\GxxCrypto.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "030",
+      "files": [
+        {
+          "source": "Launcher\\ClientDatBuilder\\UnitDes.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Common\\UnitDes.cs",
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\UnitDes.cs",
+            "CSharpPort\\staged\\MircroServer\\vendor\\crypto\\UnitDes.cs"
+          ]
+        },
+        {
+          "source": "Launcher\\ClientDatBuilder\\UnitHash.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\UnitHash.cs"
+          ]
+        },
+        {
+          "source": "Launcher\\ClientDatBuilder\\ZlibEx.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\ZlibEx.cs"
+          ]
+        },
+        {
+          "source": "Launcher\\uConfigMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Launcher\\uConfigMain.cs"
+          ]
+        },
+        {
+          "source": "Launcher\\uLauncherMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Launcher\\uLauncherMain.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "031",
+      "files": [
+        {
+          "source": "LogDataServer\\FileSearchPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LogDataServer\\FileSearchPool.cs"
+          ]
+        },
+        {
+          "source": "LogDataServer\\LDShare.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LogDataServer\\LDShare.cs"
+          ]
+        },
+        {
+          "source": "LogDataServer\\LogDataMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LogDataServer\\LogDataMain.cs"
+          ]
+        },
+        {
+          "source": "LogDataServer\\LogManage.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LogDataServer\\LogManage.cs"
+          ]
+        },
+        {
+          "source": "LogDataServer\\ThreadPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ThreadPool.cs",
+            "CSharpPort\\staged\\SelGate\\ThreadPool.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "032",
+      "files": [
+        {
+          "source": "LogDataServer\\uFastFileStream.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LogDataServer\\uFastFileStream.cs"
+          ]
+        },
+        {
+          "source": "LogDataServer\\uFrmRemoteQuerySetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LogDataServer\\uFrmRemoteQuerySetting.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\AcceptExWorkedThread.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\AcceptExWorkedThread.cs",
+            "CSharpPort\\staged\\SelGate\\AcceptExWorkedThread.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\AppMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\AppMain.cs",
+            "CSharpPort\\staged\\SelGate\\AppMain.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\ClientSession.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ClientSession.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "033",
+      "files": [
+        {
+          "source": "LoginGate\\ClientThread.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ClientThread.cs",
+            "CSharpPort\\staged\\SelGate\\ClientThread.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\ConfigManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ConfigManager.cs",
+            "CSharpPort\\staged\\SelGate\\ConfigManager.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\DesUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\DesUtils.cs",
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\DesUtils.cs",
+            "CSharpPort\\staged\\LoginGate\\DesUtils.cs",
+            "CSharpPort\\staged\\M2Engine\\DesUtils.cs",
+            "CSharpPort\\staged\\MircroServer\\vendor\\crypto\\DesUtils.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\DesUtils.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\EDcode.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Common\\EDcode.cs",
+            "CSharpPort\\staged\\LoginGate\\EDcode.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\EDcode.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\EDcode1.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\EDcode1.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "034",
+      "files": [
+        {
+          "source": "LoginGate\\FixedMemoryPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\FixedMemoryPool.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\FuncForComm.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\FuncForComm.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\GeneralConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\GeneralConfig.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\IOCPManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\IOCPManager.cs",
+            "CSharpPort\\staged\\SelGate\\IOCPManager.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\IOCPTypeDef.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\IOCPTypeDef.cs",
+            "CSharpPort\\staged\\SelGate\\IOCPTypeDef.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "035",
+      "files": [
+        {
+          "source": "LoginGate\\IPAddrFilter.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\IPAddrFilter.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\LogManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\LogManager.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\MemPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\MemPool.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\Misc.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\Misc.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\PacketRuleConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\PacketRuleConfig.cs",
+            "CSharpPort\\staged\\SelGate\\PacketRuleConfig.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "036",
+      "files": [
+        {
+          "source": "LoginGate\\Protocol.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\Protocol.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\SendQueue.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\SendQueue.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\SHSocket.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\SHSocket.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\SimpleClass.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\SimpleClass.cs",
+            "CSharpPort\\staged\\SelGate\\SimpleClass.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\SyncObj.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\SyncObj.cs",
+            "CSharpPort\\staged\\SelGate\\SyncObj.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "037",
+      "files": [
+        {
+          "source": "LoginGate\\ThreadPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ThreadPool.cs",
+            "CSharpPort\\staged\\SelGate\\ThreadPool.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\uDep.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\uDep.cs"
+          ]
+        },
+        {
+          "source": "LoginGate\\WinSock2.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\WinSock2.cs",
+            "CSharpPort\\staged\\LoginGate\\WinSock2.cs",
+            "CSharpPort\\staged\\SelGate\\WinSock2.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\AccountDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\AccountDB.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\BasicSet.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\BasicSet.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "038",
+      "files": [
+        {
+          "source": "LoginSrv\\EditUserInfo.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\EditUserInfo.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\FAccountView.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\FAccountView.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\FrmFindId.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\FrmFindId.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\GateSet.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\GateSet.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\GrobalSession.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\GrobalSession.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "039",
+      "files": [
+        {
+          "source": "LoginSrv\\LMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\LMain.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\LSShare.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\LSShare.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\MasSock.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\MasSock.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\MonSoc.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\MonSoc.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\MySqlAccountDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\MySqlAccountDB.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "040",
+      "files": [
+        {
+          "source": "LoginSrv\\Parse.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\Parse.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\SqliteAccountDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\SqliteAccountDB.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\uFrmBatchEditAccountInfo.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\uFrmBatchEditAccountInfo.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\uFrmDataManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\uFrmDataManager.cs"
+          ]
+        },
+        {
+          "source": "LoginSrv\\VerifyCodeUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\VerifyCodeUtils.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "041",
+      "files": [
+        {
+          "source": "M2Engine\\AsyncCalls.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\AsyncCalls.cs",
+            "CSharpPort\\staged\\M2Engine\\AsyncCalls.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\AsyncCalls.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Boxs.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Boxs.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Castle.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Castle.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ClientPickItemsCfg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ClientPickItemsCfg.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\DataEngn.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\DataEngn.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "042",
+      "files": [
+        {
+          "source": "M2Engine\\DataManage.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\DataManage.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\DesUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\DesUtils.cs",
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\DesUtils.cs",
+            "CSharpPort\\staged\\LoginGate\\DesUtils.cs",
+            "CSharpPort\\staged\\M2Engine\\DesUtils.cs",
+            "CSharpPort\\staged\\MircroServer\\vendor\\crypto\\DesUtils.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\DesUtils.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\EHookLIB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\EHookLIB.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\EHookLIB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Envir.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Envir.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\FilterTexts.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\FilterTexts.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "043",
+      "files": [
+        {
+          "source": "M2Engine\\FireDragon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\FireDragon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ActionSpeedConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ActionSpeedConfig.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\AttackSabukWallConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\AttackSabukWallConfig.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\CastleManage.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\CastleManage.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ClientModules.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ClientModules.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "044",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\ConfigClient.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ConfigClient.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ConfigMerchant.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ConfigMerchant.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ConfigMissionNpcPage.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ConfigMissionNpcPage.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ConfigMonGen.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ConfigMonGen.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\dlgConfirmReplace.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\dlgConfirmReplace.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "045",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\dlgReplaceText.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\dlgReplaceText.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\dlgSearchText.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\dlgSearchText.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\FSrvValue.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\FSrvValue.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\fTxtEditor.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\fTxtEditor.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\FunctionConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\FunctionConfig.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "046",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\GameCommand.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\GameCommand.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\GameConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\GameConfig.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\GeneralConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\GeneralConfig.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\GlobaSession.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\GlobaSession.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\GroupItemSkillPowerConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\GroupItemSkillPowerConfig.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "047",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\HumanInfo.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\HumanInfo.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\IdSrvClient.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\IdSrvClient.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\InterMsgClient.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\InterMsgClient.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\InterServerMsg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\InterServerMsg.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ItemSet.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ItemSet.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "048",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\MonsterConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\MonsterConfig.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\OnlineMsg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\OnlineMsg.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\svMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\svMain.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmClientPlugManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmClientPlugManager.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmCombatPowerAddVar.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmCombatPowerAddVar.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "049",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\uFrmCombatPowerSetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmCombatPowerSetting.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmCustomItemProperty.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmCustomItemProperty.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmCustomMagic.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmCustomMagic.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmCustomMagicCopySetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmCustomMagicCopySetting.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmCustomMoney.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmCustomMoney.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "050",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\uFrmCustomNpc.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmCustomNpc.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmDummySetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmDummySetting.cs",
+            "CSharpPort\\staged\\M2Engine\\Forms\\_buildcheck\\uFrmDummySetting.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmGlobalVarEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmGlobalVarEdit.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmHeroMagicCondition.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmHeroMagicCondition.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmHeroMagicSetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmHeroMagicSetting.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "051",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\uFrmItemDropLog.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmItemDropLog.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmMainGamePets.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmMainGamePets.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmPlugManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmPlugManager.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmStorageItemsView.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmStorageItemsView.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\uFrmUserShopGetMoneyTotal.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmUserShopGetMoneyTotal.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "052",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\uFrmUserShopView.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\uFrmUserShopView.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ViewHeroRcd.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ViewHeroRcd.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ViewKernelInfo.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ViewKernelInfo.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ViewLevel.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ViewLevel.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ViewList.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ViewList.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "053",
+      "files": [
+        {
+          "source": "M2Engine\\Forms\\ViewList2.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ViewList2.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ViewOnlineHuman.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ViewOnlineHuman.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Forms\\ViewSession.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\ViewSession.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\GameEvent.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\GameEvent.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\GameGoldDealDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\GameGoldDealDB.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "054",
+      "files": [
+        {
+          "source": "M2Engine\\GroupItems.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\GroupItems.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Guild.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Guild.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\HandleCommands.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\HandleCommands.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\HandleNpcCmds.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\HandleNpcCmds.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\HTTPService.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\HTTPService.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "055",
+      "files": [
+        {
+          "source": "M2Engine\\ItemDropLimit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ItemDropLimit.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ItemEffects.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ItemEffects.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ItemEvent.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ItemEvent.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ItemRules.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ItemRules.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ItmUnit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ItmUnit.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "056",
+      "files": [
+        {
+          "source": "M2Engine\\JClasses.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\JClasses.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\LocalDB 整理但有问题.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "M2Engine\\LocalDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\LocalDB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\LuaScript\\LuaActor.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\LuaScript\\LuaActor.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\LuaScript\\LuaEvent.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\LuaScript\\LuaEvent.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "057",
+      "files": [
+        {
+          "source": "M2Engine\\LuaScript\\LuaScript.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\LuaScript\\LuaScript.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\M2DataCommon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\M2DataCommon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\M2Definition.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\M2Definition.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\M2Locker.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\M2Locker.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\M2Share.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\M2Share.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "058",
+      "files": [
+        {
+          "source": "M2Engine\\M2Threads.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\M2Threads.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Magic.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Magic.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\MagicIntervalUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\MagicIntervalUtils.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\MemoryModuleEx.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\MemoryModuleEx.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\MySqlAuctionDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\MySqlAuctionDB.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "059",
+      "files": [
+        {
+          "source": "M2Engine\\MySqlM2DataDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\MySqlM2DataDB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\MySqlStorageDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\MySqlStorageDB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\MySqlUserShopDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\MySqlUserShopDB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\Nations.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Nations.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\NoticeM.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\NoticeM.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "060",
+      "files": [
+        {
+          "source": "M2Engine\\NpcActionCmd.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\NpcActionCmd.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\NpcCommon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\NpcCommon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\NpcConditionCmd.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\NpcConditionCmd.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjAxeMon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjAxeMon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjBase.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjBase.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "061",
+      "files": [
+        {
+          "source": "M2Engine\\ObjCustomMon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjCustomMon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjDummy.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjDummy.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjFireDragon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjFireDragon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjGame.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjGame.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjGuard.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjGuard.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "062",
+      "files": [
+        {
+          "source": "M2Engine\\ObjHero.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjHero.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjMon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjMon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjMon2.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjMon2.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjNpc.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjNpc.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjPlayer.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjPlayer.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "063",
+      "files": [
+        {
+          "source": "M2Engine\\ObjRobot.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjRobot.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\ObjSmartMon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\ObjSmartMon.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\PathFind_Hero.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\PathFind_Hero.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\PathFind.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\PathFind.cs",
+            "CSharpPort\\staged\\M2Engine\\PathFind.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\PathFindClient.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\PathFindClient.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "064",
+      "files": [
+        {
+          "source": "M2Engine\\plgSearchHighlighter.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\plgSearchHighlighter.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\PluginImplement.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\PluginImplement.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\PluginInterface.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\PluginInterface.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\PluginManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\PluginManager.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\PowerBase64.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\PowerBase64.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "065",
+      "files": [
+        {
+          "source": "M2Engine\\RunSock.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\RunSock.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\SafeAreaManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\SafeAreaManager.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\SellPlayer.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\SellPlayer.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\SndaShop.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\SndaShop.cs",
+            "CSharpPort\\staged\\M2Engine\\_snda_check\\SndaShop.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\SqliteAuctionDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\SqliteAuctionDB.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "066",
+      "files": [
+        {
+          "source": "M2Engine\\SqliteM2DataDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\SqliteM2DataDB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\SqliteStorageDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\SqliteStorageDB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\SqliteUserShopDB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\SqliteUserShopDB.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\StringListHelper.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\StringListHelper.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\StruckDamageAbsorbUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\StruckDamageAbsorbUtils.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "067",
+      "files": [
+        {
+          "source": "M2Engine\\uAliyunSendSMSThread.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uAliyunSendSMSThread.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\uCombatPowerUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uCombatPowerUtils.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\uCustomHeroMagic.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uCustomHeroMagic.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\uCustomMagicUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uCustomMagicUtils.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\uCustomMonsterUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uCustomMonsterUtils.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "068",
+      "files": [
+        {
+          "source": "M2Engine\\uCustomNpcUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uCustomNpcUtils.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\uMagicACUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uMagicACUtils.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\UserCmds.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\UserCmds.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\UserShopDB_Old.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\UserShopDB_Old.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\UsrEngn.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\UsrEngn.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "069",
+      "files": [
+        {
+          "source": "M2Engine\\uSynHighlighterSample.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\uSynHighlighterSample.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\VerifyCodeUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\VerifyCodeUtils.cs"
+          ]
+        },
+        {
+          "source": "M2Engine\\VMProtectSDK.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\VMProtectSDK.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\ClientConfigDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\ClientConfigDlg.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\FilesConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\FilesConfig.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "070",
+      "files": [
+        {
+          "source": "MakeGameLogin\\DelphiSource\\GuiEdit.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\GuiEdit.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\Main.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\DxComponent\\Main.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\PlugClientConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\PlugClientConfig.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\RegisterClasses.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\RegisterClasses.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\uFrmClientSetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\uFrmClientSetting.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "071",
+      "files": [
+        {
+          "source": "MakeGameLogin\\DelphiSource\\uFrmIntegration.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\uFrmIntegration.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\uFrmJSYDesign.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\uFrmJSYDesign.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\uFrmLoginConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\uFrmLoginConfig.cs"
+          ]
+        },
+        {
+          "source": "MakeGameLogin\\DelphiSource\\uFrmLoginSkin.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MakeGameLogin\\uFrmLoginSkin.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uCacheBuild.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\DelphiSource\\uCacheBuild.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "072",
+      "files": [
+        {
+          "source": "MircroServer\\DelphiSource\\uCacheFile.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MicroServer\\uCacheFile.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uDirWalk.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MicroServer\\uDirWalk.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmAddProtectFile.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MicroServer\\uFrmAddProtectFile.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmAddProtectFile.ports.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmAddProtectFileIndex.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MicroServer\\uFrmAddProtectFileIndex.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "073",
+      "files": [
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmAddProtectFileIndex.ports.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmBaseConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MicroServer\\uFrmBaseConfig.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmFileList.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\uFrmFileList.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmFileList.ports.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\uFrmMain.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "074",
+      "files": [
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmMain.ports.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmSafeFilter.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmSafeFilter.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmSafeFilter.ports.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmSetMirClientPath.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\DelphiSource\\uFrmSetMirClientPath.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uFrmSetMirClientPath.ports.pas",
+          "stagedCandidates": []
+        }
+      ]
+    },
+    {
+      "id": "075",
+      "files": [
+        {
+          "source": "MircroServer\\DelphiSource\\uIpFilter.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\uIpFilter.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uMicroProto.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\DelphiSource\\uMicroProto.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uMirUpdateGate.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\DelphiSource\\uMirUpdateGate.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uMirUpdateGate.ports.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uPakPwd.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\DelphiSource\\uPakPwd.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "076",
+      "files": [
+        {
+          "source": "MircroServer\\DelphiSource\\uPortListener.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\DelphiSource\\uPortListener.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uProtectFileManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MicroServer\\uProtectFileManager.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uQqwryLookup.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MircroServer\\DelphiSource\\uQqwryLookup.cs"
+          ]
+        },
+        {
+          "source": "MircroServer\\DelphiSource\\uShareData.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\MicroServer\\uShareData.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\AsyncCalls.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\AsyncCalls.cs",
+            "CSharpPort\\staged\\M2Engine\\AsyncCalls.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\AsyncCalls.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "077",
+      "files": [
+        {
+          "source": "RunGate-NewIOCP2\\BagItemList.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\BagItemList.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\DesNew2.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\DesNew2.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\DesUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\ReadResources\\DesUtils.cs",
+            "CSharpPort\\staged\\Launcher\\ClientDatBuilder\\DesUtils.cs",
+            "CSharpPort\\staged\\LoginGate\\DesUtils.cs",
+            "CSharpPort\\staged\\M2Engine\\DesUtils.cs",
+            "CSharpPort\\staged\\MircroServer\\vendor\\crypto\\DesUtils.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\DesUtils.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\DllUpdateCommon.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\DllUpdateCommon.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\EDcode.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Common\\EDcode.cs",
+            "CSharpPort\\staged\\LoginGate\\EDcode.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\EDcode.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "078",
+      "files": [
+        {
+          "source": "RunGate-NewIOCP2\\EHookLIB.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\EHookLIB.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\EHookLIB.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\EncryptUnit_LF.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Common\\EncryptUnit_LF.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\EncryptUnit_LF.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\GateShare.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\GateShare.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\Grobal2_Ex.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\Grobal2_Ex.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\IniFilesEx.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Common\\IniFilesEx.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "079",
+      "files": [
+        {
+          "source": "RunGate-NewIOCP2\\MagicIntervalUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\MagicIntervalUtils.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\MirClientContext.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\MirClientContext.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\ParadoxConv.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\ParadoxConv.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\ParadoxConv.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\ParadoxDataSet.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\GameCenter\\ParadoxDataSet.cs",
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\ParadoxDataSet.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\RunGatePluginInterface.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\RunGatePluginInterface.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "080",
+      "files": [
+        {
+          "source": "RunGate-NewIOCP2\\RunGateUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\RunGateUtils.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmAddProcessBlack.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmAddProcessBlack.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmAntiPlugUpdateSetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmAntiPlugUpdateSetting.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmGameSpeed.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmGameSpeed.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmHitInterval.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmHitInterval.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "081",
+      "files": [
+        {
+          "source": "RunGate-NewIOCP2\\uFrmInterval.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmInterval.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmItemEatCD.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmItemEatCD.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmLogClientPacketSetting.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmLogClientPacketSetting.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmMagicCD.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmMagicCD.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\DBServer\\uFrmMain.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "082",
+      "files": [
+        {
+          "source": "RunGate-NewIOCP2\\uFrmMessageFilter.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmMessageFilter.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmProcessBlacklist.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmProcessBlacklist.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmReadFileIP.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmReadFileIP.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uFrmSafeFilter.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uFrmSafeFilter.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\uIPDownThread.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\uIPDownThread.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "083",
+      "files": [
+        {
+          "source": "RunGate-NewIOCP2\\VerifyCodeUtils.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginSrv\\VerifyCodeUtils.cs"
+          ]
+        },
+        {
+          "source": "RunGate-NewIOCP2\\WinHttp.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\RunGate-NewIOCP2\\WinHttp.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\AcceptExWorkedThread.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\AcceptExWorkedThread.cs",
+            "CSharpPort\\staged\\SelGate\\AcceptExWorkedThread.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\AppMain.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\AppMain.cs",
+            "CSharpPort\\staged\\SelGate\\AppMain.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\ClientSession.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ClientSession.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "084",
+      "files": [
+        {
+          "source": "SelGate\\ClientThread.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ClientThread.cs",
+            "CSharpPort\\staged\\SelGate\\ClientThread.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\ConfigManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ConfigManager.cs",
+            "CSharpPort\\staged\\SelGate\\ConfigManager.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\FixedMemoryPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\FixedMemoryPool.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\FuncForComm.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\FuncForComm.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\GeneralConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\M2Engine\\Forms\\GeneralConfig.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "085",
+      "files": [
+        {
+          "source": "SelGate\\IOCPManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\IOCPManager.cs",
+            "CSharpPort\\staged\\SelGate\\IOCPManager.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\IOCPTypeDef.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\IOCPTypeDef.cs",
+            "CSharpPort\\staged\\SelGate\\IOCPTypeDef.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\IPAddrFilter.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\IPAddrFilter.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\LogManager.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\LogManager.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\MemPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\MemPool.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "086",
+      "files": [
+        {
+          "source": "SelGate\\Misc.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\Misc.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\PacketRuleConfig.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\PacketRuleConfig.cs",
+            "CSharpPort\\staged\\SelGate\\PacketRuleConfig.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\Protocol.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\Protocol.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\SendQueue.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\SendQueue.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\SHSocket.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\SelGate\\SHSocket.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "087",
+      "files": [
+        {
+          "source": "SelGate\\SimpleClass.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\SimpleClass.cs",
+            "CSharpPort\\staged\\SelGate\\SimpleClass.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\SyncObj.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\SyncObj.cs",
+            "CSharpPort\\staged\\SelGate\\SyncObj.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\ThreadPool.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\LoginGate\\ThreadPool.cs",
+            "CSharpPort\\staged\\SelGate\\ThreadPool.cs"
+          ]
+        },
+        {
+          "source": "SelGate\\WinSock2.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\WinSock2.cs",
+            "CSharpPort\\staged\\LoginGate\\WinSock2.cs",
+            "CSharpPort\\staged\\SelGate\\WinSock2.cs"
+          ]
+        },
+        {
+          "source": "TcpListServer\\DelphiSource\\ServerListData.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\TcpListServer\\ServerListData.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "088",
+      "files": [
+        {
+          "source": "TcpListServer\\DelphiSource\\TcpServer.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\TcpListServer\\TcpServer.cs"
+          ]
+        },
+        {
+          "source": "TcpListServer\\DelphiSource\\uMainForm.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\TcpListServer\\uMainForm.cs"
+          ]
+        },
+        {
+          "source": "TcpListServer\\DelphiSource\\uMainForm.ports.pas",
+          "stagedCandidates": []
+        },
+        {
+          "source": "TcpListServer\\DelphiSource\\WinSRWLock.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\TcpListServer\\WinSRWLock.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "089",
+      "files": [
+        {
+          "source": "Client-HGE\\GUI\\Mir\\SerialWindowsDlg.pas",
+          "stagedCandidates": [
+            "CSharpPort\\staged\\Client-HGE\\GUI\\Mir\\RecoveredSlices\\Wave11_089_SerialWindowsServerSelection.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "090",
+      "files": []
+    },
+    {
+      "id": "091",
+      "files": []
+    },
+    {
+      "id": "092",
+      "files": []
+    },
+    {
+      "id": "093",
+      "files": []
+    },
+    {
+      "id": "094",
+      "files": []
+    },
+    {
+      "id": "095",
+      "files": []
+    },
+    {
+      "id": "096",
+      "files": []
+    },
+    {
+      "id": "097",
+      "files": []
+    },
+    {
+      "id": "098",
+      "files": []
+    },
+    {
+      "id": "099",
+      "files": []
+    },
+    {
+      "id": "100",
+      "files": []
+    }
+  ]
+}

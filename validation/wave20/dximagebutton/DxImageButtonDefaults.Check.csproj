@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageButton.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../Client-HGE/DxComponent/DxImageButton.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/DxComponent/DxControls.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

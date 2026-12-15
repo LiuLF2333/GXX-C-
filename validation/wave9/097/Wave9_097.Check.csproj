@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_097_DxImageButtonMarkupComparisonPolicy.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxImageButtonEx.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../../Client-HGE/DxImageButtonEx.pas" Link="DxImageButtonEx.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/DxImageButtonEx.cs" Link="DxImageButtonEx.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

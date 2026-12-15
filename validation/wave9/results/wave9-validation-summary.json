@@ -1,0 +1,524 @@
+{
+  "generatedAt": "2026-12-15T05:50:36.9625500Z",
+  "projects": 86,
+  "passed": 86,
+  "failed": 0,
+  "results": [
+    {
+      "project": "CSharpPort\\validation\\wave9\\001\\GLoginServerRouteSet.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "GLoginServerRouteSet modal/layout checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\002\\Wave9_002.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/002 LogDataServer compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\003\\Wave9_003.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/003 CreateChr production Trim checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\004\\Wave9_004.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/004 CreateId production dialog checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\006\\Wave9_006.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/006 SysUtils.TryStrToInt compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\007\\Wave9_007.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/007 Paradox memo source-codepage checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\008\\Wave9_008.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/008 Delphi TSpinEdit unbounded-range checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\010\\Wave9_010.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/010 MagicIntervalUtils duplicate-search checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\011\\Wave9_011.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/011 JSY config-flag projection checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\012\\Mir185Windows.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Mir185Windows source-order, controls, image buttons, ownership, and page-wrap checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\013\\Wave9_013.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/013 MagicAC nil-string compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\014\\Wave9_014.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/014 GCertServerSet production Delphi trim checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\015\\Wave9_015.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/015 SelGate out-of-connection message checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\016\\Wave9_016.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/016 process blacklist popup transition checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\017\\Wave9_017.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/017 UserCmds checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\018\\Wave9_018.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/018 FindAccount input checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\019\\Wave9_019.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/019 LoginDlg path trim checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\020\\Wave9_020.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/020 global variable grid dirty-button checks passed.\nWave9/020 production global variable note-save checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\021\\Wave9_021.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/021 ViewKernelInfo Open lifecycle checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\022\\Wave9_022_LDShare.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "LDShare layout, encoding, lock-list, and framing checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\023\\Wave9_023.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/023 message-filter form checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\025\\Wave9_025.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/025 storage user search policy checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\026\\Wave9_026.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/026 PlugInfo append compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\027\\Wave9_027.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/027 remote-query delete selection checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\028\\Wave9_028.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/028 production DxLabel ImageIndex checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\029\\Grobal2.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "GameCenter Grobal2 constants, Win32 layouts, feature helpers, and shortstring checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\031\\Wave9_031.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/031 HeroDB TStringList alias-index checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\032\\Wave9_032.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/032 dual-axe production tick sampling checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\033\\Wave9_033.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/033 ClientModules trim checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\035\\Wave9_035.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/035 LoginGate Misc connection checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\036\\Wave9_036.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/036 batch account import comparison checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\037\\Wave9_037.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/037 ActionSpeed boOpened compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\038\\Wave9_038.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/038 RunGate verify-code DrawNoise checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\039\\Wave9_039.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/039 SMS wake cycle checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\040\\Wave9_040.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/040 M2Engine verify-code noise checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\041\\Wave9_041.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/041 production verify-code noise checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\042\\Wave9_042.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/042 Structure delete controller checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\043\\Wave9_043.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/043 interval StrToIntDef compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\044\\Wave9_044.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "DxComboBox smoke passed"
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\046\\Wave9_046.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/046 JClasses singleton-sort checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\048\\Wave9_048.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/048 LoginGate new-ID attempt checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\049\\Wave9_049.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/049 Delphi new-ID tick sampling checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\050\\Wave9_050.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/050 M2Locker packed-state differential checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\052\\Wave9_052.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/052 ThreadPool lifecycle checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\053\\Wave9_053.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/053 OnlineMsg Delphi trim checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\054\\Wave9_054.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/054 confirms third-party MPL scope and passes the existing AsphyreTimer C# compatibility checks."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\055\\Wave9_055.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/055 auction-price conversion checks passed, including production ItemRules.LoadFromFile."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\056\\Wave9_056.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/056 manual ranking refresh checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\057\\Wave9_057.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/057 SelGate session recreate checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\059\\Wave9_059.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/059 SndaShop ASCII-only name search checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\060\\Wave9_060.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/060 ItemEvent nil-insertion compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\062\\Wave9_062.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/062 Delphi LongWord-to-spin-edit boundary checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\063\\Wave9_063.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/063 FDBexpl clock sampling checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\064\\Wave9_064.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/064 SelGate session timeout policy checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\065\\Wave9_065.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/065 HTTPService online range compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\067\\Wave9_067.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/067 production DxProgressSetting.Assign checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\069\\Wave9_069.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/069 cursor-delete compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\073\\Wave9_073.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/073 drop-limit map ShortString checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\074\\Wave9_074.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/074 CheckProcessModules production checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\075\\Wave9_075.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/075 robot StrToIntDef checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\076\\Wave9_076.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/076 LoginGate SendQueue completion checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\077\\Wave9_077.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/077 SendQueue idle and released completion checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\078\\Wave9_078_SynSampleHighlighter.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/078 SynSampleHighlighter strict compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\079\\Wave9_079.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/079 online-human form sort-key carry checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\080\\Wave9_080.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/080 ViewHeroRcd initial tab selection checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\081\\Wave9_081.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/081 GeneralConfig Delphi Trim checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\082\\Wave9_082.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/082 FireDragon coordinate checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\083\\Wave9_083.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/083 GroupItems locale comparison checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\084\\Wave9_084.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/084 NPC font-string compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\085\\Wave9_085.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/085 CombatPower variable search checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\086\\Wave9_086.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/086 GfxFonts locale lookup checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\087\\Wave9_087.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/087 custom item property form save side-effect checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\088\\Wave9_088.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/088 confirms WinHttp provenance and C# source exclusion/mapping; strict compile passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\089\\Wave9_089.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/089 confirms IECache provenance and standalone C# port scope; strict build and cache-filter checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\090\\Wave9_090.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/090 SQLite account database and raw status checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\091\\Wave9_091.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Mir176WindowsDlg compatibility checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\092\\Wave9_092.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/092 MirNewUI205 StringReplace checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\093\\Wave9_093.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/093 MySQL account miss-output compatibility checks passed against the production store and facade."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\094\\Wave9_094.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/094 confirms the third-party MPL scope, compiles the staged facade with warnings as errors, and passes facade/backend checks."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\096\\Wave9_096.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/096 M2Definition custom magic status layout checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\097\\Wave9_097.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/097 DxImageButtonEx markup comparison checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\098\\Wave9_098.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/098 UserLeave sequence checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\099\\Wave9_099.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/099 NPC condition dispatch checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\100\\Wave9_100.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9/100 FireDragon light-tick checks passed."
+    },
+    {
+      "project": "CSharpPort\\validation\\wave9\\magicimageoffset\\MagicImageOffset.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9 MagicImageOffset image-library mapping checks passed."
+    },
+    {
+      "project": "validation\\wave9\\005\\VerifyCodeNoise.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave9 #005 VerifyCodeUtils noise checks passed."
+    }
+  ]
+}

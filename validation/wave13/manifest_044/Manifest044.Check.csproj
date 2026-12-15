@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/ConfigClient.cs" Link="ConfigClient.cs" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../../staged/M2Engine/Forms/ConfigMerchant.cs" Link="ConfigMerchant.cs" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../../staged/M2Engine/Forms/ConfigMissionNpcPage.cs" Link="ConfigMissionNpcPage.cs" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../../staged/M2Engine/Forms/ConfigMonGen.cs" Link="ConfigMonGen.cs" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../../staged/M2Engine/Forms/dlgConfirmReplace.cs" Link="dlgConfirmReplace.cs" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ConfigMonGenLockPolicy.cs" Link="ConfigMonGenLockPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ConfigClient.pas" Link="DelphiConfigClient.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ConfigMerchant.pas" Link="DelphiConfigMerchant.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ConfigMissionNpcPage.pas" Link="DelphiConfigMissionNpcPage.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ConfigMonGen.pas" Link="DelphiConfigMonGen.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/dlgConfirmReplace.pas" Link="DelphiConfirmReplace.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ConfigMerchant.dfm" Link="DelphiConfigMerchant.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/dlgConfirmReplace.dfm" Link="DelphiConfirmReplace.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Share.pas" Link="DelphiM2Share.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

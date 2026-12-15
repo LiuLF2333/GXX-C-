@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/TcpListServer/TcpServer.cs" Link="TcpServer.cs" />
+    <Compile Include="../../../staged/TcpListServer/uMainForm.cs" Link="uMainForm.cs" />
+    <Compile Include="../../../staged/TcpListServer/WinSRWLock.cs" Link="WinSRWLock.cs" />
+    <Compile Include="../../../staged/TcpListServer/ServerListData.cs" Link="ServerListData.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/TcpListServer/TcpServer.cs" Link="TcpServer.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/TcpListServer/uMainForm.cs" Link="uMainForm.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/TcpListServer/WinSRWLock.cs" Link="WinSRWLock.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../TcpListServer/DelphiSource/TcpServer.pas" Link="TcpServer.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../TcpListServer/DelphiSource/uMainForm.pas" Link="uMainForm.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../TcpListServer/DelphiSource/uMainForm.ports.pas" Link="uMainForm.ports.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../TcpListServer/DelphiSource/WinSRWLock.pas" Link="WinSRWLock.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

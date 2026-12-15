@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/SelGate/IPAddrFilter.cs" Link="SelGate.IPAddrFilter.cs" />
+    <Compile Include="../../../staged/SelGate/MemPool.cs" Link="SelGate.MemPool.cs" />
+    <Compile Include="../../../staged/SelGate/Misc.cs" Link="SelGate.Misc.cs" />
+    <Compile Include="../../../staged/Common/ServerProtocolConstants.cs" Link="Common.ServerProtocolConstants.cs" />
+    <Compile Include="../../../staged/SelGate/PacketRuleConfig.cs" Link="SelGate.PacketRuleConfig.cs" />
+    <Compile Include="../../../staged/LoginGate/LogManager.cs" Link="LoginGate.LogManager.cs" />
+    <Compile Include="../../../staged/LoginGate/PacketRuleConfig.cs" Link="LoginGate.PacketRuleConfig.cs" />
+    <Compile Include="../../../staged/LoginGate/Misc.cs" Link="LoginGate.Misc.cs" />
+    <Compile Include="../../../staged/LoginGate/RecoveredSlices/LoginGateGameCenterMessage.cs" Link="LoginGateGameCenterMessage.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/Misc.pas" Link="LoginGate.Misc.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/IPAddrFilter.pas" Link="LoginGate.IPAddrFilter.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/LogManager.pas" Link="LoginGate.LogManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/MemPool.pas" Link="LoginGate.MemPool.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/PacketRuleConfig.pas" Link="LoginGate.PacketRuleConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/IPAddrFilter.cs" Link="SelGate.IPAddrFilter.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/MemPool.cs" Link="SelGate.MemPool.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/Misc.cs" Link="SelGate.Misc.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/SelGate/PacketRuleConfig.cs" Link="SelGate.PacketRuleConfig.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginGate/Misc.cs" Link="LoginGate.Misc.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginGate/LogManager.cs" Link="LoginGate.LogManager.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginGate/PacketRuleConfig.cs" Link="LoginGate.PacketRuleConfig.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginGate/RecoveredSlices/LoginGateGameCenterMessage.cs" Link="LoginGateGameCenterMessage.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

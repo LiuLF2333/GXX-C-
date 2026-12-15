@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/uAliyunSendSMSThread.cs" Link="uAliyunSendSMSThread.cs" />
+    <Compile Include="../../../staged/M2Engine/uCombatPowerUtils.cs" Link="uCombatPowerUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/CombatPowerShortStringPolicy.cs" Link="CombatPowerShortStringPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/uCustomHeroMagic.cs" Link="uCustomHeroMagic.cs" />
+    <Compile Include="../../../staged/M2Engine/uCustomMagicUtils.cs" Link="uCustomMagicUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/uCustomMonsterUtils.cs" Link="uCustomMonsterUtils.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/uAliyunSendSMSThread.cs" Link="uAliyunSendSMSThread.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/uCombatPowerUtils.cs" Link="uCombatPowerUtils.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/uCustomHeroMagic.cs" Link="uCustomHeroMagic.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/uCustomMagicUtils.cs" Link="uCustomMagicUtils.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/uCustomMonsterUtils.cs" Link="uCustomMonsterUtils.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/uAliyunSendSMSThread.pas" Link="uAliyunSendSMSThread.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/uCombatPowerUtils.pas" Link="uCombatPowerUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/uCustomHeroMagic.pas" Link="uCustomHeroMagic.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/uCustomMagicUtils.pas" Link="uCustomMagicUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/uCustomMonsterUtils.pas" Link="uCustomMonsterUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

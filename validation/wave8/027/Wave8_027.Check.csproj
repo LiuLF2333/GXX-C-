@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RecoveredHandlers/Wave8_027_HitIntervalIntegerPolicy.cs" Link="Wave8_027_HitIntervalIntegerPolicy.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmHitInterval.cs" Link="uFrmHitInterval.cs" />
+  </ItemGroup>
+</Project>

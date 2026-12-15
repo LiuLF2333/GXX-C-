@@ -1,0 +1,52 @@
+{
+  "versions": {
+    "MYSQL_DBVERSION": "20220219",
+    "MYSQL_M2DBVERSION": "20200916"
+  },
+  "constants": {
+    "MYSQL_DBVERSION": {
+      "length": 8,
+      "sha256": "e024e3557762959658e4588b2af6cda2f4efb27a8467d86c0417132bb822a20f"
+    },
+    "MYSQL_CEATE_DB_CONSTANT": {
+      "length": 148,
+      "sha256": "c21cd3828dfcbdbcf18094f5697b6774ef3a69f0133ae70ce5e8d193487f0a89"
+    },
+    "MYSQL_CREATE_ACCOUNT_TABLES": {
+      "length": 971,
+      "sha256": "562cda20274e28e1e08b1739400e722fe93fbac7d77ca63c18967365a55e0505"
+    },
+    "MYSQL_CREATE_ROLEDATA_TABLES": {
+      "length": 23600,
+      "sha256": "797e0c1060313f7cea836eda42e7b6bf9eece225730c499e5a24dc1e936f7267"
+    },
+    "MYSQL_CREATE_HERO_ROLEDATA_TABLES": {
+      "length": 9972,
+      "sha256": "7c96b291f7d9b2ea0caca0c1dea6b5d2a09d975df3ae4a7b9660f26a1cce981a"
+    },
+    "MYSQL_CREATE_HUMAN_ROLEDATA_TABLES": {
+      "length": 4057,
+      "sha256": "2e92f7295572e6ce05cae3f85bd933362ed1eeb37c10565298a2987e07be2c35"
+    },
+    "MYSQL_TEST": {
+      "length": 1174,
+      "sha256": "a764aa26677b5e10a4a7a26d80aed36d59c9fb8a39574a23f45afc0e2a0740c0"
+    },
+    "MYSQL_CREATE_HUMAN_2_ROLEDATA_TABLES": {
+      "length": 4312,
+      "sha256": "eccd8662e50866b4d4e902d8079f405f690ea8b48852728062dc65c60120373f"
+    },
+    "MYSQL_CREATE_HUMAN_1_ROLEDATA_TABLES": {
+      "length": 6603,
+      "sha256": "e54b53822cd06d7c2fc3647312b774f095f7ca7ec869665b86f99650074aa414"
+    },
+    "MYSQL_M2DBVERSION": {
+      "length": 8,
+      "sha256": "6ff1a9e6fe02d5afa13029061036a8809ad66017c184381637db66408fd6775f"
+    },
+    "MYSQL_CREATE_M2DATA_TABLES": {
+      "length": 6111,
+      "sha256": "cf41b6ccf9f7d54c8734df665824a19a18aaf9ff8764a28729e776d43d6c3b4d"
+    }
+  }
+}

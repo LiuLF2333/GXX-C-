@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GameOfGeeM2.CSharp.ClientHge.Bass</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.ClientBass</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Client-HGE\Bass\Bass.cs" />
+    <Compile Include="staged\Client-HGE\Bass\BassSound.cs" />
+    <Compile Include="staged\Client-HGE\Bass\BassDllFiles.cs" />
+    <Compile Include="staged\Client-HGE\SoundUtil.cs" />
+    <Compile Include="staged\M2Engine\GrobalItemRecords.cs" />
+  </ItemGroup>
+</Project>

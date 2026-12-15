@@ -1,0 +1,473 @@
+{
+  "StartedUtc": "2026-12-13T04:50:11.1941902Z",
+  "FinishedUtc": "2026-12-13T04:50:51.4293594Z",
+  "ProjectCount": 58,
+  "Passed": 58,
+  "Failed": 0,
+  "Results": [
+    {
+      "Project": "wave8\\001\\PointRectPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.61,
+      "Log": "wave8\\results\\wave8_001_PointRectPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\005\\Wave8_005.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.88,
+      "Log": "wave8\\results\\wave8_005_Wave8_005.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\015\\Wave8_015.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.49,
+      "Log": "wave8\\results\\wave8_015_Wave8_015.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\017\\Wave8_017_Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.54,
+      "Log": "wave8\\results\\wave8_017_Wave8_017_Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\019\\Wave8_019_TestSelGateButtonTest.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.58,
+      "Log": "wave8\\results\\wave8_019_Wave8_019_TestSelGateButtonTest.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\024\\DxShareFileNameIndexPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.57,
+      "Log": "wave8\\results\\wave8_024_DxShareFileNameIndexPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\027\\Wave8_027.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.72,
+      "Log": "wave8\\results\\wave8_027_Wave8_027.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\028\\Wave8_028_LuaEventSlotPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.52,
+      "Log": "wave8\\results\\wave8_028_Wave8_028_LuaEventSlotPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\029\\ObjGame.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.73,
+      "Log": "wave8\\results\\wave8_029_ObjGame.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\030\\Wave8_030.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.55,
+      "Log": "wave8\\results\\wave8_030_Wave8_030.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\032\\Wave8_032.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.59,
+      "Log": "wave8\\results\\wave8_032_Wave8_032.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\033\\Wave8_033.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.2,
+      "Log": "wave8\\results\\wave8_033_Wave8_033.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\034\\Wave8_034.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.52,
+      "Log": "wave8\\results\\wave8_034_Wave8_034.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\035\\Wave8_035.LoginGateProtocol.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.49,
+      "Log": "wave8\\results\\wave8_035_Wave8_035.LoginGateProtocol.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\037\\Wave8_037.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.55,
+      "Log": "wave8\\results\\wave8_037_Wave8_037.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\038\\Wave8_038_LuaScriptConstructionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.5,
+      "Log": "wave8\\results\\wave8_038_Wave8_038_LuaScriptConstructionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\039\\Wave8_039.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.5,
+      "Log": "wave8\\results\\wave8_039_Wave8_039.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\040\\Wave8_040_DepUtils.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.56,
+      "Log": "wave8\\results\\wave8_040_Wave8_040_DepUtils.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\041\\Wave8_041.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.5,
+      "Log": "wave8\\results\\wave8_041_Wave8_041.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\043\\RunGateList.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.54,
+      "Log": "wave8\\results\\wave8_043_RunGateList.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\044\\Wave8_044.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.53,
+      "Log": "wave8\\results\\wave8_044_Wave8_044.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\046\\Wave8_046.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.54,
+      "Log": "wave8\\results\\wave8_046_Wave8_046.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\047\\Wave8_047_ProgressTips.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.57,
+      "Log": "wave8\\results\\wave8_047_Wave8_047_ProgressTips.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\048\\RouteListClickSelectionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.58,
+      "Log": "wave8\\results\\wave8_048_RouteListClickSelectionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\049\\Wave8_049.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.6,
+      "Log": "wave8\\results\\wave8_049_Wave8_049.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\052\\Wave8_052.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.52,
+      "Log": "wave8\\results\\wave8_052_Wave8_052.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\053\\MpegPartialInitialization.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.53,
+      "Log": "wave8\\results\\wave8_053_MpegPartialInitialization.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\056\\Wave8_056.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.49,
+      "Log": "wave8\\results\\wave8_056_Wave8_056.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\057\\Wave8_057.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.54,
+      "Log": "wave8\\results\\wave8_057_Wave8_057.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\059\\Wave8_059.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.51,
+      "Log": "wave8\\results\\wave8_059_Wave8_059.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\060\\Wave8_060.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.64,
+      "Log": "wave8\\results\\wave8_060_Wave8_060.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\061\\Wave8_061.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.68,
+      "Log": "wave8\\results\\wave8_061_Wave8_061.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\062\\DxControlClpbrd.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.71,
+      "Log": "wave8\\results\\wave8_062_DxControlClpbrd.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\063\\NegativeOddBufferLength.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.72,
+      "Log": "wave8\\results\\wave8_063_NegativeOddBufferLength.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\065\\Wave8_065.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.63,
+      "Log": "wave8\\results\\wave8_065_Wave8_065.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\066\\Wave8_066.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.59,
+      "Log": "wave8\\results\\wave8_066_Wave8_066.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\067\\Wave8_067.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.66,
+      "Log": "wave8\\results\\wave8_067_Wave8_067.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\069\\Wave8_069_MagicIntervalTrimPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.52,
+      "Log": "wave8\\results\\wave8_069_Wave8_069_MagicIntervalTrimPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\070\\Wave8_070.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.53,
+      "Log": "wave8\\results\\wave8_070_Wave8_070.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\071\\Wave8_071.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.6,
+      "Log": "wave8\\results\\wave8_071_Wave8_071.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\072\\Wave8_072.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.59,
+      "Log": "wave8\\results\\wave8_072_Wave8_072.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\073\\Wave8_073.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.77,
+      "Log": "wave8\\results\\wave8_073_Wave8_073.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\075\\Wave8_075.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.67,
+      "Log": "wave8\\results\\wave8_075_Wave8_075.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\076\\Wave8_076.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.72,
+      "Log": "wave8\\results\\wave8_076_Wave8_076.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\077\\Wave8_077.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.61,
+      "Log": "wave8\\results\\wave8_077_Wave8_077.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\078\\Wave8_078_LogHelper.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.62,
+      "Log": "wave8\\results\\wave8_078_Wave8_078_LogHelper.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\079\\Wave8_079.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.53,
+      "Log": "wave8\\results\\wave8_079_Wave8_079.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\082\\Wave8_082.ShowComponentQueue.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.58,
+      "Log": "wave8\\results\\wave8_082_Wave8_082.ShowComponentQueue.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\085\\Wave8_085.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.58,
+      "Log": "wave8\\results\\wave8_085_Wave8_085.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\089\\Wave8_089.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.53,
+      "Log": "wave8\\results\\wave8_089_Wave8_089.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\090\\Wave8_090.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.66,
+      "Log": "wave8\\results\\wave8_090_Wave8_090.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\092\\Wave8_092.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.69,
+      "Log": "wave8\\results\\wave8_092_Wave8_092.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\093\\Wave8_093_GenSpaceString.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.48,
+      "Log": "wave8\\results\\wave8_093_Wave8_093_GenSpaceString.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\095\\Wave8_095_ReadMemory.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.5,
+      "Log": "wave8\\results\\wave8_095_Wave8_095_ReadMemory.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\096\\Wave8_096.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.56,
+      "Log": "wave8\\results\\wave8_096_Wave8_096.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\097\\Wave8_097.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.43,
+      "Log": "wave8\\results\\wave8_097_Wave8_097.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\098\\Wave8_098_MapUnit.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.64,
+      "Log": "wave8\\results\\wave8_098_Wave8_098_MapUnit.Check.csproj.log"
+    },
+    {
+      "Project": "wave8\\100\\EnvirRangePositionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.24,
+      "Log": "wave8\\results\\wave8_100_EnvirRangePositionPolicy.Check.csproj.log"
+    }
+  ]
+}

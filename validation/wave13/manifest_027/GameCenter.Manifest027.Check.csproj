@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/GameCenter/GBDEtoSqlite.cs" Link="GBDEtoSqlite.cs" />
+    <Compile Include="../../../staged/GameCenter/GCertServerSet.cs" Link="GCertServerSet.cs" />
+    <Compile Include="../../../staged/GameCenter/GHeroDB.cs" Link="GHeroDB.cs" />
+    <Compile Include="../../../staged/GameCenter/GHeroDBConfig.cs" Link="GHeroDBConfig.cs" />
+    <Compile Include="../../../staged/GameCenter/GLoginServer.cs" Link="GLoginServer.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/Wave9_014_CertServerAddressTrimPolicy.cs" Link="Wave9_014_CertServerAddressTrimPolicy.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/Wave9_031_HeroDbAliasIndexPolicy.cs" Link="Wave9_031_HeroDbAliasIndexPolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

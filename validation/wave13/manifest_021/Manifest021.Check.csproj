@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/uDropItemEffectList.cs" />
+    <Compile Include="../../../staged/Client-HGE/uExceptionStruct.cs" />
+    <Compile Include="../../../staged/Client-HGE/uFrmNGItemEdit.cs" />
+    <Compile Include="../../../staged/Client-HGE/UpdateEngine.cs" />
+    <Compile Include="../../../staged/Client-HGE/uWeatherEffectDef.cs" />
+    <Compile Include="../../../staged/Common/CheckUnit.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

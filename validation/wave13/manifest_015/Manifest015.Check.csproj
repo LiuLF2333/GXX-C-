@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Retained Pascal scene state has write-only counterparts while engine animation remains host-side. -->
+    <NoWarn>$(NoWarn);CS0414</NoWarn>
+    <NoWarn>$(NoWarn);CS0465</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/IntroScn.cs" Link="IntroScn.cs" />
+    <Compile Include="../../../staged/Client-HGE/LanguagesDEPfix.cs" Link="LanguagesDEPfix.cs" />
+    <Compile Include="../../../staged/Client-HGE/LoadDxControl.cs" Link="LoadDxControl.cs" />
+    <Compile Include="../../../staged/Client-HGE/LoadDxControlEx.cs" Link="LoadDxControlEx.cs" />
+    <Compile Include="../../../staged/Client-HGE/LogHelper.cs" Link="LogHelper.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Common\Grobal2.cs" />
+    <Compile Include="staged\Common\ServerProtocolConstants.cs" />
+    <Compile Include="staged\LoginGate\FuncForComm.cs" />
+    <Compile Include="staged\LoginGate\RecoveredSlices\Wave8_097_ProcMsgClockPolicy.cs" />
+    <Compile Include="staged\LoginGate\ClientSession.cs" />
+    <Compile Include="staged\LoginGate\ClientThread.cs" />
+    <Compile Include="staged\LoginGate\AcceptExWorkedThread.cs" />
+    <Compile Include="staged\LoginGate\EDcode.cs" />
+    <Compile Include="staged\LoginGate\DesUtils.cs" />
+    <Compile Include="staged\LoginGate\WinSock2.cs" />
+    <Compile Include="staged\LoginGate\SendQueue.cs" />
+    <Compile Include="staged\LoginGate\SimpleClass.cs" />
+    <Compile Include="staged\LoginGate\ThreadPool.cs" />
+    <Compile Include="staged\LoginGate\LogManager.cs" />
+    <Compile Include="staged\LoginGate\SyncObj.cs" />
+    <Compile Include="staged\LoginGate\PacketRuleConfig.cs" />
+    <Compile Include="staged\LoginGate\ConfigManager.cs" />
+    <Compile Include="staged\LoginGate\IOCPTypeDef.cs" />
+    <Compile Include="staged\LoginGate\IOCPManager.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpCommon.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpWinsock2.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpUtils.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IODataPool.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\Qos.cs" />
+  </ItemGroup>
+</Project>

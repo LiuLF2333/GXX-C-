@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/GroupItems.cs" />
+    <Compile Include="../../../staged/M2Engine/Guild.cs" />
+    <Compile Include="../../../staged/M2Engine/HandleCommands.cs" />
+    <Compile Include="../../../staged/M2Engine/HandleNpcCmds.cs" />
+    <Compile Include="../../../staged/M2Engine/HTTPService.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_083_GroupItemNameComparisonPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_099_NpcConditionDispatchPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/GroupItems.pas" Link="GroupItems.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Guild.pas" Link="Guild.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/HandleCommands.pas" Link="HandleCommands.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/HandleNpcCmds.pas" Link="HandleNpcCmds.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/HTTPService.pas" Link="HTTPService.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

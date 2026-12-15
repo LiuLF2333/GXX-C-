@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/LogDataServer/LogManage.cs" Link="LogManage.cs" />
+    <Compile Include="../../../staged/LogDataServer/FileSearchPool.cs" Link="FileSearchPool.cs" />
+    <Compile Include="../../../staged/LogDataServer/LogDataMain.cs" Link="LogDataMain.cs" />
+    <Compile Include="../../../staged/LogDataServer/RecoveredSlices/SearchLogEncoding.cs" Link="SearchLogEncoding.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../LogDataServer/FileSearchPool.pas" Link="DelphiFileSearchPool.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LogDataServer/LogDataMain.pas" Link="DelphiLogDataMain.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

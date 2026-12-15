@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/DBServer/RecoveredSlices/ServerClientCatalogEncoding.cs" />
+    <Compile Include="../../../staged/Common/EDcode.cs" />
+    <Compile Include="../../../staged/Common/Common.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

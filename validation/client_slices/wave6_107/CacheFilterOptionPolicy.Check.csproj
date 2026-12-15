@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><TreatWarningsAsErrors>true</TreatWarningsAsErrors><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="../../../staged/Client-HGE/IECache.cs" Link="IECache.cs" /><Compile Include="../../../staged/Client-HGE/RecoveredSlices/CacheFilterOptionPolicy.cs" Link="CacheFilterOptionPolicy.cs" /><Compile Include="Program.cs" /></ItemGroup>
+</Project>

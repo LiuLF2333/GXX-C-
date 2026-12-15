@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/DxComponent/Structure.cs" Link="Structure.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxImageButtonEx.cs" Link="DxImageButtonEx.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_097_DxImageButtonMarkupComparisonPolicy.cs" Link="Wave9_097_DxImageButtonMarkupComparisonPolicy.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfigDlgs.cs" Link="GameConfigDlgs.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfig/Common/ConfigShare.cs" Link="ConfigShare.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfig/Common/GameConfigDlg.cs" Link="GameConfigDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfig/MirJSY/JSYConfigDlg.cs" Link="JSYConfigDlg.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/DxComponent/Structure.pas" Link="Structure.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/DxImageButtonEx.pas" Link="DxImageButtonEx.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GameConfig/GameConfigDlgs.pas" Link="GameConfigDlgs.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GameConfig/Mir/MirConfigDlg.pas" Link="MirConfigDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GameConfig/MirJSY/JSYConfigDlg.pas" Link="JSYConfigDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/DxComponent/Structure.cs" Link="Structure.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/DxImageButtonEx.cs" Link="DxImageButtonEx.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/GameConfigDlgs.cs" Link="GameConfigDlgs.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/GameConfig/MirJSY/JSYConfigDlg.cs" Link="JSYConfigDlg.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

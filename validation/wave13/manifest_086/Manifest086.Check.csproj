@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/SelGate/Misc.cs" Link="SelGate.Misc.cs" />
+    <Compile Include="../../../staged/LoginGate/PacketRuleConfig.cs" Link="LoginGate.PacketRuleConfig.cs" />
+    <Compile Include="../../../staged/SelGate/PacketRuleConfig.cs" Link="SelGate.PacketRuleConfig.cs" />
+    <Compile Include="../../../staged/SelGate/Protocol.cs" Link="SelGate.Protocol.cs" />
+    <Compile Include="../../../staged/LoginGate/SendQueue.cs" Link="LoginGate.SendQueue.cs" />
+    <Compile Include="../../../staged/SelGate/SHSocket.cs" Link="SelGate.SHSocket.cs" />
+    <Compile Include="../../../staged/Common/ServerProtocolConstants.cs" Link="ServerProtocolConstants.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/Misc.pas" Link="Misc.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/PacketRuleConfig.pas" Link="PacketRuleConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/Protocol.pas" Link="Protocol.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/SendQueue.pas" Link="SendQueue.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/SHSocket.pas" Link="SHSocket.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

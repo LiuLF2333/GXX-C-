@@ -1,0 +1,17 @@
+using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
+static void Check(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+var statement = new FakeStatement([(3, "Alice"), (8, "Bob")]); var list = new FakeList(); list.Values.Add((77, "stale")); StorageHumanEnumerationPolicy.ReadAll(statement, list);
+Check(list.Values.SequenceEqual([(3, "Alice"), (8, "Bob")]), "caller-owned list clears and receives rows in order");
+Check(statement.Events.SequenceEqual(["reset:1", "step:0", "id:0", "name:0", "step:1", "id:1", "name:1", "step:2", "reset:2"]), "statement call order follows Delphi");
+var emptyStatement = new FakeStatement([]); var emptyList = new FakeList(); emptyList.Values.Add((9, "remove")); StorageHumanEnumerationPolicy.ReadAll(emptyStatement, emptyList); Check(emptyList.Values.Count == 0 && emptyStatement.Events.SequenceEqual(["reset:1", "step:0", "reset:2"]), "empty query clears and resets");
+VerifyFailure("initial reset", new FakeStatement([(1, "x")]) { ThrowAt = "reset:1" }, []);
+VerifyFailure("first step", new FakeStatement([(1, "x")]) { ThrowAt = "step:0" }, []);
+VerifyFailure("storage id", new FakeStatement([(1, "x")]) { ThrowAt = "id:0" }, []);
+VerifyFailure("name", new FakeStatement([(1, "x")]) { ThrowAt = "name:0" }, []);
+VerifyFailure("append", new FakeStatement([(1, "x")]), [], throwOnAdd: true);
+VerifyFailure("second step", new FakeStatement([(1, "x")]) { ThrowAt = "step:1" }, [(1, "x")]);
+VerifyFailure("final reset", new FakeStatement([(1, "x")]) { ThrowAt = "reset:2" }, [(1, "x")], finalReset: true);
+Console.WriteLine("StorageHumanEnumerationPolicy checks passed.");
+static void VerifyFailure(string label, FakeStatement statement, (int Id, string Name)[] expected, bool finalReset = false, bool throwOnAdd = false) { var list = new FakeList { ThrowOnAdd = throwOnAdd }; list.Values.Add((44, "stale")); bool propagated = false; try { StorageHumanEnumerationPolicy.ReadAll(statement, list); } catch (InvalidOperationException ex) when (ex.Message == "fixture failure") { propagated = true; } Check(propagated, $"{label} propagates exception"); Check(list.Values.SequenceEqual(expected), $"{label} preserves prior list mutations"); Check(finalReset ? statement.Events[^1] == "reset:2" : !statement.Events.Contains("reset:2"), $"{label} leaves reset state in source order"); }
+sealed class FakeStatement((int Id, string Name)[] rows) : IStorageHumanStatement { public List<string> Events { get; } = []; public string? ThrowAt { get; init; } private int _step; private int _reset; private void Event(string value) { Events.Add(value); if (ThrowAt == value) throw new InvalidOperationException("fixture failure"); } public void Reset() => Event("reset:" + (++_reset)); public int Step() { Event("step:" + _step); return _step++ < rows.Length ? StorageHumanEnumerationPolicy.SqliteRow : 101; } public int GetStorageId() { Event("id:" + (_step - 1)); return rows[_step - 1].Id; } public string GetHumanName() { Event("name:" + (_step - 1)); return rows[_step - 1].Name; } }
+sealed class FakeList : IStorageHumanList { public List<(int Id, string Name)> Values { get; } = []; public bool ThrowOnAdd { get; init; } public void Clear() => Values.Clear(); public void AddObject(string humanName, object storageId) { if (ThrowOnAdd) throw new InvalidOperationException("fixture failure"); Values.Add(((int)storageId, humanName)); } }

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0465;CS8602</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/GUI/NewStateWin/StateWindows.cs" Link="StateWindows.cs" />
+    <Compile Include="../../../staged/Client-HGE/GUI/Share/FState.cs" Link="FState.cs" />
+    <Compile Include="../../../staged/Client-HGE/Actor.cs" Link="Actor.cs" />
+    <Compile Include="../../../staged/Client-HGE/CustomMonsterConfig.cs" Link="CustomMonsterConfig.cs" />
+    <Compile Include="../../../staged/Client-HGE/Engine/TActor.cs" Link="TActor.cs" />
+    <Compile Include="../../../staged/Client-HGE/HerbActor.cs" Link="HerbActor.cs" />
+    <Compile Include="../../../staged/Client-HGE/IECache.cs" Link="IECache.cs" />
+    <Compile Include="../../../staged/Client-HGE/imm.cs" Link="imm.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GUI/NewStateWin/StateWindows.pas" Link="StateWindows.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GUI/Share/FState.pas" Link="FState.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/HerbActor.pas" Link="HerbActor.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/IECache.pas" Link="IECache.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/imm.pas" Link="imm.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

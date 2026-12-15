@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/ActiveDataBackupService.cs" Link="ActiveDataBackupService.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/DataBackupValidation.cs" Link="DataBackupValidation.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/BackupTaskSchedulePolicy.cs" Link="BackupTaskSchedulePolicy.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/SystemIoCompressionZipDirectoryAdapter.cs" Link="SystemIoCompressionZipDirectoryAdapter.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

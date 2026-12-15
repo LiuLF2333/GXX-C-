@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Each staged project owns its restore/build assets. The CSharpPort tree contains
+         several projects with different target frameworks; a shared assets file makes
+         builds without restore depend on whichever project ran last. -->
+    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

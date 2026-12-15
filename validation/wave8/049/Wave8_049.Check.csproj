@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/NearActorHintEffect.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave8_049_NearActorHintInfoReferencePolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

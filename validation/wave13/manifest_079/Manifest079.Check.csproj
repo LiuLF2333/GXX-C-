@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/MagicIntervalUtils.cs" Link="MagicIntervalUtils.cs" />
+    <Compile Include="../../../staged/GameCenter/ParadoxConv.cs" Link="GameCenter.ParadoxConv.cs" />
+    <Compile Include="../../../staged/GameCenter/ParadoxDataSet.cs" Link="GameCenter.ParadoxDataSet.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/MirClientContext.cs" Link="MirClientContext.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/ParadoxConv.cs" Link="ParadoxConv.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/ParadoxDataSet.cs" Link="ParadoxDataSet.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RunGatePluginInterface.cs" Link="RunGatePluginInterface.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/Grobal2_Ex.cs" Link="Grobal2_Ex.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../staged/M2Engine/MagicIntervalUtils.cs" Link="Candidates/M2Engine/MagicIntervalUtils.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/MirClientContext.cs" Link="Candidates/RunGate-NewIOCP2/MirClientContext.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/GameCenter/ParadoxConv.cs" Link="Candidates/GameCenter/ParadoxConv.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/ParadoxConv.cs" Link="Candidates/RunGate-NewIOCP2/ParadoxConv.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/GameCenter/ParadoxDataSet.cs" Link="Candidates/GameCenter/ParadoxDataSet.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/ParadoxDataSet.cs" Link="Candidates/RunGate-NewIOCP2/ParadoxDataSet.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/RunGatePluginInterface.cs" Link="Candidates/RunGate-NewIOCP2/RunGatePluginInterface.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/MagicIntervalUtils.pas" Link="MagicIntervalUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/MirClientContext.pas" Link="MirClientContext.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/ParadoxConv.pas" Link="ParadoxConv.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/ParadoxDataSet.pas" Link="ParadoxDataSet.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/RunGatePluginInterface.pas" Link="RunGatePluginInterface.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

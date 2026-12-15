@@ -1,0 +1,130 @@
+[
+  {
+    "Project": "076-custommagic-export\\076-custommagic-export.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.18",
+    "RunOutput": "076 custom magic export passed"
+  },
+  {
+    "Project": "076-sndashop-save\\076-sndashop-save.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.15",
+    "RunOutput": "076 SndaShop save boundary passed"
+  },
+  {
+    "Project": "076-auction-settlement\\076-auction-settlement.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.20",
+    "RunOutput": "076 auction settlement passed"
+  },
+  {
+    "Project": "080-business-flag\\080-business-flag.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:01.57",
+    "RunOutput": "080 business flag passed"
+  },
+  {
+    "Project": "080-step-result\\080-step-result.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.23",
+    "RunOutput": "080 step result passed"
+  },
+  {
+    "Project": "083-user-command\\083-user-command.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.19",
+    "RunOutput": "083 command locale passed"
+  },
+  {
+    "Project": "084-monster-path\\084-monster-path.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.23",
+    "RunOutput": "084 monster path passed"
+  },
+  {
+    "Project": "083-hero-display\\083-hero-display.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:01.58",
+    "RunOutput": "083 hero display passed"
+  },
+  {
+    "Project": "084-standard-item\\084-standard-item.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.28",
+    "RunOutput": "084 standard item lookup passed"
+  },
+  {
+    "Project": "085-hero-magic\\085-hero-magic.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.23",
+    "RunOutput": "085 hero magic lookup passed"
+  },
+  {
+    "Project": "085-npc-path\\085-npc-path.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.18",
+    "RunOutput": "085 NPC path passed"
+  },
+  {
+    "Project": "086-aliyun-drain\\086-aliyun-drain.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.22",
+    "RunOutput": "086 Aliyun drain passed"
+  },
+  {
+    "Project": "086-custommagic-lookup\\086-custommagic-lookup.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.18",
+    "RunOutput": "086 CustomMagic lookup passed"
+  },
+  {
+    "Project": "086-sms-dispatch\\086-sms-dispatch.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.18",
+    "RunOutput": "086 SMS dispatch passed"
+  },
+  {
+    "Project": "088-magicac\\088-magicac.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.18",
+    "RunOutput": "088 MagicAC differential checks passed"
+  },
+  {
+    "Project": "088-sms-failure\\088-sms-failure.Check.csproj",
+    "BuildExit": 0,
+    "RunExit": 0,
+    "Passed": true,
+    "BuildOutput": "\n已成功生成。\n    0 个警告\n    0 个错误\n\n已用时间 00:00:00.21",
+    "RunOutput": "088 SMS failure script passed"
+  }
+]

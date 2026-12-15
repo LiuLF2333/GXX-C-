@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RunGateUtils.cs" Link="RunGateUtils.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmAddProcessBlack.cs" Link="uFrmAddProcessBlack.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmAntiPlugUpdateSetting.cs" Link="uFrmAntiPlugUpdateSetting.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmGameSpeed.cs" Link="uFrmGameSpeed.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmHitInterval.cs" Link="uFrmHitInterval.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/RunGateUtils.pas" Link="RunGateUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmAddProcessBlack.pas" Link="uFrmAddProcessBlack.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmAntiPlugUpdateSetting.pas" Link="uFrmAntiPlugUpdateSetting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmGameSpeed.pas" Link="uFrmGameSpeed.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmHitInterval.pas" Link="uFrmHitInterval.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

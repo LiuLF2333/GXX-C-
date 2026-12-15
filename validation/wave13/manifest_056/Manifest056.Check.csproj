@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/JClasses.cs" Link="JClasses.cs" />
+    <Compile Include="../../../staged/M2Engine/LocalDB.cs" Link="LocalDB.cs" />
+    <Compile Include="../../../staged/M2Engine/LuaScript/LuaActor.cs" Link="LuaActor.cs" />
+    <Compile Include="../../../staged/M2Engine/LuaScript/LuaEvent.cs" Link="LuaEvent.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/JClasses.pas" Link="JClasses.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/LocalDB.pas" Link="LocalDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/LuaScript/LuaActor.pas" Link="LuaActor.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/LuaScript/LuaEvent.pas" Link="LuaEvent.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

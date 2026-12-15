@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../../../Client-HGE/NPCFormDeBug.pas" Link="NPCFormDeBug.pas" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../../staged/Client-HGE/NPCFormDeBug.cs" Link="NPCFormDeBug.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

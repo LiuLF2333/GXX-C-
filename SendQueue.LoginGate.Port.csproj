@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\LoginGate\SendQueue.cs" />
+    <Compile Include="staged\LoginGate\SyncObj.cs" />
+    <Compile Include="staged\LoginGate\IOCPTypeDef.cs" />
+    <Compile Include="staged\LoginGate\EDcode.cs" />
+    <Compile Include="staged\LoginGate\AcceptExWorkedThread.cs" />
+    <Compile Include="staged\LoginGate\ClientSession.cs" />
+    <Compile Include="staged\LoginGate\ClientThread.cs" />
+    <Compile Include="staged\LoginGate\IOCPManager.cs" />
+  </ItemGroup>
+</Project>

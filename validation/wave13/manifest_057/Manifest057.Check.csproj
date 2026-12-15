@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/LuaScript/LuaScript.cs" Link="LuaScript.cs" />
+    <Compile Include="../../../staged/M2Engine/GrobalItemRecords.cs" Link="GrobalItemRecords.cs" />
+    <Compile Include="../../../staged/M2Engine/M2DataCommon.cs" Link="M2DataCommon.cs" />
+    <Compile Include="../../../staged/M2Engine/M2Definition.cs" Link="M2Definition.cs" />
+    <Compile Include="../../../staged/M2Engine/M2Locker.cs" Link="M2Locker.cs" />
+    <Compile Include="../../../staged/M2Engine/M2Share.cs" Link="M2Share.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="NamespaceMarker.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/LuaScript/LuaScript.pas" Link="LuaScript.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2DataCommon.pas" Link="M2DataCommon.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Definition.pas" Link="M2Definition.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Locker.pas" Link="M2Locker.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Share.pas" Link="M2Share.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

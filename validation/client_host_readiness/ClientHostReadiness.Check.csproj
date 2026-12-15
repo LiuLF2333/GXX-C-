@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../ClientActor.Core.Port.csproj" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../apps/ClientHostReadiness/ClientHostReadiness.cs" Link="ClientHostReadiness.cs" />
+    <Compile Include="../../staged/Client-HGE/ClMain.cs" Link="ClMain.cs" />
+  </ItemGroup>
+</Project>

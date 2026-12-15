@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GameOfGeeM2.CSharp.SelGate</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.SelGate</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Common\ServerProtocolConstants.cs" />
+    <Compile Include="staged\Common\EDcode.cs" />
+    <!-- SelGate units keep their explicit GameOfGeeM2.CSharp.SelGate namespace.
+         List the staged app slice explicitly so transport, pool, filter, IOCP,
+         configuration, protocol and host-adapter dependencies cannot disappear
+         silently when a new staged file is added or renamed. -->
+    <Compile Include="staged\SelGate\AcceptExWorkedThread.cs" />
+    <Compile Include="staged\SelGate\AppMain.cs" />
+    <Compile Include="staged\SelGate\AppMain.Designer.cs" />
+    <Compile Update="staged\SelGate\AppMain.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="staged\SelGate\AppMain.Designer.cs"><DependentUpon>AppMain.cs</DependentUpon></Compile>
+    <Compile Include="staged\SelGate\SelGateRuntimeProvider.cs" />
+    <Compile Include="staged\SelGate\SelGateStandaloneRuntime.cs" />
+    <Compile Include="staged\SelGate\GeneralOptionsDialog.cs" />
+    <Compile Include="staged\SelGate\GeneralOptionsDialog.Designer.cs" />
+    <Compile Update="staged\SelGate\GeneralOptionsDialog.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="staged\SelGate\GeneralOptionsDialog.Designer.cs"><DependentUpon>GeneralOptionsDialog.cs</DependentUpon></Compile>
+    <Compile Include="staged\SelGate\SelGateWindowsProfileIniFile.cs" />
+    <Compile Include="staged\SelGate\ManagedServerComposition.cs" />
+    <Compile Include="staged\SelGate\SelGateConfigHost.cs" />
+    <Compile Include="staged\SelGate\SelGateDialogHostAdapter.cs" />
+    <Compile Include="staged\SelGate\SelGateGameCenterIpcAdapter.cs" />
+    <Compile Include="staged\SelGate\SelGateRuntimeComposition.cs" />
+    <Compile Include="staged\SelGate\ClientThread.cs" />
+    <Compile Include="staged\SelGate\ConfigManager.cs" />
+    <Compile Include="staged\SelGate\FixedMemoryPool.cs" />
+    <Compile Include="staged\SelGate\IOCPManager.cs" />
+    <Compile Include="staged\SelGate\IOCPTypeDef.cs" />
+    <Compile Include="staged\SelGate\IPAddrFilter.cs" />
+    <Compile Include="staged\SelGate\MemPool.cs" />
+    <Compile Include="staged\SelGate\Misc.cs" />
+    <Compile Include="staged\SelGate\PacketRuleConfig.cs" />
+    <Compile Include="staged\SelGate\Protocol.cs" />
+    <Compile Include="staged\SelGate\SHSocket.cs" />
+    <Compile Include="staged\SelGate\SimpleClass.cs" />
+    <Compile Include="staged\SelGate\SyncObj.cs" />
+    <Compile Include="staged\SelGate\ThreadPool.cs" />
+    <Compile Include="staged\SelGate\RecoveredHandlers\Wave8_017_LogManager.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\SelGateLogRuntimeAdapter.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\ClientReadDispatchPolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\GeneralGateEditPolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave8_056_GeneralConfigHandlers.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave8_089_WorkerDisposeOrderPolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave9_015_OutOfConnectionMessagePolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave9_049_NewIdTickSamplingPolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave9_057_SelGateSessionRecreatePolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave9_064_SessionTimeoutTimerPolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave9_069_FreeCurrentCursorPolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\Wave9_076_SendQueueCompletionPolicy.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\SelGateSessionAdapter.cs" />
+    <Compile Include="staged\SelGate\RecoveredSlices\SelGateServerPacketPolicy.cs" />
+    <Compile Include="staged\SelGate\WinSock2.cs" />
+  </ItemGroup>
+</Project>

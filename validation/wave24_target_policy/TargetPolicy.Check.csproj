@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="SmartObjectStub.cs" />
+    <Compile Include="../../staged/M2Engine/ObjBase.cs" Link="ObjBase.cs" />
+    <Compile Include="../../staged/M2Engine/RecoveredSlices/BaseObjectLegacyState.cs" Link="BaseObjectLegacyState.cs" />
+    <Compile Include="../../staged/M2Engine/RecoveredSlices/BaseObjectTargetPolicy.cs" Link="BaseObjectTargetPolicy.cs" />
+    <None Include="../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

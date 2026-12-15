@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MakeGameLogin/RecoveredHandlers/TFrmMain_TreeViewGameListClick.cs" Link="TFrmMain_TreeViewGameListClick.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/RecoveredHandlers/TFrmMain_btnGameListAddClick.cs" Link="TFrmMain_btnGameListAddClick.cs" />
+  </ItemGroup>
+</Project>

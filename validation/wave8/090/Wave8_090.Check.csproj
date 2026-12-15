@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxCoreContracts.cs" Link="DxCoreContracts.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageForm.cs" Link="DxImageForm.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxSexPanel.cs" Link="DxSexPanel.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave8_090_DxSexPanelAssignSettings.cs" Link="Wave8_090_DxSexPanelAssignSettings.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/Client-HGE/DxComponent/GuiManage.cs" Link="GuiManage.cs" />
+    <Compile Include="../../staged/Client-HGE/DxComponent/DxComponents.cs" Link="DxComponents.cs" />
+    <Compile Include="../../staged/Client-HGE/DxComponent/DxCoreContracts.cs" Link="DxCoreContracts.cs" />
+    <Compile Include="../../staged/Client-HGE/DxComponent/DxImageForm.cs" Link="DxImageForm.cs" />
+      <Compile Include="Program.cs" />
+</ItemGroup>
+</Project>

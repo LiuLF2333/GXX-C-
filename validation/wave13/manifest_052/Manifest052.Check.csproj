@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmUserShopView.cs" Link="uFrmUserShopView.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ViewHeroRcd.cs" Link="ViewHeroRcd.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ViewKernelInfo.cs" Link="ViewKernelInfo.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ViewLevel.cs" Link="ViewLevel.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ViewList.cs" Link="ViewList.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredHandlers/Wave8_065_UserShopViewDelphiTextPolicy.cs" Link="Wave8_065_UserShopViewDelphiTextPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_021_ViewKernelOpenPolicy.cs" Link="Wave9_021_ViewKernelOpenPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_080_HeroRecordInitialTabsPolicy.cs" Link="Wave9_080_HeroRecordInitialTabsPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmUserShopView.pas" Link="Delphi-uFrmUserShopView.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewHeroRcd.pas" Link="Delphi-ViewHeroRcd.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewKernelInfo.pas" Link="Delphi-ViewKernelInfo.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewLevel.pas" Link="Delphi-ViewLevel.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewList.pas" Link="Delphi-ViewList.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmUserShopView.dfm" Link="Delphi-uFrmUserShopView.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewKernelInfo.dfm" Link="Delphi-ViewKernelInfo.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewLevel.dfm" Link="Delphi-ViewLevel.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewList.dfm" Link="Delphi-ViewList.dfm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\recheck_a_configmon\Program.cs" Link="ConfigMonGenLockPolicy.Program.cs" />
+    <Compile Include="..\..\..\staged\M2Engine\RecoveredSlices\ConfigMonGenLockPolicy.cs" Link="ConfigMonGenLockPolicy.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>GameOfGeeM2.CSharp.LoginSrv</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.LoginSrv</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\LoginGate\Misc.cs" />
+    <Compile Include="staged\LoginGate\RecoveredSlices\LoginGateGameCenterMessage.cs" />
+    <Compile Include="staged\LoginGate\WinSock2.cs" />
+    <Compile Include="staged\LoginGate\EDcode.cs" />
+    <Compile Include="staged\LoginGate\DesUtils.cs" />
+    <Compile Include="staged\Common\EDcode.cs" />
+    <Compile Include="staged\Common\HUtil32.cs" />
+    <Compile Include="staged\Common\ServerProtocolConstants.cs" />
+    <Compile Include="staged\LoginSrv\*.cs" />
+    <Compile Update="staged\LoginSrv\FrmFindId.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="staged\LoginSrv\FrmFindUserIdForm.Designer.cs">
+      <DependentUpon>FrmFindId.cs</DependentUpon>
+    </Compile>
+    <Compile Include="staged\LoginSrv\RecoveredSlices\*.cs" />
+    <Compile Include="staged\LoginSrv\RecoveredHandlers\Wave8_030_MonSocClientErrorPolicy.cs" />
+    <Compile Include="staged\LoginSrv\RecoveredHandlers\Wave8_073_EditUserInfoDelphiTextPolicy.cs" />
+    <Compile Include="staged\LoginGate\AcceptExWorkedThread.cs" />
+    <Compile Include="staged\LoginGate\AppMain.cs" />
+    <Compile Include="staged\LoginGate\AppMain.Designer.cs" />
+    <Compile Update="staged\LoginGate\AppMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="staged\LoginGate\AppMain.Designer.cs">
+      <DependentUpon>AppMain.cs</DependentUpon>
+    </Compile>
+    <Compile Include="staged\LoginGate\ClientSession.cs" />
+    <Compile Include="staged\LoginGate\LoginGateSessionAdapter.cs" />
+    <Compile Include="staged\LoginGate\ClientThread.cs" />
+    <Compile Include="staged\LoginGate\ConfigManager.cs" />
+    <Compile Include="staged\LoginGate\EDcode1.cs" />
+    <Compile Include="staged\LoginGate\FuncForComm.cs" />
+    <Compile Include="staged\LoginGate\IPAddrFilter.cs" />
+    <Compile Include="staged\LoginGate\LoginGateConfigurationHost.cs" />
+    <Compile Include="staged\LoginGate\LoginGateIpFilterForm.Designer.cs" />
+    <Compile Update="staged\LoginGate\LoginGateConfigurationHost.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="staged\LoginGate\LoginGateIpFilterForm.Designer.cs">
+      <DependentUpon>LoginGateConfigurationHost.cs</DependentUpon>
+    </Compile>
+    <Compile Include="staged\LoginGate\LoginGateProtocol.cs" />
+    <Compile Include="staged\LoginGate\GeneralConfig.cs" />
+    <Compile Include="staged\LoginGate\IOCPManager.cs" />
+    <Compile Include="staged\LoginGate\IOCPTypeDef.cs" />
+    <Compile Include="staged\LoginGate\RecoveredSlices\LoginGateIocpComposition.cs" />
+    <Compile Include="staged\LoginGate\RecoveredSlices\LoginGateStartupLifecycle.cs" />
+    <Compile Include="staged\LoginGate\RecoveredSlices\LoginGateHostProvider.cs" />
+    <Compile Include="staged\LoginGate\PacketRuleConfig.cs" />
+    <Compile Include="staged\LoginGate\SendQueue.cs" />
+    <Compile Include="staged\LoginGate\SimpleClass.cs" />
+    <Compile Include="staged\LoginGate\ThreadPool.cs" />
+    <Compile Include="staged\LoginGate\uDep.cs" />
+    <Compile Include="staged\LoginGate\LogManager.cs" />
+    <Compile Include="staged\LoginGate\SyncObj.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ConfigClientRemainingSave.cs" Link="ConfigClientRemainingSave.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ConfigClientDrugRestore.cs" Link="ConfigClientDrugRestore.cs" />
+  </ItemGroup>
+</Project>

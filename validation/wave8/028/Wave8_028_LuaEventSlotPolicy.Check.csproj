@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave8_028_LuaEventSlotPolicy.cs" Link="Wave8_028_LuaEventSlotPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/LuaScript/LuaEvent.cs" Link="LuaEvent.cs" />
+  </ItemGroup>
+</Project>

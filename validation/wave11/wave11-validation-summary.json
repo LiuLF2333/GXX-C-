@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-15T05:48:43.3293371Z",
+  "assignedSourceFiles": 439,
+  "uniqueSourceFiles": 439,
+  "populatedTasks": 89,
+  "emptyTasks": 11,
+  "validationProjects": 6,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "project": "010\\Wave11_010.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave11/010 Main and Magnetic checks passed."
+    },
+    {
+      "project": "046\\GameCommand.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "GameCommand public form and persistence checks passed."
+    },
+    {
+      "project": "075\\MirUpdateGate.LoadServerInfo.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "MirUpdateGate LoadServerInfo subscription check passed."
+    },
+    {
+      "project": "082\\SafeFilter.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave11/082 SafeFilter persistence and popup checks passed."
+    },
+    {
+      "project": "088\\TcpListServerForm.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "TcpListServer task 088 checks passed."
+    },
+    {
+      "project": "089\\SerialWindowsServerSelection.Check.csproj",
+      "status": "passed",
+      "exitCode": 0,
+      "output": "Wave11/089 SerialWindows server-selection checks passed."
+    }
+  ]
+}

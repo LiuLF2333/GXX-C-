@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <None Include="../../../staged/M2Engine/ObjDummy.cs" Link="ObjDummy.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/CustomActor.cs" Link="CustomActor.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjDummy.pas" Link="ObjDummy.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/CustomActor.pas" Link="CustomActor.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../CSharpPort/StagedPortableAudit.csproj" Link="StagedPortableAudit.csproj" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

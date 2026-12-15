@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/MsCTF.cs" Link="MsCTF.cs" />
+    <Compile Include="../../../staged/Client-HGE/MShare.cs" Link="MShare.cs" />
+    <Compile Include="../../../staged/Client-HGE/NearActorHintEffect.cs" Link="NearActorHintEffect.cs" />
+    <Compile Include="../../../staged/Client-HGE/NPCFormDeBug.cs" Link="NPCFormDeBug.cs" />
+    <Compile Include="../../../staged/Client-HGE/PathFind.cs" Link="PathFind.cs" />
+    <Compile Include="../../../staged/M2Engine/PathFind.cs" Link="M2Engine.PathFind.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/MsCTF.pas" Link="MsCTF.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/MShare.pas" Link="MShare.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/NearActorHintEffect.pas" Link="NearActorHintEffect.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/NPCFormDeBug.pas" Link="NPCFormDeBug.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/NPCFormDeBug.dfm" Link="NPCFormDeBug.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/PathFind.pas" Link="PathFind.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/PathFind.pas" Link="M2Engine.PathFind.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxCoreContracts.cs" Link="DxCoreContracts.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DXConsts.cs" Link="DXConsts.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxComponents.cs" Link="DxComponents.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageForm.cs" Link="DxImageForm.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxComboBox.cs" Link="DxComboBox.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/Main.cs" Link="MappedMain.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxControlBehavior.cs" Link="DxControlBehavior.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxControls.cs" Link="DxControls.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_044_DxComboBoxTextViewportPolicy.cs" Link="Wave9_044_DxComboBoxTextViewportPolicy.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/Magnetic.cs" Link="Magnetic.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/Objects.cs" Link="Objects.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/Share.cs" Link="DxShare.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/StreamClipbrd.cs" Link="StreamClipbrd.cs" />
+    <Compile Include="../../../staged/Common/Share.cs" Link="CommonShare.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_083_GroupItemNameComparisonPolicy.cs" Link="Wave9_083_GroupItemNameComparisonPolicy.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/GuiEdit.cs" Link="GuiEdit.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/PlugClientConfig.cs" Link="PlugClientConfig.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/RegisterClasses.cs" Link="RegisterClasses.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/uFrmClientSetting.cs" Link="uFrmClientSetting.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

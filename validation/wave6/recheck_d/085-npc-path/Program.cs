@@ -1,0 +1,2 @@
+using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
+static void Check(bool b,string m){if(!b)throw new Exception(m);} Check(CustomNpcIniPathPolicy.GetPath("npc\\",42)=="npc\\42.ini","verbatim path"); Check(CustomNpcIniPathPolicy.GetPath("npc",42)=="npc42.ini","no separator insertion"); Check(CustomNpcIniPathPolicy.GetPath(null,ushort.MaxValue)=="65535.ini","null path and UInt16 formatting"); Console.WriteLine("085 NPC path passed");

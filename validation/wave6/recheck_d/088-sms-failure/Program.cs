@@ -1,0 +1,3 @@
+using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
+static void Check(bool b,string m){if(!b)throw new Exception(m);}var h=new Host();SmsFailureScriptPolicy.Apply(false,true,h);SmsFailureScriptPolicy.Apply(true,false,h);Check(h.Events.Count==0,"both guards gate effects");SmsFailureScriptPolicy.Apply(true,true,h);Check(h.Events.SequenceEqual(new[]{"reset","goto:@MobileVerifyCodeSendFail:False"}),"reset then non-forced goto label");Console.WriteLine("088 SMS failure script passed");
+sealed class Host:ISmsFailureScriptHost{public List<string> Events=new();public void ResetScriptGotoCount()=>Events.Add("reset");public void GotoLabel(string l,bool f)=>Events.Add($"goto:{l}:{f}");}

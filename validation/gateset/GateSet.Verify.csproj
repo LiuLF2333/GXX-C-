@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/LoginSrv/GateSet.cs" />
+    <Compile Include="../../staged/LoginSrv/LSShare.cs" />
+    <Compile Include="../../staged/LoginSrv/RecoveredSlices/Wave8_085_GateSetTrimPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../LoginSrv/GateSet.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../LoginSrv/GateSet.dfm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../SelGate.Port.csproj" />
+    <Compile Include="../../../staged/LogDataServer/uFastFileStream.cs" Link="uFastFileStream.cs" />
+    <Compile Include="../../../staged/LogDataServer/uFrmRemoteQuerySetting.cs" Link="uFrmRemoteQuerySetting.cs" />
+    <Compile Include="../../../staged/LogDataServer/RecoveredSlices/Wave9_027_RemoteQueryDeleteSelectionPolicy.cs" Link="Wave9_027_RemoteQueryDeleteSelectionPolicy.cs" />
+    <Compile Include="../../../staged/LoginGate/AcceptExWorkedThread.cs" Link="LoginGate.AcceptExWorkedThread.cs" />
+    <Compile Include="../../../staged/LoginGate/AppMain.cs" Link="LoginGate.AppMain.cs" /><Compile Include="../../../staged/LoginGate/AppMain.Designer.cs" Link="AppMain.Designer.cs" />
+    <Compile Include="../../../staged/LoginGate/ClientSession.cs" Link="LoginGate.ClientSession.cs" />
+    <Compile Include="../../../staged/LoginGate/EDcode.cs" Link="LoginGate.EDcode.cs" />
+    <Compile Include="../../../staged/LoginGate/DesUtils.cs" Link="LoginGate.DesUtils.cs" />
+    <Compile Include="../../../staged/LoginGate/IOCPManager.cs" Link="LoginGate.IOCPManager.cs" />
+    <Compile Include="../../../staged/LoginGate/IOCPTypeDef.cs" Link="LoginGate.IOCPTypeDef.cs" />
+    <Compile Include="../../../staged/LoginGate/SendQueue.cs" Link="LoginGate.SendQueue.cs" />
+    <Compile Include="../../../staged/LoginGate/SyncObj.cs" Link="LoginGate.SyncObj.cs" />
+    <Compile Include="../../../staged/LoginGate/ClientThread.cs" Link="LoginGate.ClientThread.cs" />
+    <Compile Include="../../../staged/LoginGate/LogManager.cs" Link="LoginGate.LogManager.cs" />
+    <Compile Include="../../../staged/LoginGate/ConfigManager.cs" Link="LoginGate.ConfigManager.cs" />
+    <Compile Include="../../../staged/LoginGate/PacketRuleConfig.cs" Link="LoginGate.PacketRuleConfig.cs" />
+    <Compile Include="../../../staged/LoginGate/SimpleClass.cs" Link="LoginGate.SimpleClass.cs" />
+    <Compile Include="../../../staged/LoginGate/FuncForComm.cs" Link="LoginGate.FuncForComm.cs" />
+    <Compile Include="../../../staged/LoginGate/Misc.cs" Link="LoginGate.Misc.cs" />
+    <Compile Include="../../../staged/LoginGate/RecoveredSlices/LoginGateGameCenterMessage.cs" Link="LoginGateGameCenterMessage.cs" />
+    <Compile Include="../../../staged/LoginGate/WinSock2.cs" Link="LoginGate.WinSock2.cs" />
+    <Compile Include="../../../staged/Common/EDcode.cs" Link="Common.EDcode.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../LogDataServer/uFastFileStream.pas" Link="DelphiFastFileStream.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LogDataServer/uFrmRemoteQuerySetting.pas" Link="DelphiRemoteQuerySetting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/AcceptExWorkedThread.pas" Link="DelphiAcceptExWorkedThread.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/AppMain.pas" Link="DelphiAppMain.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/ClientSession.pas" Link="DelphiClientSession.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/HUtil32.pas" Link="DelphiHUtil32.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="DelphiGrobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

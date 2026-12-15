@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=11.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=11.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="System.Drawing.Common" name="System.Drawing.Common" />
+  <data name="btnMyGetTxtDel.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAC9JREFUOE9jePPyxn9K8KgB1DSAwXgmSRi7AWlniMO0M4AEjGEAuXjUAIoNuPEf
+        AGbaWfZIXD0EAAAAAElFTkSuQmCC
+</value>
+  </data>
+  <data name="btnMyGetTxtAdd.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAFRJREFUOE9jePPyxn9KMO0MYDCeiYKxqQFh/AaknYHgoWEAWAM6RjIAHWM3AKaB
+        EKadAegYSQM6xjAAHYMVYrERHQ92A5AwNjUgjNMAYjGFBtz4DwD+uCQ2X8QUpwAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="btnMyGetTxtOpen.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAJxJREFUOE+lj+0NgDAIRLtTd3Kn7tQBXMHEHWquAgL9iNofz0Th3mE4j728IcQk
+        mO/6ZUQTovcq1IMv8DUiyCka9LJHwixAoJRs8ELgRSBgcIeSwwpB2sJIQKG8dZt7YNcKKMxtfZ7L+Jpb
+        gDAh1/SgOfZaAV8ygwQIY18ELGkCHhSp9l8C3W4FtDADe7q9CvDgwRvwC41ghUXBXi66rUTYv3/URQAA
+        AABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="btnMyGetFileOpen.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAJxJREFUOE+lj+0NgDAIRLtTd3Kn7tQBXMHEHWquAgL9iNofz0Th3mE4j728IcQk
+        mO/6ZUQTovcq1IMv8DUiyCka9LJHwixAoJRs8ELgRSBgcIeSwwpB2sJIQKG8dZt7YNcKKMxtfZ7L+Jpb
+        gDAh1/SgOfZaAV8ygwQIY18ELGkCHhSp9l8C3W4FtDADe7q9CvDgwRvwC41ghUXBXi66rUTYv3/URQAA
+        AABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="btnMyGetFileAdd.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAFRJREFUOE9jePPyxn9KMO0MYDCeiYKxqQFh/AaknYHgoWEAWAM6RjIAHWM3AKaB
+        EKadAegYSQM6xjAAHYMVYrERHQ92A5AwNjUgjNMAYjGFBtz4DwD+uCQ2X8QUpwAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="btnMyGetFileDel.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAC9JREFUOE9jePPyxn9K8KgB1DSAwXgmSRi7AWlniMO0M4AEjGEAuXjUAIoNuPEf
+        AGbaWfZIXD0EAAAAAElFTkSuQmCC
+</value>
+  </data>
+  <data name="btnMyGetDirOpen.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAKpJREFUOE+1ktENgzAMRLMTOzFH1vBOGaArIHUH00u4+Aol0Er9eES4uWeHND2X
+        h4NiU4e1K3JKXgUIuZfOSIYQ1yqIsAkhs7kFNERQ2wQtqJ33fAqHoMx1k3YO7BAeCPQYG6/fsOpRlD8I
+        EBBYPxXggU3YMGIfJP2P9CsHQc757Z1gSqL1WxO07xBXq7LTCbhGWG8nZJcTNEELamdyT9CvMzqTLwV6
+        DGC+AqYsOjpq2xlnAAAAAElFTkSuQmCC
+</value>
+  </data>
+  <data name="btnMyGetDirAdd.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAFRJREFUOE9jePPyxn9KMO0MYDCeiYKxqQFh/AaknYHgoWEAWAM6RjIAHWM3AKaB
+        EKadAegYSQM6xjAAHYMVYrERHQ92A5AwNjUgjNMAYjGFBtz4DwD+uCQ2X8QUpwAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="btnMyGetDirDel.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAC9JREFUOE9jePPyxn9K8KgB1DSAwXgmSRi7AWlniMO0M4AEjGEAuXjUAIoNuPEf
+        AGbaWfZIXD0EAAAAAElFTkSuQmCC
+</value>
+  </data>
+  <data name="btnStartClear.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAGpJREFUOE/VjNEJwCAMRLP/Bu7UAVyh0B3UoLFnNBLan5ZwHOK9R9cZ05t8TECB
+        XBkYhEO7Mqt3QGNAMgnK9w1J61iCfjyS1uHdVsCjHdx6LeBPB2wLnLAt0KBA0pBJ0CWODAw+nuT3gpgy
+        0oDmhrryuDkAAAAASUVORK5CYII=
+</value>
+  </data>
+  <data name="btnClearSave.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        wgAADsIBFShKgAAAAG1JREFUOE9jePPyxn9KMNgABuOZZGFUA9LOgGlCAFktigFPnz6FGwBWhAWjy1HX
+        BcgGgPlYMFyOkAH4AH4DoBJ4MZI67AYQi/EaAOJjw2hqsBsAZIOiFBtGV4fXAGyGDWID4IaQiFEMIA/f
+        +A8AzJmydwMjCqgAAAAASUVORK5CYII=
+</value>
+  </data>
+  <data name="img1.Image" type="System.Drawing.Bitmap, System.Drawing.Common" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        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
+        RU5ErkJggg==
+</value>
+  </data>
+  <data name="EditGameDir.Hint" xml:space="preserve">
+    <value>输入服务器所在目录。一般默认为“D:\MirServer\”。</value>
+  </data>
+  <data name="EditGameName.Hint" xml:space="preserve">
+    <value>输入游戏的名称。</value>
+  </data>
+  <data name="EditGameExtIPaddr.Hint" xml:space="preserve">
+    <value>输入服务器的外网IP地址。</value>
+  </data>
+  <data name="EditGameExtNetComIPaddr.Hint" xml:space="preserve">
+    <value>输入服务器的外网IP地址。</value>
+  </data>
+  <data name="EditHeroDB.Hint" xml:space="preserve">
+    <value>服务器端BDE 数据库名称，默认为 “HeroDB”。</value>
+  </data>
+  <data name="EditLoginGate_MainFormX.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标X。</value>
+  </data>
+  <data name="EditLoginGate_MainFormY.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标Y。</value>
+  </data>
+  <data name="EditSelGate_MainFormX.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标X。</value>
+  </data>
+  <data name="EditSelGate_MainFormY.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标Y。</value>
+  </data>
+  <data name="EditRunGate_MainFormX.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标X。</value>
+  </data>
+  <data name="EditRunGate_MainFormY.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标Y。</value>
+  </data>
+  <data name="EditRunGate_Connt.Hint" xml:space="preserve">
+    <value>设置开启游戏网关数量，一般200人以下的开一个网关，400人以下的开二个网关，400人以上的开三个网关。</value>
+  </data>
+  <data name="EditLoginServer_MainFormX.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标X。</value>
+  </data>
+  <data name="EditLoginServer_MainFormY.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标Y。</value>
+  </data>
+  <data name="EditLoginServerControlPort.Hint" xml:space="preserve">
+    <value>管理端口设置为0表示关闭远程功能
+大于0则开启远程管理功能</value>
+  </data>
+  <data name="EditDBServer_MainFormX.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标X。</value>
+  </data>
+  <data name="EditDBServer_MainFormY.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标Y。</value>
+  </data>
+  <data name="EditLogServer_MainFormX.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标X。</value>
+  </data>
+  <data name="EditLogServer_MainFormY.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标Y。</value>
+  </data>
+  <data name="EditM2Server_MainFormX.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标X。</value>
+  </data>
+  <data name="EditM2Server_MainFormY.Hint" xml:space="preserve">
+    <value>启动程序窗口在屏幕上的位置，座标Y。</value>
+  </data>
+  <data name="EditM2Server_TestLevel.Hint" xml:space="preserve">
+    <value>人物起始等级。</value>
+  </data>
+  <data name="EditM2Server_TestGold.Hint" xml:space="preserve">
+    <value>测试模式人物起始金币数。</value>
+  </data>
+  <data name="lstMyGetTXT.Hint" xml:space="preserve">
+    <value>所有待清空数据的列表</value>
+  </data>
+  <data name="lstMyGetFile.Hint" xml:space="preserve">
+    <value>所有待删除的文件数据的列表</value>
+  </data>
+  <data name="lstMyGetDir.Hint" xml:space="preserve">
+    <value>所有待清空的目录数据的列表</value>
+  </data>
+</root>

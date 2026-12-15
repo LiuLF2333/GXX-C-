@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/GameConfig/Mirs/MirsConfigDlg.cs" Link="MirsConfigDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfig/Common/GameConfigDlg.cs" Link="GameConfigDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfigDlgs.cs" Link="GameConfigDlgs.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfig/Common/ConfigShare.cs" Link="ConfigShare.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../Client-HGE/GameConfig/Mirs/MirsConfigDlg.pas" Link="MirsConfigDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

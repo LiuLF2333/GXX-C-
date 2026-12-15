@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MicroServer/RecoveredHandlers/Wave7_051_IpSectionDeletePolicy.cs" Link="Wave7_051_IpSectionDeletePolicy.cs" />
+    <Compile Include="Program.Restored051IpSectionDelete.cs" />
+  </ItemGroup>
+</Project>

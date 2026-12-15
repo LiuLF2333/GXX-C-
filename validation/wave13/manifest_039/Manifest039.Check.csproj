@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/LoginSrv/LMain.cs" Link="LMain.cs" />
+    <Compile Include="../../../staged/LoginSrv/LSShare.cs" Link="LSShare.cs" />
+    <Compile Include="../../../staged/LoginSrv/MasSock.cs" Link="MasSock.cs" />
+    <Compile Include="../../../staged/LoginSrv/MonSoc.cs" Link="MonSoc.cs" />
+    <Compile Include="../../../staged/LoginSrv/MySqlAccountDB.cs" Link="MySqlAccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/SqliteAccountDB.cs" Link="SqliteAccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_093_MySqlAccountMissOutputPolicy.cs" Link="Wave9_093_MySqlAccountMissOutputPolicy.cs" />
+    <Compile Include="../../../staged/LoginGate/EDcode.cs" Link="LoginGate.EDcode.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/LMain.pas" Link="LMain.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/LSShare.pas" Link="LSShare.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/MasSock.pas" Link="MasSock.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/MonSoc.pas" Link="MonSoc.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/MySqlAccountDB.pas" Link="MySqlAccountDB.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

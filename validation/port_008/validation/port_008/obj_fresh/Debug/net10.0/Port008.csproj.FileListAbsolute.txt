@@ -1,0 +1,4 @@
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\port_008\validation\port_008\obj_fresh\Debug\net10.0\Port008.GeneratedMSBuildEditorConfig.editorconfig
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\port_008\validation\port_008\obj_fresh\Debug\net10.0\Port008.AssemblyInfoInputs.cache
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\port_008\validation\port_008\obj_fresh\Debug\net10.0\Port008.AssemblyInfo.cs
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\port_008\validation\port_008\obj_fresh\Debug\net10.0\Port008.csproj.CoreCompileInputs.cache

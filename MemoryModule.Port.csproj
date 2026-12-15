@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Common\MemoryModuleDef.cs" />
+    <Compile Include="staged\Common\MemoryModule.cs" />
+    <Compile Include="staged\Client-HGE\Bass\DLLLoader.cs" />
+    <Compile Include="staged\Client-HGE\Bass\Bass.cs" />
+    <Compile Include="staged\M2Engine\MemoryModuleEx.cs" />
+  </ItemGroup>
+</Project>

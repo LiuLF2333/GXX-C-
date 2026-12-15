@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/GUI/Mir/Mir176WindowsDlg.cs" Link="Mir176WindowsDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/GUI/Mir/Mir185WindowsDlg.cs" Link="Mir185WindowsDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/GUI/Mir/MirNewUI205Dlg.cs" Link="MirNewUI205Dlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/GUI/Mir/MirSequelDlg.cs" Link="MirSequelDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_092_MirNewUi205TokenReplacementPolicy.cs" Link="Wave9_092_MirNewUi205TokenReplacementPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/GUI/Mir/Mir176WindowsDlg.cs" Link="Mir176WindowsDlg.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/GUI/Mir/Mir185WindowsDlg.cs" Link="Mir185WindowsDlg.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/GUI/Mir/MirNewUI205Dlg.cs" Link="MirNewUI205Dlg.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/GUI/Mir/MirSequelDlg.cs" Link="MirSequelDlg.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GUI/Mir/Mir176WindowsDlg.pas" Link="Mir176WindowsDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GUI/Mir/Mir185WindowsDlg.pas" Link="Mir185WindowsDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GUI/Mir/MirNewUI205Dlg.pas" Link="MirNewUI205Dlg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GUI/Mir/MirSequelDlg.pas" Link="MirSequelDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>GameOfGeeM2.CSharp.TcpListServer</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.TcpListServer</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\TcpListServer\ServerListData.cs" />
+    <Compile Include="staged\TcpListServer\TcpServer.cs" />
+    <Compile Include="staged\TcpListServer\uMainForm.cs" />
+    <Compile Include="staged\TcpListServer\TfrmMain.Designer.cs" />
+    <Compile Update="staged\TcpListServer\uMainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="staged\TcpListServer\TfrmMain.Designer.cs">
+      <DependentUpon>uMainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="staged\TcpListServer\WinSRWLock.cs" />
+    <Compile Include="staged\TcpListServer\RecoveredSlices\RunStopButtonPolicy.cs" />
+    <Compile Include="staged\TcpListServer\RecoveredSlices\TcpListServerPortPolicy.cs" />
+    <Compile Include="staged\TcpListServer\RecoveredSlices\Wave7ServerPortChangePolicy.cs" />
+    <Compile Include="staged\TcpListServer\RecoveredHandlers\Wave7_089_OpenDirectoryShellExecutePolicy.cs" />
+    <Compile Include="staged\TcpListServer\RecoveredHandlers\Wave7_090_ReadListClick.cs" />
+    <Compile Include="staged\TcpListServer\RecoveredHandlers\Wave7_092_AutoReadTimerPolicy.cs" />
+    <Compile Include="staged\TcpListServer\RecoveredHandlers\Wave7_095_MaxSilenceTimeChange.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/HTTPService.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/HTTPService.pas" Link="HTTPService.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

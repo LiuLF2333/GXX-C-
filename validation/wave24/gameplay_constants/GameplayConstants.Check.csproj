@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/M2GameplayConstants.cs" Link="M2GameplayConstants.cs" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Share.pas" Link="M2Share.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

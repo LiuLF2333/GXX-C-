@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/uSynHighlighterSample.cs" Link="uSynHighlighterSample.cs" />
+    <Compile Include="../../../staged/LoginSrv/VerifyCodeUtils.cs" Link="VerifyCodeUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/VMProtectSDK.cs" Link="VMProtectSDK.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/ClientConfigDlg.cs" Link="ClientConfigDlg.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/FilesConfig.cs" Link="FilesConfig.cs" />
+    <Compile Include="../../../staged/MakeGameLogin/FilesConfigClientScanner.cs" Link="FilesConfigClientScanner.cs" />
+    <Compile Include="../../../staged/Common/AESUtils.cs" Link="AESUtils.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/UnitDes.cs" Link="UnitDes.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/DesUtils.cs" Link="DesUtils.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/uSynHighlighterSample.pas" Link="uSynHighlighterSample.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/VerifyCodeUtils.pas" Link="M2Engine.VerifyCodeUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/VerifyCodeUtils.pas" Link="LoginSrv.VerifyCodeUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/VMProtectSDK.pas" Link="VMProtectSDK.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MakeGameLogin/DelphiSource/ClientConfigDlg.pas" Link="ClientConfigDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MakeGameLogin/DelphiSource/FilesConfig.pas" Link="FilesConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

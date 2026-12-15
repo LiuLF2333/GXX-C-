@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/LoginSrv/LMain.cs" Link="LMain.cs" />
+    <Compile Include="../../../staged/LoginSrv/LoginSrvMainHostComposition.cs" Link="LoginSrvMainHostComposition.cs" />
+    <Compile Include="../../../staged/LoginSrv/LoginSrvAccountDatabaseAdapter.cs" Link="LoginSrvAccountDatabaseAdapter.cs" />
+    <Compile Include="../../../staged/LoginSrv/SqliteAccountDB.cs" Link="SqliteAccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/MySqlAccountDB.cs" Link="MySqlAccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/LSShare.cs" Link="LSShare.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/ControlIpListPolicy.cs" Link="RecoveredSlices/ControlIpListPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/LoginAccountUpdateValidationPolicy.cs" Link="RecoveredSlices/LoginAccountUpdateValidationPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/LoginSrvConfigLoader.cs" Link="RecoveredSlices/LoginSrvConfigLoader.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/MasSockFrameParserPolicy.cs" Link="RecoveredSlices/MasSockFrameParserPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave8_059_FeedPathExceptionPolicy.cs" Link="RecoveredSlices/Wave8_059_FeedPathExceptionPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave8_085_GateSetTrimPolicy.cs" Link="RecoveredSlices/Wave8_085_GateSetTrimPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave8_093_GenSpaceStringPolicy.cs" Link="RecoveredSlices/Wave8_093_GenSpaceStringPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_018_FindAccountInputPolicy.cs" Link="RecoveredSlices/Wave9_018_FindAccountInputPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_036_BatchAccountImportIndexPolicy.cs" Link="RecoveredSlices/Wave9_036_BatchAccountImportIndexPolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_041_VerifyCodeDrawNoisePolicy.cs" Link="RecoveredSlices/Wave9_041_VerifyCodeDrawNoisePolicy.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_093_MySqlAccountMissOutputPolicy.cs" Link="RecoveredSlices/Wave9_093_MySqlAccountMissOutputPolicy.cs" />
+  </ItemGroup>
+</Project>

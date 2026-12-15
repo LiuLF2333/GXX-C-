@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RecoveredSlices/Wave9_062_ItemEatCooldownSpinValuePolicy.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmItemEatCD.cs" />
+    <None Include="../../../staged/RunGate-NewIOCP2/uFrmItemEatCD.cs" Link="uFrmItemEatCD.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/GateShare.pas" Link="GateShare.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmItemEatCD.pas" Link="uFrmItemEatCD.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmItemEatCD.dfm" Link="uFrmItemEatCD.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

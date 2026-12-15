@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/UnitDes.cs" Link="UnitDes.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/UnitHash.cs" Link="UnitHash.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/ZlibEx.cs" Link="ZlibEx.cs" />
+    <Compile Include="../../../staged/Launcher/uConfigMain.cs" Link="uConfigMain.cs" />
+    <Compile Include="../../../staged/Launcher/uLauncherMain.cs" Link="uLauncherMain.cs" />
+    <Compile Include="../../../staged/Launcher/LauncherForm.Designer.cs" Link="LauncherForm.Designer.cs" />
+    <Compile Include="../../../staged/Launcher/RecoveredSlices/LauncherStartupComposition.cs" Link="LauncherStartupComposition.cs" />
+    <Compile Include="../../../staged/MircroServer/vendor/crypto/UnitDes.cs" Link="ReferenceUnitDes.cs" />
+    <Compile Include="../../../staged/Common/UnitDes.cs" Link="CommonUnitDes.cs" />
+    <Compile Include="../../../staged/Common/EDcode.cs" Link="EDcode.cs" />
+    <Compile Include="../../../staged/Common/Base64.cs" Link="Base64.cs" />
+    <Compile Include="../../../staged/LoginGate/DesUtils.cs" Link="DesUtils.cs" />
+  </ItemGroup>
+</Project>

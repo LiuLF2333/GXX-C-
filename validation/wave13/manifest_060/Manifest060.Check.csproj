@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/NpcActionCmd.cs" Link="NpcActionCmd.cs" />
+    <Compile Include="../../../staged/M2Engine/NpcCommon.cs" Link="NpcCommon.cs" />
+    <Compile Include="../../../staged/M2Engine/NpcConditionCmd.cs" Link="NpcConditionCmd.cs" />
+    <Compile Include="../../../staged/M2Engine/ObjAxeMon.cs" Link="ObjAxeMon.cs" />
+    <Compile Include="../../../staged/M2Engine/ObjBase.cs" Link="ObjBase.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_032_AxeAttackTickSamplingPolicy.cs" Link="Wave9_032_AxeAttackTickSamplingPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="SmartObjectCompileStub.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/NpcCommon.cs" Link="NpcCommon.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/NpcActionCmd.pas" Link="NpcActionCmd.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/NpcCommon.pas" Link="NpcCommon.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/NpcConditionCmd.pas" Link="NpcConditionCmd.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjAxeMon.pas" Link="ObjAxeMon.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

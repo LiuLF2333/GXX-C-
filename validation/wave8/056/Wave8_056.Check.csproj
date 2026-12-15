@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/SelGate/RecoveredSlices/Wave8_056_GeneralConfigHandlers.cs" Link="Wave8_056_GeneralConfigHandlers.cs" />
+    <Compile Include="../../../staged/SelGate/RecoveredSlices/GeneralGateEditPolicy.cs" Link="GeneralGateEditPolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

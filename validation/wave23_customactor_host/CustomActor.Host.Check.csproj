@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0465</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../staged/Client-HGE/Engine/TActor.cs" Link="TActor.cs" />
+    <Compile Include="../../staged/Client-HGE/Actor.cs" Link="Actor.cs" />
+    <Compile Include="../../staged/Client-HGE/CustomActor.cs" Link="CustomActor.cs" />
+    <Compile Include="../../staged/Client-HGE/CustomMonsterConfig.cs" Link="CustomMonsterConfig.cs" />
+    <Compile Include="../../staged/Client-HGE/CustomMonEffects.cs" Link="CustomMonEffects.cs" />
+    <Compile Include="../../staged/Client-HGE/MagicEff.cs" Link="MagicEff.cs" />
+    <Compile Include="../../staged/Client-HGE/ClFunc.cs" Link="ClFunc.cs" />
+    <Compile Include="../../staged/Client-HGE/RecoveredSlices/CustomActorHostComposition.cs" Link="CustomActorHostComposition.cs" />
+  </ItemGroup>
+</Project>

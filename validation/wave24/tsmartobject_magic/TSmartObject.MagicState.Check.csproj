@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="SmartObjectStub.cs" />
+    <Compile Include="../../../staged/M2Engine/TSmartObjectMagicState.cs" Link="TSmartObjectMagicState.cs" />
+    <Compile Include="../../../staged/M2Engine/M2UserMagic.cs" Link="M2UserMagic.cs" />
+  </ItemGroup>
+</Project>

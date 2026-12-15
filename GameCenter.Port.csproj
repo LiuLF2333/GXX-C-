@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Foundation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="staged\GameCenter\GShare.cs" />
+    <Compile Include="staged\GameCenter\GLoginServerRouteSet.cs" />
+    <Compile Include="staged\GameCenter\CheckPrevious.cs" />
+    <Compile Include="staged\GameCenter\GCertServerSet.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\Wave9_014_CertServerAddressTrimPolicy.cs" />
+    <Compile Include="staged\GameCenter\GLoginServer.cs" />
+    <Compile Include="staged\GameCenter\Grobal2.cs" />
+    <Compile Include="staged\GameCenter\GMain.cs" />
+    <Compile Include="staged\GameCenter\GameCenterMainForm.Designer.cs" />
+    <Compile Update="staged\GameCenter\GMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="staged\GameCenter\GameCenterMainForm.Designer.cs">
+      <DependentUpon>GMain.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="staged\GameCenter\GameCenterMainForm.resx">
+      <LogicalName>GameOfGeeM2.CSharp.GameCenter.GameCenterMainForm.resources</LogicalName>
+      <DependentUpon>GMain.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="staged\GameCenter\RecoveredSlices\IGameCenterMainHostProvider.cs" />
+    <Compile Include="staged\GameCenter\GHeroDBConfig.cs" />
+    <Compile Include="staged\GameCenter\GHeroDB.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\Wave9_031_HeroDbAliasIndexPolicy.cs" />
+    <Compile Include="staged\GameCenter\GBDEtoSqlite.cs" />
+    <Compile Include="staged\GameCenter\uSqliteDB.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\DataBackupValidation.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\DataBackupCopyDirectoryPolicy.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\BackupTaskSchedulePolicy.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterBackupPathRebasePolicy.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterClearServerConfigAdapter.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterConfigPersistence.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterWindowsProfileIni.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterWindowsIniFile.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterDefaultBackupTaskPolicy.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterDefaultBackupComposition.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterBackupPersistencePolicy.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterPathSetupPolicy.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\ActiveDataBackupService.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\ActiveDataBackupWinFormsHost.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterBackupComposition.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\GameCenterMainHostBackupAdapter.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\ActiveDataBackupFileCopyAdapter.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\SystemActiveDataBackupOperations.cs" />
+    <Compile Include="staged\GameCenter\RecoveredSlices\SystemIoCompressionZipDirectoryAdapter.cs" />
+  </ItemGroup>
+</Project>

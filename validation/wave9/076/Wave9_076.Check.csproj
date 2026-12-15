@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Wave9/076's recovered policy is a SelGate reference; the production/source differential here is LoginGate. -->
+    <Compile Include="../../../staged/SelGate/RecoveredSlices/Wave9_076_SendQueueCompletionPolicy.cs" Link="Wave9_076_SendQueueCompletionPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/LoginGate/SendQueue.cs" Link="LoginGateSendQueue.cs" />
+    <None Include="../../../../LoginGate/SendQueue.pas" Link="LoginGateSendQueue.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

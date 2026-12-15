@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/DBServer/FDBexpl.cs" Link="FDBexpl.cs" />
+    <Compile Include="../../../staged/DBServer/IDSocCli.cs" Link="IDSocCli.cs" />
+    <Compile Include="../../../staged/DBServer/MySqlRoleDB.cs" Link="MySqlRoleDB.cs" />
+    <Compile Include="../../../staged/DBServer/PlugIn.cs" Link="PlugIn.cs" />
+    <Compile Include="../../../staged/DBServer/RecoveredHandlers/Wave8_041_PluginEntryTrimPolicy.cs" Link="Wave8_041_PluginEntryTrimPolicy.cs" />
+    <Compile Include="../../../staged/DBServer/Ranking.cs" Link="Ranking.cs" />
+    <Compile Include="../../../staged/DBServer/RoleDB.cs" Link="RoleDB.cs" />
+    <Compile Include="../../../staged/DBServer/DBShare.cs" Link="DBShare.cs" />
+    <Compile Include="../../../staged/DBServer/RecoveredSlices/Wave9_056_ManualRankingRefreshPolicy.cs" Link="Wave9_056_ManualRankingRefreshPolicy.cs" />
+    <Compile Include="../../../staged/DBServer/RecoveredSlices/Wave9_063_AutoCleanClockSamplingPolicy.cs" Link="Wave9_063_AutoCleanClockSamplingPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../DBServer/FDBexpl.pas" Link="FDBexpl.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../DBServer/IDSocCli.pas" Link="IDSocCli.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../DBServer/MySqlRoleDB.pas" Link="MySqlRoleDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../DBServer/PlugIn.pas" Link="PlugIn.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../DBServer/Ranking.pas" Link="Ranking.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

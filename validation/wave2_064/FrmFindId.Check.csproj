@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/obj/**;**/bin/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/LoginSrv/FrmFindId.cs" Link="FrmFindId.cs" />
+    <Compile Include="../../staged/LoginSrv/FrmFindUserIdForm.Designer.cs" Link="FrmFindUserIdForm.Designer.cs" />
+    <Compile Include="../../staged/LoginSrv/RecoveredSlices/Wave9_018_FindAccountInputPolicy.cs" Link="Wave9_018_FindAccountInputPolicy.cs" />
+    <Compile Include="../../staged/LoginSrv/RecoveredHandlers/Wave8_073_EditUserInfoDelphiTextPolicy.cs" Link="Wave8_073_EditUserInfoDelphiTextPolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

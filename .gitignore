@@ -1,0 +1,63 @@
+# Build outputs and IDE state
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/TestResults/
+**/packages/
+**/artifacts/
+
+# Compiled or quarantined artifacts
+*.dll
+*.exe
+*.pdb
+*.cache
+ClientBass.ProjectAudit.Check.dll
+
+# Logs and local scratch output
+*.log
+*.tmp
+*.user
+*.suo
+audit-current.log
+inventory-wire.log
+map-audit*.log
+map-final.log
+portable-*.log
+regression-stagedaudit.log
+stagedaudit-*.log
+stagedaudit-*.txt
+wave25-*.log
+
+# Root-level temporary experiments
+/_actorcheck/
+/_attackSabukSmoke/
+/_buildcheck/
+/_castlecheck/
+/_dataengn_check/
+/_ehookcheck/
+/_groupconfigcheck/
+/_jsydesigncheck/
+/_logincheck/
+/_m2sharecheck/
+/_magicaccheck/
+/_magiccheck/
+/_nearcheck/
+/_pdxtest/
+/_streamclipcheck/
+/_tcpserver_check/
+/_tmp_narrow_m2_obj/
+/_uBufferSmoke/
+/_uFrmCustomItemPropertyCheck/
+/_verify/
+/.addredit-check/
+/.filesconfig-check/
+/.tmp-*/
+/FireDragonVerify/
+/iecheck/
+/temp-SafeFilterCompile/
+/verify/
+/winsockcheck/
+
+# One-off compiled verifier output
+/GameCommand.verify.dll

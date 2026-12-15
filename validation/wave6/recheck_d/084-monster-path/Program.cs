@@ -1,0 +1,2 @@
+using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
+static void Check(bool b,string m){if(!b)throw new Exception(m);} Check(CustomMonsterIniPathPolicy.Build("cfg\\mon\\","赤狼")=="cfg\\mon\\赤狼.ini","trailing separator preserved"); Check(CustomMonsterIniPathPolicy.Build("cfg\\mon","wolf")=="cfg\\monwolf.ini","missing separator is not repaired"); Check(CustomMonsterIniPathPolicy.Build(null,null)==".ini","null concatenates empty"); Console.WriteLine("084 monster path passed");

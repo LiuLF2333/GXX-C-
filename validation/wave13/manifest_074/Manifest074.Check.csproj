@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmSafeFilter.cs" Link="uFrmSafeFilter.cs" />
+    <Compile Include="../../../staged/MircroServer/DelphiSource/uFrmSetMirClientPath.cs" Link="uFrmSetMirClientPath.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmMain.ports.pas" Link="uFrmMain.ports.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmSafeFilter.pas" Link="uFrmSafeFilter.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmSafeFilter.ports.pas" Link="uFrmSafeFilter.ports.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmSetMirClientPath.pas" Link="uFrmSetMirClientPath.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmSetMirClientPath.ports.pas" Link="uFrmSetMirClientPath.ports.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

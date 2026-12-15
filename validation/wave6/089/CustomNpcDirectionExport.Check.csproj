@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/uCustomNpcUtils.cs" />
+    <Compile Include="../../../staged/Common/MemoryIniFiles.cs" />
+    <Compile Include="../../../staged/Common/CheckUnit.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

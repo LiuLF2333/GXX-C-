@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxCoreContracts.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageForm.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxComboBox.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_044_DxComboBoxTextViewportPolicy.cs" />
+    <Compile Include="../../dx_combobox/Program.cs" Link="Program.cs" />
+  </ItemGroup>
+</Project>

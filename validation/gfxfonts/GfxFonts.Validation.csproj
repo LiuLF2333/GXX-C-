@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\staged\Client-HGE\DxComponent\DxCoreContracts.cs" />
+    <Compile Include="..\..\staged\Client-HGE\DxComponent\DxImageForm.cs" />
+    <Compile Include="..\..\staged\Client-HGE\DxComponent\GfxFonts.cs" />
+  </ItemGroup>
+</Project>

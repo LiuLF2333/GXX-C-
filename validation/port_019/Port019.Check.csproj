@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/RunGate-NewIOCP2/uFrmLogClientPacketSetting.cs" />
+    <Compile Include="../../staged/RunGate-NewIOCP2/RecoveredHandlers/Wave8_077_DelphiSysUtilsTrimPolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

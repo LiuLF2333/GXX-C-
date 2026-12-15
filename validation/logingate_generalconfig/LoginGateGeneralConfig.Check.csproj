@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../LoginSrv.Port.csproj" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../LoginGate/GeneralConfig.pas" Link="sources/GeneralConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../LoginGate/GeneralConfig.dfm" Link="sources/GeneralConfig.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../staged/LoginGate/GeneralConfig.cs" Link="sources/GeneralConfig.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

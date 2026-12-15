@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\GateShareCopyDataAdapter.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateStartupComposition.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateDeploymentHost.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmAddProcessBlack.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmProcessBlacklist.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\Wave9_016_ProcessBlacklistPopupPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateMainSearchPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateRemoteUpdateSchedulePolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateAntiPlugDownloadFinishedPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateOnlineRowPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateRuntimeTextPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\RunGateCoreConfigPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmSafeFilter.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmGameSpeed.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmMessageFilter.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmMagicCD.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmReadFileIP.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmItemEatCD.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\Wave9_062_ItemEatCooldownSpinValuePolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmInterval.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredSlices\Wave9_043_IntervalCellParsingPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmHitInterval.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmAntiPlugUpdateSetting.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uFrmLogClientPacketSetting.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RecoveredHandlers\Wave8_077_DelphiSysUtilsTrimPolicy.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\uIPDownThread.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\WinHttp.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RunGateUtils.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\Grobal2_Ex.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\RunGatePluginInterface.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\DesNew2.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IODataPool.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpCommon.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpUtils.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpWinsock2.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpTcpClient.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\IocpTcpServer.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\Qos.cs" />
+    <Compile Include="staged\RunGate-NewIOCP2\common\uBuffer.cs" />
+  </ItemGroup>
+</Project>
+
+
+

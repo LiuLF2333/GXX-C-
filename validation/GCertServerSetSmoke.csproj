@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+ <ItemGroup><Compile Include="../staged/GameCenter/GCertServerSet.cs" /><Compile Include="../staged/GameCenter/RecoveredSlices/Wave9_014_CertServerAddressTrimPolicy.cs" /><Compile Include="GCertServerSetSmoke.cs" /></ItemGroup>
+</Project>

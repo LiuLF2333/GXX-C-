@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MircroServer/DelphiSource/uPortListener.cs" Link="uPortListener.cs" />
+    <Compile Include="../../../staged/MicroServer/uProtectFileManager.cs" Link="uProtectFileManager.cs" />
+    <Compile Include="../../../staged/MircroServer/DelphiSource/uQqwryLookup.cs" Link="uQqwryLookup.cs" />
+    <Compile Include="../../../staged/MicroServer/uShareData.cs" Link="uShareData.cs" />
+    <Compile Include="../../../staged/Client-HGE/AsyncCalls.cs" Link="ClientAsyncCalls.cs" />
+    <Compile Include="../../../staged/M2Engine/AsyncCalls.cs" Link="M2EngineAsyncCalls.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/AsyncCalls.cs" Link="RunGateAsyncCalls.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

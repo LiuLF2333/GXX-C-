@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_075_RobotStrToIntDefPolicy.cs" Link="Wave9_075_RobotStrToIntDefPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/ObjRobot.cs" Link="ObjRobot.cs" />
+    <Compile Include="../../../staged/M2Engine/ObjSmartMon.cs" Link="ObjSmartMon.cs" />
+    <Compile Include="../../../staged/M2Engine/PathFind_Hero.cs" Link="PathFind_Hero.cs" />
+    <Compile Include="../../../staged/Client-HGE/PathFind.cs" Link="ClientHGE.PathFind.cs" />
+    <Compile Include="../../../staged/M2Engine/PathFind.cs" Link="M2Engine.PathFind.cs" />
+    <Compile Include="../../../staged/M2Engine/PathFindClient.cs" Link="PathFindClient.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjRobot.pas" Link="ObjRobot.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjSmartMon.pas" Link="ObjSmartMon.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/PathFind_Hero.pas" Link="PathFind_Hero.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/PathFind.pas" Link="M2Engine.PathFind.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/PathFindClient.pas" Link="PathFindClient.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GameOfGeeM2.CSharp.MircroServer</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.MicroServer</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Common\CheckUnit.cs" />
+    <Compile Include="staged\MicroServer\*.cs" />
+    <Compile Include="staged\MicroServer\RecoveredHandlers\*.cs" />
+    <Compile Include="staged\MicroServer\RecoveredSlices\*.cs" />
+    <Compile Include="staged\MircroServer\RecoveredSlices\*.cs" />
+    <Compile Include="staged\MircroServer\*.cs" />
+    <Compile Include="staged\MircroServer\DelphiSource\*.cs" />
+    <Compile Include="staged\MircroServer\vendor\crypto\*.cs" />
+  </ItemGroup>
+</Project>

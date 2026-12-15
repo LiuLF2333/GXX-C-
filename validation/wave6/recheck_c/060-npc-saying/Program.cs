@@ -1,0 +1,5 @@
+using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
+static void Check(bool c,string m){if(!c)throw new Exception(m);}
+var a=new NpcSayingRecord("Alpha",0); var b1=new NpcSayingRecord("Beta",1); var b2=new NpcSayingRecord("Beta",2); var c=new NpcSayingRecord("Gamma",3); NpcSayingRecord?[] rows={a,b1,b2,c};
+Check(ReferenceEquals(NpcSayingRecordLookupPolicy.Find(rows,"beta",StringComparer.OrdinalIgnoreCase.Compare),b1),"binary search returns first midpoint duplicate with host CompareText"); Check(NpcSayingRecordLookupPolicy.Find(null,"x",StringComparer.Ordinal.Compare)==null,"nil list"); Check(NpcSayingRecordLookupPolicy.Find(rows,"",StringComparer.Ordinal.Compare)==null,"empty key"); Check(NpcSayingRecordLookupPolicy.Find(rows,"missing",StringComparer.Ordinal.Compare)==null,"miss");
+rows[1]=null; bool threw=false; try{NpcSayingRecordLookupPolicy.Find(rows,"Beta",StringComparer.Ordinal.Compare);}catch(NullReferenceException){threw=true;} Check(threw,"nil row error propagates"); Console.WriteLine("NpcSayingRecordLookupPolicy checks passed.");

@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCombatPowerSetting.cs" Link="uFrmCombatPowerSetting.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCustomItemProperty.cs" Link="uFrmCustomItemProperty.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_087_CustomItemPropertySavePolicy.cs" Link="Wave9_087_CustomItemPropertySavePolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCustomMagic.cs" Link="uFrmCustomMagic.cs" />
+    <Compile Include="../../../staged/M2Engine/uCustomMagicUtils.cs" Link="uCustomMagicUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCustomMagicCopySetting.cs" Link="uFrmCustomMagicCopySetting.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCustomMoney.cs" Link="uFrmCustomMoney.cs" />
+    <Compile Include="Program.cs" />
+
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCombatPowerSetting.pas" Link="uFrmCombatPowerSetting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/uCombatPowerUtils.pas" Link="uCombatPowerUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomItemProperty.pas" Link="uFrmCustomItemProperty.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomItemProperty.dfm" Link="uFrmCustomItemProperty.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomMagic.pas" Link="uFrmCustomMagic.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomMagicCopySetting.pas" Link="uFrmCustomMagicCopySetting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomMoney.pas" Link="uFrmCustomMoney.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomMoney.dfm" Link="uFrmCustomMoney.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmCombatPowerSetting.cs" Link="uFrmCombatPowerSetting.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmCustomItemProperty.cs" Link="uFrmCustomItemProperty.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmCustomMagic.cs" Link="uFrmCustomMagic.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmCustomMagicCopySetting.cs" Link="uFrmCustomMagicCopySetting.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmCustomMoney.cs" Link="uFrmCustomMoney.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

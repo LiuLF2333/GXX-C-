@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="Foundation.csproj" />
+    <Compile Include="staged\Client-HGE\ReadResources\Uib.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="staged\Client-HGE\Engine\TActor.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\ClientActorAudioAdapter.cs" />
+    <Compile Include="staged\Client-HGE\Actor.cs" />
+    <Compile Include="staged\Client-HGE\AxeMon.cs" />
+    <Compile Include="staged\Client-HGE\HerbActor.cs" />
+    <Compile Include="staged\Client-HGE\CustomActor.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\CustomActorRenderPlan.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\CustomActorHostComposition.cs" />
+    <Compile Include="staged\Client-HGE\CustomMonsterConfig.cs" />
+    <Compile Include="staged\Client-HGE\CustomMonEffects.cs" />
+    <Compile Include="staged\Client-HGE\MagicEff.cs" />
+    <Compile Include="staged\Client-HGE\ClFunc.cs" />
+    <Compile Include="staged\Client-HGE\ClientBuff.cs" />
+    <Compile Include="staged\Client-HGE\DropItemsMgr.cs" />
+    <Compile Include="staged\Client-HGE\UpdateEngine.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\UpdateTransportCoordinator.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\UpdateTransportHostComposition.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\UpdateReconnectSchedulePolicy.cs" />
+    <Compile Include="staged\Client-HGE\CheckProcessModules.cs" />
+    <Compile Include="staged\Client-HGE\MagicImageOffset.cs" />
+    <Compile Include="staged\Client-HGE\uWeatherEffectDef.cs" />
+    <Compile Include="staged\Client-HGE\uAntiPlug.cs" />
+    <Compile Include="staged\Client-HGE\NearActorHintEffect.cs" />
+    <Compile Include="staged\Client-HGE\LogHelper.cs" />
+    <Compile Include="staged\Client-HGE\uExceptionStruct.cs" />
+    <Compile Include="staged\Client-HGE\MsCTF.cs" />
+    <Compile Include="staged\Client-HGE\uDropItemEffectList.cs" />
+    <Compile Include="staged\Client-HGE\Progress.cs" />
+    <Compile Include="staged\Client-HGE\RecoveredSlices\Wave8_047_DelphiProgressTipsPolicy.cs" />
+    <Compile Include="staged\Client-HGE\DepUtils.cs" />
+    <Compile Include="staged\Client-HGE\ReadResources\Pak.cs" />
+  </ItemGroup>
+</Project>
+

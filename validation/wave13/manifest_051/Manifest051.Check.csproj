@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmItemDropLog.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmMainGamePets.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmPlugManager.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmStorageItemsView.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmUserShopGetMoneyTotal.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_025_StorageUserSearchPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_083_GroupItemNameComparisonPolicy.cs" />
+    <None Include="../../../../M2Engine/Forms/uFrmItemDropLog.pas" Link="Delphi/uFrmItemDropLog.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmMainGamePets.pas" Link="Delphi/uFrmMainGamePets.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmPlugManager.pas" Link="Delphi/uFrmPlugManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmStorageItemsView.pas" Link="Delphi/uFrmStorageItemsView.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmUserShopGetMoneyTotal.pas" Link="Delphi/uFrmUserShopGetMoneyTotal.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

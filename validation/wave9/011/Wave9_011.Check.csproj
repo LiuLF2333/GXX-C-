@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/obj/**;**/bin/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/GameConfigDlgs.cs" Link="GameConfigDlgs.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfig/Common/GameConfigDlg.cs" Link="GameConfigDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/GameConfig/Common/ConfigShare.cs" Link="ConfigShare.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_011_JsyConfigFlagProjection.cs" Link="Wave9_011_JsyConfigFlagProjection.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

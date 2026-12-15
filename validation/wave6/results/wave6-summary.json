@@ -1,0 +1,1033 @@
+{
+  "StartedUtc": "2026-12-13T03:11:53.4579255Z",
+  "FinishedUtc": "2026-12-13T03:13:04.8008067Z",
+  "ProjectCount": 128,
+  "Passed": 128,
+  "Failed": 0,
+  "Results": [
+    {
+      "Project": "client_slices\\wave6_098\\NextHitTimePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.96,
+      "Log": "wave6\\results\\client_slices_wave6_098_NextHitTimePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_099\\ChangeFaceRegistryPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.92,
+      "Log": "wave6\\results\\client_slices_wave6_099_ChangeFaceRegistryPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_100\\PlaySceneRunPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.27,
+      "Log": "wave6\\results\\client_slices_wave6_100_PlaySceneRunPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_101\\ClMainWave6_101.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.95,
+      "Log": "wave6\\results\\client_slices_wave6_101_ClMainWave6_101.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_102\\ClMain2023PropertyTextPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.76,
+      "Log": "wave6\\results\\client_slices_wave6_102_ClMain2023PropertyTextPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_103\\MShareWave6_103.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.52,
+      "Log": "wave6\\results\\client_slices_wave6_103_MShareWave6_103.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_104\\DrawScreenWave6_104.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.81,
+      "Log": "wave6\\results\\client_slices_wave6_104_DrawScreenWave6_104.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_105\\DropItemShortStringPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.95,
+      "Log": "wave6\\results\\client_slices_wave6_105_DropItemShortStringPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_106\\PathFindWave6_106.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.8,
+      "Log": "wave6\\results\\client_slices_wave6_106_PathFindWave6_106.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_107\\CacheFilterOptionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.91,
+      "Log": "wave6\\results\\client_slices_wave6_107_CacheFilterOptionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_108\\UpdateRequestFileSearchPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.81,
+      "Log": "wave6\\results\\client_slices_wave6_108_UpdateRequestFileSearchPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_110\\MapDoorMutationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.95,
+      "Log": "wave6\\results\\client_slices_wave6_110_MapDoorMutationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_111\\IsAttackTargetPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.9,
+      "Log": "wave6\\results\\client_slices_wave6_111_IsAttackTargetPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_112\\CastleDoorWalkabilityPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.93,
+      "Log": "wave6\\results\\client_slices_wave6_112_CastleDoorWalkabilityPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "client_slices\\wave6_114\\MagicEffectImageLookupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.06,
+      "Log": "wave6\\results\\client_slices_wave6_114_MagicEffectImageLookupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\001\\ActionSpeedDefaultsPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.04,
+      "Log": "wave6\\results\\wave6_001_ActionSpeedDefaultsPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\002\\AsyncCallThreadLimitPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.91,
+      "Log": "wave6\\results\\wave6_002_AsyncCallThreadLimitPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\003\\AttackSabukWallSelectionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.97,
+      "Log": "wave6\\results\\wave6_003_AttackSabukWallSelectionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\004\\004.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.97,
+      "Log": "wave6\\results\\wave6_004_004.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\005\\CastleGoldInfoProjection.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.95,
+      "Log": "wave6\\results\\wave6_005_CastleGoldInfoProjection.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\006\\CastleGuardRowPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.88,
+      "Log": "wave6\\results\\wave6_006_CastleGuardRowPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\007\\HumanInfoVariableEditPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.86,
+      "Log": "wave6\\results\\wave6_007_HumanInfoVariableEditPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\008\\ConfigMerchantSearchPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.17,
+      "Log": "wave6\\results\\wave6_008_ConfigMerchantSearchPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\009\\MissionPageCaptionLookupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.74,
+      "Log": "wave6\\results\\wave6_009_MissionPageCaptionLookupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\010\\ConfigMonGenLockPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.22,
+      "Log": "wave6\\results\\wave6_010_ConfigMonGenLockPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\010\\MissionNpcSaveFailure.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.84,
+      "Log": "wave6\\results\\wave6_010_MissionNpcSaveFailure.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\011\\DeleteHumanPendingTaskPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.94,
+      "Log": "wave6\\results\\wave6_011_DeleteHumanPendingTaskPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\012\\DataManageComApartmentPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.67,
+      "Log": "wave6\\results\\wave6_012_DataManageComApartmentPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\013\\BatchMoveCleanupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.76,
+      "Log": "wave6\\results\\wave6_013_BatchMoveCleanupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\014\\ScriptEditorReplaceDecisionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.87,
+      "Log": "wave6\\results\\wave6_014_ScriptEditorReplaceDecisionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\015\\GeneralConfigHintColorPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.85,
+      "Log": "wave6\\results\\wave6_015_GeneralConfigHintColorPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\016\\SearchDialogStatePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.88,
+      "Log": "wave6\\results\\wave6_016_SearchDialogStatePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\017\\ImportHookDispatchPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.91,
+      "Log": "wave6\\results\\wave6_017_ImportHookDispatchPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\018\\EnvirSitInLinePositionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.42,
+      "Log": "wave6\\results\\wave6_018_EnvirSitInLinePositionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\026\\DropIntervalPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.83,
+      "Log": "wave6\\results\\wave6_026_DropIntervalPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\027\\Wave6ItemEffectsSaveFailurePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.04,
+      "Log": "wave6\\results\\wave6_027_Wave6ItemEffectsSaveFailurePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\028\\recheck_b\\event\\ItemEventResidual.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.89,
+      "Log": "wave6\\results\\wave6_028_recheck_b_event_ItemEventResidual.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\028\\recheck_b\\pickup\\ItemPickupClaim.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.94,
+      "Log": "wave6\\results\\wave6_028_recheck_b_pickup_ItemPickupClaim.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\029\\ItemRulesSearchPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.02,
+      "Log": "wave6\\results\\wave6_029_ItemRulesSearchPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\030\\DelphiPackedLockPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.05,
+      "Log": "wave6\\results\\wave6_030_DelphiPackedLockPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\031\\Wave6JClassesExtract.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.9,
+      "Log": "wave6\\results\\wave6_031_Wave6JClassesExtract.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\032\\Wave6LocalDbAdminListPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.87,
+      "Log": "wave6\\results\\wave6_032_Wave6LocalDbAdminListPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\033\\M2DataCommonOwnedRecordList.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.85,
+      "Log": "wave6\\results\\wave6_033_M2DataCommonOwnedRecordList.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\034\\SendMessageLayout.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.05,
+      "Log": "wave6\\results\\wave6_034_SendMessageLayout.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\035\\M2LockerWrapperPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.82,
+      "Log": "wave6\\results\\wave6_035_M2LockerWrapperPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\036\\ItemFluteCountPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.89,
+      "Log": "wave6\\results\\wave6_036_ItemFluteCountPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\037\\ThreadManagerClearPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.87,
+      "Log": "wave6\\results\\wave6_037_ThreadManagerClearPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\038\\MagicResurrection.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.94,
+      "Log": "wave6\\results\\wave6_038_MagicResurrection.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\039\\Wave6ItemSetAbilityValueChange.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.94,
+      "Log": "wave6\\results\\wave6_039_Wave6ItemSetAbilityValueChange.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\040\\Wave6MemoryModulePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.81,
+      "Log": "wave6\\results\\wave6_040_Wave6MemoryModulePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\049\\NationRenameMemberPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.79,
+      "Log": "wave6\\results\\wave6_049_NationRenameMemberPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\050\\GuardPatrolPickPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.75,
+      "Log": "wave6\\results\\wave6_050_GuardPatrolPickPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\051\\NpcReturnPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.74,
+      "Log": "wave6\\results\\wave6_051_NpcReturnPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\052\\FireDragonGuardDamagePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.78,
+      "Log": "wave6\\results\\wave6_052_FireDragonGuardDamagePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\053\\MapHumanCountConditionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.89,
+      "Log": "wave6\\results\\wave6_053_MapHumanCountConditionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\054\\MoveSuperGuardPatrol.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.84,
+      "Log": "wave6\\results\\wave6_054_MoveSuperGuardPatrol.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\055\\CanStonePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.85,
+      "Log": "wave6\\results\\wave6_055_CanStonePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\056\\ImprisonRangePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.92,
+      "Log": "wave6\\results\\wave6_056_ImprisonRangePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\057\\CanSendPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.89,
+      "Log": "wave6\\results\\wave6_057_CanSendPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\061\\StorageCapacityPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.79,
+      "Log": "wave6\\results\\wave6_061_StorageCapacityPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\074\\SafeAreaOwnershipPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.79,
+      "Log": "wave6\\results\\wave6_074_SafeAreaOwnershipPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\075\\SndaShopFilePathPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.84,
+      "Log": "wave6\\results\\wave6_075_SndaShopFilePathPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\077\\SqliteAuctionRenamePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.01,
+      "Log": "wave6\\results\\wave6_077_SqliteAuctionRenamePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\078\\SqliteM2Migration078.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.34,
+      "Log": "wave6\\results\\wave6_078_SqliteM2Migration078.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\079\\StorageHumanEnumerationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.04,
+      "Log": "wave6\\results\\wave6_079_StorageHumanEnumerationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\081\\StringListLoadUpdatePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.99,
+      "Log": "wave6\\results\\wave6_081_StringListLoadUpdatePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\082\\StruckDamageExpiryPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.95,
+      "Log": "wave6\\results\\wave6_082_StruckDamageExpiryPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\086_aliyun\\AliyunSmsTaskDrainPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.91,
+      "Log": "wave6\\results\\wave6_086_aliyun_AliyunSmsTaskDrainPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\087\\CombatPowerShortStringPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.88,
+      "Log": "wave6\\results\\wave6_087_CombatPowerShortStringPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\089\\CustomNpcDirectionExport.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.78,
+      "Log": "wave6\\results\\wave6_089_CustomNpcDirectionExport.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\090\\VerifyCodeNoisePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.79,
+      "Log": "wave6\\results\\wave6_090_VerifyCodeNoisePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\091\\QuickNameListSortPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.92,
+      "Log": "wave6\\results\\wave6_091_QuickNameListSortPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\092\\SearchHighlightFontLifetimePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.74,
+      "Log": "wave6\\results\\wave6_092_SearchHighlightFontLifetimePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\093\\SearchHighlightFontLifecyclePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.89,
+      "Log": "wave6\\results\\wave6_093_SearchHighlightFontLifecyclePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\094\\QuickNameListLookupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.91,
+      "Log": "wave6\\results\\wave6_094_QuickNameListLookupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\095\\CustomMonsterDefaults.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.01,
+      "Log": "wave6\\results\\wave6_095_CustomMonsterDefaults.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\m2_struck_082\\ClearPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.01,
+      "Log": "wave6\\results\\wave6_m2_struck_082_ClearPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\058-monster\\MonsterInitializationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.92,
+      "Log": "wave6\\results\\wave6_recheck_c_058-monster_MonsterInitializationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\058-wealth\\WealthAnimalDamagePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.94,
+      "Log": "wave6\\results\\wave6_recheck_c_058-wealth_WealthAnimalDamagePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\059-centipede\\CentipedeKingProcPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.02,
+      "Log": "wave6\\results\\wave6_recheck_c_059-centipede_CentipedeKingProcPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\060-hero-weight\\HeroEquippedWeightPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.08,
+      "Log": "wave6\\results\\wave6_recheck_c_060-hero-weight_HeroEquippedWeightPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\060-npc-saying\\NpcSayingRecordLookupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.06,
+      "Log": "wave6\\results\\wave6_recheck_c_060-npc-saying_NpcSayingRecordLookupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\062-robot-manager\\RobotManagerRunPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.86,
+      "Log": "wave6\\results\\wave6_recheck_c_062-robot-manager_RobotManagerRunPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\062-stick\\StickMonsterVisibleCleanupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.06,
+      "Log": "wave6\\results\\wave6_recheck_c_062-stick_StickMonsterVisibleCleanupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\063-copy-act\\CopyMonsterActThinkPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.31,
+      "Log": "wave6\\results\\wave6_recheck_c_063-copy-act_CopyMonsterActThinkPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\064-path-guard\\PathFindStartGuardPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.15,
+      "Log": "wave6\\results\\wave6_recheck_c_064-path-guard_PathFindStartGuardPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_c\\064-wave-buffer\\PathWaveBufferPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.08,
+      "Log": "wave6\\results\\wave6_recheck_c_064-wave-buffer_PathWaveBufferPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\076-auction-settlement\\076-auction-settlement.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.04,
+      "Log": "wave6\\results\\wave6_recheck_d_076-auction-settlement_076-auction-settlement.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\076-custommagic-export\\076-custommagic-export.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.22,
+      "Log": "wave6\\results\\wave6_recheck_d_076-custommagic-export_076-custommagic-export.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\076-sndashop-save\\076-sndashop-save.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.25,
+      "Log": "wave6\\results\\wave6_recheck_d_076-sndashop-save_076-sndashop-save.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\080-business-flag\\080-business-flag.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.25,
+      "Log": "wave6\\results\\wave6_recheck_d_080-business-flag_080-business-flag.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\080-step-result\\080-step-result.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.21,
+      "Log": "wave6\\results\\wave6_recheck_d_080-step-result_080-step-result.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\083-hero-display\\083-hero-display.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.31,
+      "Log": "wave6\\results\\wave6_recheck_d_083-hero-display_083-hero-display.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\083-user-command\\083-user-command.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.23,
+      "Log": "wave6\\results\\wave6_recheck_d_083-user-command_083-user-command.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\084-monster-path\\084-monster-path.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.22,
+      "Log": "wave6\\results\\wave6_recheck_d_084-monster-path_084-monster-path.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\084-standard-item\\084-standard-item.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.21,
+      "Log": "wave6\\results\\wave6_recheck_d_084-standard-item_084-standard-item.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\085-hero-magic\\085-hero-magic.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.27,
+      "Log": "wave6\\results\\wave6_recheck_d_085-hero-magic_085-hero-magic.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\085-npc-path\\085-npc-path.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.12,
+      "Log": "wave6\\results\\wave6_recheck_d_085-npc-path_085-npc-path.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\086-aliyun-drain\\086-aliyun-drain.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.16,
+      "Log": "wave6\\results\\wave6_recheck_d_086-aliyun-drain_086-aliyun-drain.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\086-custommagic-lookup\\086-custommagic-lookup.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave6\\results\\wave6_recheck_d_086-custommagic-lookup_086-custommagic-lookup.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\086-sms-dispatch\\086-sms-dispatch.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.08,
+      "Log": "wave6\\results\\wave6_recheck_d_086-sms-dispatch_086-sms-dispatch.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\088-magicac\\088-magicac.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.15,
+      "Log": "wave6\\results\\wave6_recheck_d_088-magicac_088-magicac.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\recheck_d\\088-sms-failure\\088-sms-failure.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave6\\results\\wave6_recheck_d_088-sms-failure_088-sms-failure.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\001\\GameCenterProcessCompatibility.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.21,
+      "Log": "wave6\\results\\wave6_services_001_GameCenterProcessCompatibility.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\002\\CertificateServerPortParsingPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.14,
+      "Log": "wave6\\results\\wave6_services_002_CertificateServerPortParsingPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\003\\BackupTaskSchedulePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.18,
+      "Log": "wave6\\results\\wave6_services_003_BackupTaskSchedulePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\004\\MyDateCompatibilityPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.1,
+      "Log": "wave6\\results\\wave6_services_004_MyDateCompatibilityPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\005\\HumanBaseInfoPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.12,
+      "Log": "wave6\\results\\wave6_services_005_HumanBaseInfoPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\006\\LauncherSettingsPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.0,
+      "Log": "wave6\\results\\wave6_services_006_LauncherSettingsPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\007\\LogManagePathPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.01,
+      "Log": "wave6\\results\\wave6_services_007_LogManagePathPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\008\\LoginGateAccountNamePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.01,
+      "Log": "wave6\\results\\wave6_services_008_LoginGateAccountNamePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\009\\LoginAccountUpdateValidationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.03,
+      "Log": "wave6\\results\\wave6_services_009_LoginAccountUpdateValidationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\010\\WhiteListPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.0,
+      "Log": "wave6\\results\\wave6_services_010_WhiteListPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\011\\ClientReadDispatchPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave6\\results\\wave6_services_011_ClientReadDispatchPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\012\\TcpListServerPortPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.02,
+      "Log": "wave6\\results\\wave6_services_012_TcpListServerPortPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\013\\PakPasswordDictionaryPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.93,
+      "Log": "wave6\\results\\wave6_services_013_PakPasswordDictionaryPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\014\\BackupTaskAddPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.92,
+      "Log": "wave6\\results\\wave6_services_014_BackupTaskAddPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\015\\LauncherFileSizePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.01,
+      "Log": "wave6\\results\\wave6_services_015_LauncherFileSizePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\016\\LoginGateGameCenterMessage.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.01,
+      "Log": "wave6\\results\\wave6_services_016_LoginGateGameCenterMessage.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\017\\ControlIpListPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.99,
+      "Log": "wave6\\results\\wave6_services_017_ControlIpListPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\018\\ReceivePacketSizePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.98,
+      "Log": "wave6\\results\\wave6_services_018_ReceivePacketSizePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\019\\CodeMessageSizePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.93,
+      "Log": "wave6\\results\\wave6_services_019_CodeMessageSizePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\020\\SearchActionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.99,
+      "Log": "wave6\\results\\wave6_services_020_SearchActionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\021\\GeneralGateEditPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.86,
+      "Log": "wave6\\results\\wave6_services_021_GeneralGateEditPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\022\\ServerListCheckStream.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.93,
+      "Log": "wave6\\results\\wave6_services_022_ServerListCheckStream.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\023\\CacheCandidatePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.61,
+      "Log": "wave6\\results\\wave6_services_023_CacheCandidatePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\024\\RunGateStartTogglePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.56,
+      "Log": "wave6\\results\\wave6_services_024_RunGateStartTogglePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave6\\services\\025\\SettingsEditedPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.38,
+      "Log": "wave6\\results\\wave6_services_025_SettingsEditedPolicy.Check.csproj.log"
+    }
+  ]
+}

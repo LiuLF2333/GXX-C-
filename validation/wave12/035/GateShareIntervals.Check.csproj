@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/RunGate-NewIOCP2/GateShare.cs" Link="GateShare.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../RunGate-NewIOCP2/GateShare.pas" Link="GateShare.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

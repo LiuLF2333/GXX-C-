@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/BackupTaskSchedulePolicy.cs" Link="BackupTaskSchedulePolicy.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/DataBackupObjectSchedulePolicy.cs" Link="DataBackupObjectSchedulePolicy.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/Client-HGE/Actor.cs" Link="Actor.cs" />
+    <Compile Include="../../../staged/Client-HGE/CustomMonsterConfig.cs" Link="CustomMonsterConfig.cs" />
+    <Compile Include="../../../staged/Client-HGE/Engine/TActor.cs" Link="TActor.cs" />
+    <Compile Include="../../../staged/Client-HGE/HerbActor.cs" Link="HerbActor.cs" />
+    <Compile Include="../../../staged/Client-HGE/ReadResources/GameImages.cs" Link="GameImages.cs" />
+    <Compile Include="../../../staged/Client-HGE/ReadResources/Uib.cs" Link="Uib.cs" />
+    <None Include="../../../../Client-HGE/HerbActor.pas" Link="HerbActor.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/ReadResources/Uib.pas" Link="Uib.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

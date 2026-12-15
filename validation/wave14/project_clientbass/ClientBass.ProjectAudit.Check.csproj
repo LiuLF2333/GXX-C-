@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!--
+      This checker is a source audit only.  The previous implementation
+      embedded a compressed native BASS PE image in the checker assembly,
+      a likely contributor to Huorong's HEUR:VirTool/MSIL.Obfuscator.gen!BA heuristic.
+      Keep the native fixture out of the Compile set (see below), and avoid
+      creating a second native apphost executable in normal builds.
+    -->
+    <UseAppHost>false</UseAppHost>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <!-- This source-only checker does not use SQLite; avoid inherited native bundles. -->\r\n    <DisableSharedSqliteBundle>true</DisableSharedSqliteBundle>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

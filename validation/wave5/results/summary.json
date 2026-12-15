@@ -1,0 +1,1122 @@
+{
+  "StartedUtc": "2026-12-12T15:15:15.6669409Z",
+  "FinishedUtc": "2026-12-12T15:17:06.9073362Z",
+  "IncludePriorHandlers": false,
+  "ProjectCount": 139,
+  "Passed": 139,
+  "Failed": 0,
+  "Results": [
+    {
+      "Project": "validation\\client_slices\\048\\ClientMessageDispatchPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.74,
+      "Log": "validation\\wave5\\results\\validation_client_slices_048_ClientMessageDispatchPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\049\\SerialWindowsTokenPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.7,
+      "Log": "validation\\wave5\\results\\validation_client_slices_049_SerialWindowsTokenPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\050\\PlaySceneRenderPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.35,
+      "Log": "validation\\wave5\\results\\validation_client_slices_050_PlaySceneRenderPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\056\\Port056.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.1,
+      "Log": "validation\\wave5\\results\\validation_client_slices_056_Port056.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\057\\ImageListCachePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.51,
+      "Log": "validation\\wave5\\results\\validation_client_slices_057_ImageListCachePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\058\\ClientSlice058.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.63,
+      "Log": "validation\\wave5\\results\\validation_client_slices_058_ClientSlice058.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\074\\ClientSlice074.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.59,
+      "Log": "validation\\wave5\\results\\validation_client_slices_074_ClientSlice074.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\075\\ClientSlice075.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.29,
+      "Log": "validation\\wave5\\results\\validation_client_slices_075_ClientSlice075.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\077\\ClientSlice077.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.32,
+      "Log": "validation\\wave5\\results\\validation_client_slices_077_ClientSlice077.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\079\\ClientMessageClearPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.38,
+      "Log": "validation\\wave5\\results\\validation_client_slices_079_ClientMessageClearPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\096\\ClientSlices096.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.53,
+      "Log": "validation\\wave5\\results\\validation_client_slices_096_ClientSlices096.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\client_slices\\100\\ActorStruckMessagePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.55,
+      "Log": "validation\\wave5\\results\\validation_client_slices_100_ActorStruckMessagePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\dbserver_slices\\059\\ServerClientSlice059.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.75,
+      "Log": "validation\\wave5\\results\\validation_dbserver_slices_059_ServerClientSlice059.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\dbserver_slices\\085\\ServerClientCatalogEncoding.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.71,
+      "Log": "validation\\wave5\\results\\validation_dbserver_slices_085_ServerClientCatalogEncoding.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\gamecenter_slices\\031\\DataBackupValidation.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.02,
+      "Log": "validation\\wave5\\results\\validation_gamecenter_slices_031_DataBackupValidation.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\gamecenter_slices\\037\\DataBackupRestorePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.11,
+      "Log": "validation\\wave5\\results\\validation_gamecenter_slices_037_DataBackupRestorePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\gamecenter_slices\\047\\BackupJobRegistry.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.51,
+      "Log": "validation\\wave5\\results\\validation_gamecenter_slices_047_BackupJobRegistry.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\gamecenter_slices\\080\\WizardTransition.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.47,
+      "Log": "validation\\wave5\\results\\validation_gamecenter_slices_080_WizardTransition.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\gamecenter_slices\\084\\SelectGateWizardValidation.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.03,
+      "Log": "validation\\wave5\\results\\validation_gamecenter_slices_084_SelectGateWizardValidation.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\gamecenter_slices\\091\\GameCenterLoginServerWizardStep.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.67,
+      "Log": "validation\\wave5\\results\\validation_gamecenter_slices_091_GameCenterLoginServerWizardStep.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\gamecenter_slices\\099\\GameCenterWizardStep099.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.74,
+      "Log": "validation\\wave5\\results\\validation_gamecenter_slices_099_GameCenterWizardStep099.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\001\\FrontPosition.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.71,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_001_FrontPosition.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\002\\DefenseDamage.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.8,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_002_DefenseDamage.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\003\\DealCurrencyTransitions.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.84,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_003_DealCurrencyTransitions.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\004\\WinExperience.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.12,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_004_WinExperience.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\005\\HeroRangePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.84,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_005_HeroRangePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\006\\MonsterMetadataLookup.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.67,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_006_MonsterMetadataLookup.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\007\\EnvironmentPermissionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.83,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_007_EnvironmentPermissionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\008\\008.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.33,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_008_008.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\009\\M2EngineSlice009.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.84,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_009_M2EngineSlice009.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\010\\RuntimeSlice010.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 9.64,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_010_RuntimeSlice010.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\011\\FunctionConfigLockSwitches.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.03,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_011_FunctionConfigLockSwitches.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\012\\MonsterConfigSelectedPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.6,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_012_MonsterConfigSelectedPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\013\\MerchantItemPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.95,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_013_MerchantItemPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\014\\AttackPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.45,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_014_AttackPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\015\\CastleDialoguePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.62,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_015_CastleDialoguePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\016\\M2Engine.Slice016.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.32,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_016_M2Engine.Slice016.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\017\\Slice017.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.01,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_017_Slice017.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\018\\FunctionConfigOpenPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.83,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_018_FunctionConfigOpenPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\019\\AbilityPowerPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.73,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_019_AbilityPowerPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\020\\HeroFollowPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.74,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_020_HeroFollowPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\021\\FrozenStatusPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.26,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_021_FrozenStatusPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\022\\HeroMagicEligibility.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.76,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_022_HeroMagicEligibility.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\023\\MonsterAppearanceLookup.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.29,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_023_MonsterAppearanceLookup.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\024\\DevilKingTargetPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.12,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_024_DevilKingTargetPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\025\\MonsterClonePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.07,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_025_MonsterClonePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\026\\HumanMonsterAbilityPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.5,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_026_HumanMonsterAbilityPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\027\\MonsterAttackTargetPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.21,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_027_MonsterAttackTargetPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\028\\NpcActionCommandPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.29,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_028_NpcActionCommandPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\029\\MerchantCommandPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.39,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_029_MerchantCommandPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\030\\SortItemListPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.93,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_030_SortItemListPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\032\\GameConfigDefaultsPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.12,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_032_GameConfigDefaultsPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\034\\HeroGroupMagicLookup.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.27,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_034_HeroGroupMagicLookup.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\035\\HumanMonsterItemLoader.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.19,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_035_HumanMonsterItemLoader.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\036\\BaseObjectStatePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.48,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_036_BaseObjectStatePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\039\\RunSockFrameEdge.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.07,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_039_RunSockFrameEdge.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\040\\M2EngineSlice040.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.12,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_040_M2EngineSlice040.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\041\\ConfigClientSavePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.53,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_041_ConfigClientSavePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\042\\ShopCatalog042.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.12,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_042_ShopCatalog042.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\043\\FunctionConfigPasswordErrorCountPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.07,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_043_FunctionConfigPasswordErrorCountPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\044\\ConfigClientAuxSavePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.05,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_044_ConfigClientAuxSavePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\045\\QuestItemMatchPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.65,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_045_QuestItemMatchPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\046\\HeroCombatFlags.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.3,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_046_HeroCombatFlags.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\051\\M2Engine.Slice051.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.36,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_051_M2Engine.Slice051.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\052\\FunctionConfigValidationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.31,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_052_FunctionConfigValidationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\053\\PowerRatePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.3,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_053_PowerRatePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\054\\MerchantGuardPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.35,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_054_MerchantGuardPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\055\\GameConfigAuxPersistence.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.34,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_055_GameConfigAuxPersistence.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\060\\HandleCommandPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.78,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_060_HandleCommandPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\061\\NgExperiencePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.9,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_061_NgExperiencePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\062\\QuestCheckItemLookup.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.35,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_062_QuestCheckItemLookup.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\063\\BlastHitPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.98,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_063_BlastHitPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\064\\ExperienceAwardPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.14,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_064_ExperienceAwardPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\065\\HeroLastHiterPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.95,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_065_HeroLastHiterPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\066\\CustomMonsterTargetOrdering.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.99,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_066_CustomMonsterTargetOrdering.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\067\\PlayerNoticePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.06,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_067_PlayerNoticePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\068\\Slice068.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.15,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_068_Slice068.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\069\\PopulationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.39,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_069_PopulationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\070\\Slice070.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.39,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_070_Slice070.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\071\\PlayerExperienceSharing.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.17,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_071_PlayerExperienceSharing.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\072\\CastleSelectionPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 9.17,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_072_CastleSelectionPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\073\\FunctionConfigAuxOpen.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.3,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_073_FunctionConfigAuxOpen.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\076\\M2Engine.Slice076.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.31,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_076_M2Engine.Slice076.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\078\\MapGateLookupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.73,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_078_MapGateLookupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\082\\BoxCatalog082.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.55,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_082_BoxCatalog082.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\083\\ViewList2UserCommandCatalog.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.38,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_083_ViewList2UserCommandCatalog.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\086\\UserEngineCharacterGate.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.53,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_086_UserEngineCharacterGate.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\087\\ConfigClientRemainingSave.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.62,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_087_ConfigClientRemainingSave.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\088\\ViewList2RemainingCatalog.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.87,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_088_ViewList2RemainingCatalog.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\089\\HeroInitializationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.89,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_089_HeroInitializationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\090\\DealCancelAuxPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.17,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_090_DealCancelAuxPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\091\\HeroPathTiePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.39,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_091_HeroPathTiePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\092\\MerchantAuxPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.25,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_092_MerchantAuxPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\093\\QuestItemEligibilityPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.73,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_093_QuestItemEligibilityPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\094\\NgLevelProgression.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.63,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_094_NgLevelProgression.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\095\\MerchantStockPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.32,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_095_MerchantStockPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\097\\MapRoutePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.24,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_097_MapRoutePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_slices\\098\\ConfigClientProgramUseSave.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.26,
+      "Log": "validation\\wave5\\results\\validation_m2engine_slices_098_ConfigClientProgramUseSave.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\m2engine_wave5_039\\AuctionResultMapper.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.83,
+      "Log": "validation\\wave5\\results\\validation_m2engine_wave5_039_AuctionResultMapper.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\101\\Fragment101.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.65,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_101_Fragment101.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\102\\IntegrationDllPicker.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.14,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_102_IntegrationDllPicker.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\103\\FilterItemListButtonClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.1,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_103_FilterItemListButtonClick.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\104\\Fragment104.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.27,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_104_Fragment104.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\105\\Fragment105.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.18,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_105_Fragment105.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\106\\Fragment106.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.45,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_106_Fragment106.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\107\\Fragment107.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.14,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_107_Fragment107.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\108\\Fragment108.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.14,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_108_Fragment108.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\109\\Fragment109.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.6,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_109_Fragment109.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\110\\Fragment110.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.43,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_110_Fragment110.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\111\\Fragment111.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.56,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_111_Fragment111.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\112\\Fragment112.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.4,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_112_Fragment112.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\113\\Fragment113.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.85,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_113_Fragment113.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\114\\Fragment114.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.26,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_114_Fragment114.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\115\\Fragment115.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.3,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_115_Fragment115.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\116\\Fragment116.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.35,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_116_Fragment116.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\117\\MakeGameLoginFragment117.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.64,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_117_MakeGameLoginFragment117.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\118\\Fragment118.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.39,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_118_Fragment118.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\119\\FreeNode.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.67,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_119_FreeNode.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\120\\Handler.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.37,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_120_Handler.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\121\\Fragment121.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.48,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_121_Fragment121.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\122\\Fragment122.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.52,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_122_Fragment122.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\123\\Fragment123.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.87,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_123_Fragment123.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\124\\Fragment124.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.52,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_124_Fragment124.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\125\\ButtonDelFileNameClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.8,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_125_ButtonDelFileNameClick.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\126\\Fragment126.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.86,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_126_Fragment126.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\127\\ListBoxFileNameClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.62,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_127_ListBoxFileNameClick.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\128\\TFrmLoginSkin_btnOpenClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 9.55,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_128_TFrmLoginSkin_btnOpenClick.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\129\\Fragment129.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.54,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_129_Fragment129.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\130\\Fragment130.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.61,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_130_Fragment130.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\131\\Fragment131.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 9.09,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_131_Fragment131.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\132\\Fragment132.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.1,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_132_Fragment132.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\133\\Fragment133.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 8.17,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_133_Fragment133.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\134\\MakeGameLoginFragment134.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.12,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_134_MakeGameLoginFragment134.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\135\\Fragment135.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.68,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_135_Fragment135.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\136\\Fragment136.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.01,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_136_Fragment136.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\makegamelogin_fragments\\137\\TFrmLoginSkin_pnlCtrlsSettingSelectionChange.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.91,
+      "Log": "validation\\wave5\\results\\validation_makegamelogin_fragments_137_TFrmLoginSkin_pnlCtrlsSettingSelectionChange.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\rungate_slices\\033\\InputPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.8,
+      "Log": "validation\\wave5\\results\\validation_rungate_slices_033_InputPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\rungate_slices\\038\\AddressListPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.2,
+      "Log": "validation\\wave5\\results\\validation_rungate_slices_038_AddressListPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "validation\\rungate_slices\\081\\LockPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 4.05,
+      "Log": "validation\\wave5\\results\\validation_rungate_slices_081_LockPolicy.Check.csproj.log"
+    }
+  ]
+}

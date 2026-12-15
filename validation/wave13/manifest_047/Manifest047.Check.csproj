@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/HumanInfo.cs" Link="HumanInfo.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/IdSrvClient.cs" Link="IdSrvClient.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/InterMsgClient.cs" Link="InterMsgClient.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/InterServerMsg.cs" Link="InterServerMsg.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ItemSet.cs" Link="ItemSet.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ItemSetCatalog.cs" Link="ItemSetCatalog.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

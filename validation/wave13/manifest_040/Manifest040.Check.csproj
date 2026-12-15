@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <Compile Include="../../../staged/LoginSrv/Parse.cs" Link="Parse.cs" />
+    <Compile Include="../../../staged/LoginSrv/SqliteAccountDB.cs" Link="SqliteAccountDB.cs" />
+    <Compile Include="../../../staged/LoginSrv/uFrmBatchEditAccountInfo.cs" Link="uFrmBatchEditAccountInfo.cs" />
+    <Compile Include="../../../staged/LoginSrv/uFrmDataManager.cs" Link="uFrmDataManager.cs" />
+    <Compile Include="../../../staged/LoginSrv/VerifyCodeUtils.cs" Link="VerifyCodeUtils.cs" />
+    <Compile Include="../../../staged/LoginSrv/RecoveredSlices/Wave9_036_BatchAccountImportIndexPolicy.cs" Link="Wave9_036_BatchAccountImportIndexPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../staged/LoginSrv/Parse.cs" Link="Parse.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginSrv/SqliteAccountDB.cs" Link="SqliteAccountDB.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginSrv/uFrmBatchEditAccountInfo.cs" Link="uFrmBatchEditAccountInfo.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginSrv/uFrmDataManager.cs" Link="uFrmDataManager.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/LoginSrv/VerifyCodeUtils.cs" Link="VerifyCodeUtils.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/Parse.pas" Link="Parse.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/SqliteAccountDB.pas" Link="SqliteAccountDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/uFrmBatchEditAccountInfo.pas" Link="uFrmBatchEditAccountInfo.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/uFrmDataManager.pas" Link="uFrmDataManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginSrv/VerifyCodeUtils.pas" Link="VerifyCodeUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

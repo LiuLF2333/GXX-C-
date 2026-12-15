@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmInterval.cs" Link="uFrmInterval.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmItemEatCD.cs" Link="uFrmItemEatCD.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmLogClientPacketSetting.cs" Link="uFrmLogClientPacketSetting.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/uFrmMagicCD.cs" Link="uFrmMagicCD.cs" />
+    <Compile Include="../../../staged/DBServer/uFrmMain.cs" Link="DBServer.uFrmMain.cs" /><Compile Include="../../../staged/DBServer/DbServerMainForm.Designer.cs" Link="DbServerMainForm.Designer.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RecoveredSlices/Wave9_043_IntervalCellParsingPolicy.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RecoveredSlices/Wave9_062_ItemEatCooldownSpinValuePolicy.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/RecoveredHandlers/Wave8_077_DelphiSysUtilsTrimPolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmInterval.pas" Link="uFrmInterval.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmItemEatCD.pas" Link="uFrmItemEatCD.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmLogClientPacketSetting.pas" Link="uFrmLogClientPacketSetting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmMagicCD.pas" Link="uFrmMagicCD.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../RunGate-NewIOCP2/uFrmMain.pas" Link="uFrmMain.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/uFrmInterval.cs" Link="candidates/uFrmInterval.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/uFrmItemEatCD.cs" Link="candidates/uFrmItemEatCD.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/uFrmLogClientPacketSetting.cs" Link="candidates/uFrmLogClientPacketSetting.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/RunGate-NewIOCP2/uFrmMagicCD.cs" Link="candidates/uFrmMagicCD.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/DBServer/uFrmMain.cs" Link="candidates/DBServer-uFrmMain.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

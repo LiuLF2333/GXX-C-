@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/SelGate/ConfigManager.cs" />
+    <Compile Include="../../staged/SelGate/IPAddrFilter.cs" />
+    <Compile Include="../../staged/SelGate/SyncObj.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="ValidationContracts.cs" />
+  </ItemGroup>
+</Project>

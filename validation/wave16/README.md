@@ -1,0 +1,13 @@
+# Wave 16: Delphi parity continuation
+
+This continuation used the full available parallel-review capacity, with ten coordinators and up to nine leaf reviewers per coordinator. The groups compared first-party C# candidates with their Delphi sources, checked existing tests before proposing changes, and assigned each edited production file a single owner. The ClientBass audit checker and every build that embeds BASS resources were excluded because Huorong had quarantined the checker DLL.
+
+The bounded behavior fixes and ports from this wave include:
+
+- Engine and database behavior: DataEngine retry/cache timing, nullable DataManage slots, Guild war side effects, parsing of long HandleCommands arguments, UserShopDB_Old ordering, M2DataCommon reference semantics, M2Definition pointer-style key records, UserEngine counts/ranges/weights/save-list checks, NPC condition/action edges, ObjBase progression/bounds, ObjGuard and fire-dragon timer samples, hero/player progression, ObjMon2 targeting, MySQL field-width narrowing, auction paging/underflow, SQL shop filters, and LogDataServer queue clearing.
+- UI, codecs, and shared helpers: search/replace history, selection and Replace All behavior; several dialog state/layout fixes; ANSI byte limits and ACP selection; INI trimming; MD5 and encryption behavior; share-string parsing; backup search/scheduling policies; and a distinct ANSI-byte `Common/UnitHash` port.
+- IOCP and project integration: ring resizing, pool trimming, socket sentinel width, connection cancellation, retry counting and listener keep-alive; new Launcher project coverage; DBServer and RunGate project entries; and LoginSrv's use of the shared IP validator.
+
+The main project smoke sweep passed 23 Release builds with warnings treated as errors and zero warnings or errors. More than 50 focused Release validators passed across Waves 2, 6, 7, 9, 12, 13, 14 and 16, including the updated `manifest_054` long-token expectation and the Foundation integration check with 103 unique compile items. A few legacy validators had recursive `obj` globs; their project files were corrected to compile explicit sources where needed, then rerun.
+
+This remains a staged migration, not a complete Delphi replacement. `M2Server` still lacks full C# `MemoryStreamEx` and `EncodingHelper` counterparts, and several large engine/UI behaviors remain host-owned or unported. Castle persistence loading still lacks a repository load operation. ObjAxeMon/ObjMon2 damage effects and custom-monster buffs still require combat-host callbacks. GameCenter, MicroServer and LoginGate each have Delphi forms or units without complete C# replacements. These boundaries are documented by their project or slice validators.

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>GameOfGeeM2.CSharp.MakeGameLogin</RootNamespace>
+    <AssemblyName>GameOfGeeM2.CSharpPort.MakeGameLogin</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Staged MakeGameLogin forms and handlers depend on these shared codecs. -->
+    <Compile Include="staged\Common\AESUtils.cs" />
+    <Compile Include="staged\Launcher\ClientDatBuilder\DesUtils.cs" />
+    <Compile Include="staged\Launcher\ClientDatBuilder\UnitDes.cs" />
+    <Compile Include="staged\MakeGameLogin\ClientConfigDlg.cs" />
+    <Compile Include="staged\MakeGameLogin\FilesConfig.cs" />
+    <Compile Include="staged\MakeGameLogin\FilesConfigClientScanner.cs" />
+    <Compile Include="staged\MakeGameLogin\GuiEdit.cs" />
+    <Compile Include="staged\MakeGameLogin\PlugClientConfig.cs" />
+    <Compile Include="staged\MakeGameLogin\RegisterClasses.cs" />
+    <Compile Include="staged\MakeGameLogin\uFrmClientSetting.cs" />
+    <Compile Include="staged\MakeGameLogin\uFrmIntegration.cs" />
+    <Compile Include="staged\MakeGameLogin\uFrmJSYDesign.cs" />
+    <Compile Include="staged\MakeGameLogin\uFrmLoginConfig.cs" />
+    <Compile Include="staged\MakeGameLogin\uFrmLoginSkin.cs" />
+    <Compile Include="staged\MakeGameLogin\RecoveredHandlers\*.cs" />
+  </ItemGroup>
+</Project>

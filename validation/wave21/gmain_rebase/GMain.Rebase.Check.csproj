@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/GameCenter/GShare.cs" Link="GShare.cs" />
+    <Compile Include="../../../staged/GameCenter/GMain.cs" Link="GMain.cs" /><Compile Include="../../../staged/GameCenter/GameCenterMainForm.Designer.cs" Link="GameCenterMainForm.Designer.cs" /><EmbeddedResource Include="../../../staged/GameCenter/GameCenterMainForm.resx"><LogicalName>GameOfGeeM2.CSharp.GameCenter.GameCenterMainForm.resources</LogicalName></EmbeddedResource>
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/GameCenterBackupPathRebasePolicy.cs" Link="GameCenterBackupPathRebasePolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

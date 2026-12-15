@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/DBServer/uFrmRoleDataEdit.cs" Link="uFrmRoleDataEdit.cs" />
+    <Compile Include="../../../staged/DBServer/uRunGateList.cs" Link="uRunGateList.cs" />
+    <Compile Include="../../../staged/GameCenter/CheckPrevious.cs" Link="CheckPrevious.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/DataBackupValidation.cs" Link="DataBackupValidation.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/BackupTaskSchedulePolicy.cs" Link="BackupTaskSchedulePolicy.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/DataBackupCopyDirectoryPolicy.cs" Link="DataBackupCopyDirectoryPolicy.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/DataBackupRestorePolicy.cs" Link="DataBackupRestorePolicy.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/BackupFileTraversalPolicy.cs" Link="BackupFileTraversalPolicy.cs" />
+    <Compile Include="../../../staged/GameCenter/RecoveredSlices/BackupJobRegistry.cs" Link="BackupJobRegistry.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

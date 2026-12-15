@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MicroServer/RecoveredHandlers/Wave7_035_ListBoxFindIpPolicy.cs" Link="Wave7_035_ListBoxFindIpPolicy.cs" />
+    <Compile Include="Program.Wave7_035.cs" />
+  </ItemGroup>
+</Project>

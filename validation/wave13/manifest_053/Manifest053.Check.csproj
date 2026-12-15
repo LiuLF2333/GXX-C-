@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/ViewList2.cs" Link="ViewList2.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ViewOnlineHuman.cs" Link="ViewOnlineHuman.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ViewSession.cs" Link="ViewSession.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_079_OnlineHumanSortKeyCarryPolicy.cs" Link="Wave9_079_OnlineHumanSortKeyCarryPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/GameEvent.cs" Link="GameEvent.cs" />
+    <Compile Include="../../../staged/M2Engine/GameGoldDealDB.cs" Link="GameGoldDealDB.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewList2.pas" Link="ViewList2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewOnlineHuman.pas" Link="ViewOnlineHuman.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/ViewSession.pas" Link="ViewSession.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/GameEvent.pas" Link="GameEvent.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/GameGoldDealDB.pas" Link="GameGoldDealDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/ViewList2.cs" Link="ViewList2.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/ViewOnlineHuman.cs" Link="ViewOnlineHuman.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/ViewSession.cs" Link="ViewSession.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/GameEvent.cs" Link="GameEvent.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/GameGoldDealDB.cs" Link="GameGoldDealDB.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

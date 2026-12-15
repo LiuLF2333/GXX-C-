@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/Client-HGE/GameConfig/Common/GameConfigDlg.cs" Link="GameConfigDlg.cs" />
+    <Compile Include="../../staged/Client-HGE/GameConfig/Common/ConfigShare.cs" Link="ConfigShare.cs" />
+    <Compile Include="../../staged/Client-HGE/GameConfig/Mir/MirConfigSettings.cs" Link="MirConfigSettings.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>
+
+
+

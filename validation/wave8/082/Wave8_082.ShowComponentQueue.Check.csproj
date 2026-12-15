@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/Objects.cs" Link="Objects.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave8_082_ShowComponentQueuePolicy.cs" Link="Wave8_082_ShowComponentQueuePolicy.cs" />
+  </ItemGroup>
+</Project>

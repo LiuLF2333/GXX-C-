@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../staged/Common/Grobal2.cs" Link="Grobal2.cs" />
+    <Compile Include="../../staged/Common/Grobal2.Helpers.cs" Link="Grobal2.Helpers.cs" />
+    <Compile Include="../../staged/M2Engine/GrobalItemRecords.cs" Link="GrobalItemRecords.cs" />
+    <Compile Include="../../staged/Common/HUtil32.cs" Link="HUtil32.cs" />
+      <Compile Include="Program.cs" />
+</ItemGroup>
+</Project>

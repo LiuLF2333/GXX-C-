@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\Launcher\uLauncherMain.cs" />
+    <Compile Include="staged\Launcher\LauncherForm.Designer.cs" />
+    <Compile Update="staged\Launcher\uLauncherMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="staged\Launcher\LauncherForm.Designer.cs">
+      <DependentUpon>uLauncherMain.cs</DependentUpon>
+    </Compile>
+    <Compile Include="staged\Common\UnitDes.cs" />
+    <Compile Include="staged\Common\EDcode.cs" />
+    <Compile Include="staged\Common\Base64.cs" />
+    <Compile Include="staged\LoginGate\DesUtils.cs" />
+    <Compile Include="staged\Launcher\RecoveredSlices\LauncherStartupComposition.cs" />
+  </ItemGroup>
+</Project>

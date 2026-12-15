@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/DataManage.cs" Link="DataManage.cs" />
+    <Compile Include="../../../staged/Client-HGE/ReadResources/DesUtils.cs" Link="ClientHge.DesUtils.cs" />
+    <Compile Include="../../../staged/Launcher/ClientDatBuilder/DesUtils.cs" Link="Launcher.DesUtils.cs" />
+    <Compile Include="../../../staged/LoginGate/DesUtils.cs" Link="LoginGate.DesUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/DesUtils.cs" Link="M2Engine.DesUtils.cs" />
+    <Compile Include="../../../staged/MircroServer/vendor/crypto/DesUtils.cs" Link="MircroServer.DesUtils.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/DesUtils.cs" Link="RunGate.DesUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/EHookLIB.cs" Link="M2Engine.EHookLIB.cs" />
+    <Compile Include="../../../staged/RunGate-NewIOCP2/EHookLIB.cs" Link="RunGate.EHookLIB.cs" />
+    <Compile Include="../../../staged/M2Engine/Envir.cs" Link="Envir.cs" />
+    <Compile Include="../../../staged/M2Engine/FilterTexts.cs" Link="FilterTexts.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/DataManageComApartmentPolicy.cs" Link="DataManageComApartmentPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

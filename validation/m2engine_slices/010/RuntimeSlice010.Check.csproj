@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ViewList2AuxRefresh.cs" Link="ViewList2AuxRefresh.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/ViewList2MessageFilter.cs" Link="ViewList2MessageFilter.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-bin\Release\net10.0-windows\MemoryModule.Verify.exe
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-bin\Release\net10.0-windows\MemoryModule.Verify.deps.json
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-bin\Release\net10.0-windows\MemoryModule.Verify.runtimeconfig.json
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-bin\Release\net10.0-windows\MemoryModule.Verify.dll
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-bin\Release\net10.0-windows\MemoryModule.Verify.pdb
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryModule.Verify.GeneratedMSBuildEditorConfig.editorconfig
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryModule.Verify.AssemblyInfoInputs.cache
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryModule.Verify.AssemblyInfo.cs
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryModule.Verify.csproj.CoreCompileInputs.cache
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryModule.Verify.dll
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\refint\MemoryModule.Verify.dll
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryModule.Verify.pdb
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryModule.Verify.genruntimeconfig.cache
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\ref\MemoryModule.Verify.dll
+E:\GxxSource\GameOfGeeM2\CSharpPort\validation\memorymodule\GameOfGeeM2\CSharpPort\validation\wave14\common_memmodule\memorymodule-obj\Release\net10.0-windows\MemoryMo.089A539A.Up2Date

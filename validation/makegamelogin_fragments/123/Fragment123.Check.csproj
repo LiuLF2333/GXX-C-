@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MakeGameLogin/RecoveredHandlers/TFrmLoginConfig_ButtonAddFileNameClick.cs" Link="TFrmLoginConfig_ButtonAddFileNameClick.cs" />
+  </ItemGroup>
+</Project>

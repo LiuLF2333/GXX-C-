@@ -1,0 +1,977 @@
+{
+  "StartedUtc": "2026-12-13T05:16:01.7244994Z",
+  "FinishedUtc": "2026-12-13T05:17:21.3848124Z",
+  "ProjectCount": 121,
+  "Passed": 121,
+  "Failed": 0,
+  "Results": [
+    {
+      "Project": "wave7\\001\\ProtectFileBtnOkDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 7.24,
+      "Log": "wave7\\results\\wave7_001_ProtectFileBtnOkDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\002\\ExtractStringsDelimiterPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.95,
+      "Log": "wave7\\results\\wave7_002_ExtractStringsDelimiterPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\003\\LoadPakPasswords.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.53,
+      "Log": "wave7\\results\\wave7_003_LoadPakPasswords.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\004\\Wave7_004.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.62,
+      "Log": "wave7\\results\\wave7_004_Wave7_004.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\005\\PakFilterPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.67,
+      "Log": "wave7\\results\\wave7_005_PakFilterPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\006\\Wave7_006.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.5,
+      "Log": "wave7\\results\\wave7_006_Wave7_006.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\007\\EscapeFilterClearPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.42,
+      "Log": "wave7\\results\\wave7_007_EscapeFilterClearPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\008\\FileListFormCreate.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.43,
+      "Log": "wave7\\results\\wave7_008_FileListFormCreate.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\009\\FileListPageChange.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.43,
+      "Log": "wave7\\results\\wave7_009_FileListPageChange.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\010\\PakNodeComparisonPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.24,
+      "Log": "wave7\\results\\wave7_010_PakNodeComparisonPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\011\\Wave7_011_FileListCreateEditor.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.54,
+      "Log": "wave7\\results\\wave7_011_Wave7_011_FileListCreateEditor.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\012\\Wave7_012.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.35,
+      "Log": "wave7\\results\\wave7_012_Wave7_012.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\013\\Wave7_013.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.3,
+      "Log": "wave7\\results\\wave7_013_Wave7_013.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\014\\Wave7_014_PakHeaderClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.27,
+      "Log": "wave7\\results\\wave7_014_Wave7_014_PakHeaderClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\015\\Wave7_015.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.44,
+      "Log": "wave7\\results\\wave7_015_Wave7_015.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\016\\PakNodeClickHandler.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.21,
+      "Log": "wave7\\results\\wave7_016_PakNodeClickHandler.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\017\\Wave7_017.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.3,
+      "Log": "wave7\\results\\wave7_017_Wave7_017.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\018\\WzlBeforeItemErase.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.25,
+      "Log": "wave7\\results\\wave7_018_WzlBeforeItemErase.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\019\\WzlGetText.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.2,
+      "Log": "wave7\\results\\wave7_019_WzlGetText.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\020\\ProtectFileCommands.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.89,
+      "Log": "wave7\\results\\wave7_020_ProtectFileCommands.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\021\\ClientDirectoryBrowsePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.17,
+      "Log": "wave7\\results\\wave7_021_ClientDirectoryBrowsePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\022\\Wave7_022_SettingsSavePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.19,
+      "Log": "wave7\\results\\wave7_022_Wave7_022_SettingsSavePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\023\\UpdateGateLinkEnablePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.13,
+      "Log": "wave7\\results\\wave7_023_UpdateGateLinkEnablePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\024\\Wave7_024_LogIpDataCheckboxPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave7\\results\\wave7_024_Wave7_024_LogIpDataCheckboxPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\025\\SettingsEditedHandlerDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.15,
+      "Log": "wave7\\results\\wave7_025_SettingsEditedHandlerDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\026\\RecommendedPreAllocationPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.33,
+      "Log": "wave7\\results\\wave7_026_RecommendedPreAllocationPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\027\\ProtectFileSelectionIndexPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.22,
+      "Log": "wave7\\results\\wave7_027_ProtectFileSelectionIndexPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\028\\ProtectFileIndexClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.26,
+      "Log": "wave7\\results\\wave7_028_ProtectFileIndexClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\029\\Wave7_029.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.32,
+      "Log": "wave7\\results\\wave7_029_Wave7_029.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\030\\ProtectFileIndexClickDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.2,
+      "Log": "wave7\\results\\wave7_030_ProtectFileIndexClickDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\030\\Wave7_030.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.21,
+      "Log": "wave7\\results\\wave7_030_Wave7_030.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\031\\StartupIniDifferential\\Wave7_031.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.36,
+      "Log": "wave7\\results\\wave7_031_StartupIniDifferential_Wave7_031.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\031\\Wave7_031_ClearCacheClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.55,
+      "Log": "wave7\\results\\wave7_031_Wave7_031_ClearCacheClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\032\\Method7EC020Differential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.2,
+      "Log": "wave7\\results\\wave7_032_Method7EC020Differential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\032\\Wave7_032_SafeFilterMenuClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.21,
+      "Log": "wave7\\results\\wave7_032_Wave7_032_SafeFilterMenuClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\033\\Wave7_033_SafeFilterOkClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.45,
+      "Log": "wave7\\results\\wave7_033_Wave7_033_SafeFilterOkClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\034\\SafeFilterFormCreate.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.26,
+      "Log": "wave7\\results\\wave7_034_SafeFilterFormCreate.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\035\\Wave7_035_ListBoxFindIpPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.29,
+      "Log": "wave7\\results\\wave7_035_Wave7_035_ListBoxFindIpPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\035\\Wave7_035.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.16,
+      "Log": "wave7\\results\\wave7_035_Wave7_035.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\036\\ActiveAddAllToBlock.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.19,
+      "Log": "wave7\\results\\wave7_036_ActiveAddAllToBlock.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\036\\StopServerMenuPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.18,
+      "Log": "wave7\\results\\wave7_036_StopServerMenuPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\037\\ActiveAddAllToTemp.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.21,
+      "Log": "wave7\\results\\wave7_037_ActiveAddAllToTemp.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\037\\Wave7_037.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave7\\results\\wave7_037_Wave7_037.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\038\\MainLogClearPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.15,
+      "Log": "wave7\\results\\wave7_038_MainLogClearPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\038\\Wave7_038_ActiveAddToPermanentBlock.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.15,
+      "Log": "wave7\\results\\wave7_038_Wave7_038_ActiveAddToPermanentBlock.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\039\\ActiveAddToTempPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.13,
+      "Log": "wave7\\results\\wave7_039_ActiveAddToTempPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\039\\ClientSendBlockSizeChanged.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.25,
+      "Log": "wave7\\results\\wave7_039_ClientSendBlockSizeChanged.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\040\\Wave7_040_ActiveKickClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.19,
+      "Log": "wave7\\results\\wave7_040_Wave7_040_ActiveKickClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\040\\Wave7_040.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.19,
+      "Log": "wave7\\results\\wave7_040_Wave7_040.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\041\\ActiveRefreshPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.14,
+      "Log": "wave7\\results\\wave7_041_ActiveRefreshPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\041\\Wave7_041.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.19,
+      "Log": "wave7\\results\\wave7_041_Wave7_041.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\042\\ActiveListSortClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.38,
+      "Log": "wave7\\results\\wave7_042_ActiveListSortClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\043\\StartServerTimer\\Wave7_043.StartServerTimer.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.22,
+      "Log": "wave7\\results\\wave7_043_StartServerTimer_Wave7_043.StartServerTimer.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\043\\Wave7_043_BlockAddAllToTemp.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.19,
+      "Log": "wave7\\results\\wave7_043_Wave7_043_BlockAddAllToTemp.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\044\\BlockAddClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.05,
+      "Log": "wave7\\results\\wave7_044_BlockAddClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\044\\StopServerTimer.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave7\\results\\wave7_044_StopServerTimer.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\045\\SafeFilterOkClickDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.17,
+      "Log": "wave7\\results\\wave7_045_SafeFilterOkClickDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\045\\Wave7_045_BlockAddToTemp.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.09,
+      "Log": "wave7\\results\\wave7_045_Wave7_045_BlockAddToTemp.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\046\\SafeFilterFormCreateDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.16,
+      "Log": "wave7\\results\\wave7_046_SafeFilterFormCreateDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\046\\Wave7_046_BlockClearClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave7\\results\\wave7_046_Wave7_046_BlockClearClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\047\\ListBoxFindIpDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.33,
+      "Log": "wave7\\results\\wave7_047_ListBoxFindIpDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\047\\Wave7_047_BlockDeleteClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.08,
+      "Log": "wave7\\results\\wave7_047_Wave7_047_BlockDeleteClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\048\\ActiveAddAllToBlock\\ActiveAddAllToBlock.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.08,
+      "Log": "wave7\\results\\wave7_048_ActiveAddAllToBlock_ActiveAddAllToBlock.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\048\\BlockRefresh.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.31,
+      "Log": "wave7\\results\\wave7_048_BlockRefresh.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\049\\ActiveAddAllToTempDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.54,
+      "Log": "wave7\\results\\wave7_049_ActiveAddAllToTempDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\049\\BlockListSortClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.08,
+      "Log": "wave7\\results\\wave7_049_BlockListSortClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\050\\Wave7_050_IpSectionAddClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.5,
+      "Log": "wave7\\results\\wave7_050_Wave7_050_IpSectionAddClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\050\\Wave7_050.ActiveAddToBlock.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.54,
+      "Log": "wave7\\results\\wave7_050_Wave7_050.ActiveAddToBlock.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\051\\ActiveAddToTempDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.66,
+      "Log": "wave7\\results\\wave7_051_ActiveAddToTempDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\051\\IpSectionDeletePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.1,
+      "Log": "wave7\\results\\wave7_051_IpSectionDeletePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\052\\active_kick\\ActiveKickDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.59,
+      "Log": "wave7\\results\\wave7_052_active_kick_ActiveKickDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\052\\IpSectionSortClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.64,
+      "Log": "wave7\\results\\wave7_052_IpSectionSortClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\053\\TempAddAllToBlock.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.77,
+      "Log": "wave7\\results\\wave7_053_TempAddAllToBlock.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\054\\TempAddClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.72,
+      "Log": "wave7\\results\\wave7_054_TempAddClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\055\\Wave7_055_TempAddToBlock.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.17,
+      "Log": "wave7\\results\\wave7_055_Wave7_055_TempAddToBlock.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\056\\Wave7_056_TemporaryListClear.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.68,
+      "Log": "wave7\\results\\wave7_056_Wave7_056_TemporaryListClear.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\057\\Wave7_057_TemporaryAddressDelete.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.69,
+      "Log": "wave7\\results\\wave7_057_Wave7_057_TemporaryAddressDelete.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\058\\Wave7_058_TemporaryListRefresh.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.55,
+      "Log": "wave7\\results\\wave7_058_Wave7_058_TemporaryListRefresh.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\059\\TempListSortClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.9,
+      "Log": "wave7\\results\\wave7_059_TempListSortClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\060\\SetMirClientPathBrowse.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.37,
+      "Log": "wave7\\results\\wave7_060_SetMirClientPathBrowse.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\061\\SetMirClientPathConfirm.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.45,
+      "Log": "wave7\\results\\wave7_061_SetMirClientPathConfirm.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\062\\Wave7_062_UpdateGateLegacyButton1Click.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.36,
+      "Log": "wave7\\results\\wave7_062_Wave7_062_UpdateGateLegacyButton1Click.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\063\\Wave7_063_UpdateGateAddClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.44,
+      "Log": "wave7\\results\\wave7_063_Wave7_063_UpdateGateAddClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\065\\Wave7_065_ActiveMenuEnablePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.48,
+      "Log": "wave7\\results\\wave7_065_Wave7_065_ActiveMenuEnablePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\066\\BlockPopupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.47,
+      "Log": "wave7\\results\\wave7_066_BlockPopupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\067\\IpSectionPopupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.38,
+      "Log": "wave7\\results\\wave7_067_IpSectionPopupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\068\\Wave7_068_TempPopupPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.38,
+      "Log": "wave7\\results\\wave7_068_Wave7_068_TempPopupPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\069\\Differential\\SetMirClientPathBrowseDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.54,
+      "Log": "wave7\\results\\wave7_069_Differential_SetMirClientPathBrowseDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\071\\Wave7_071_DelphiEmptyHandler.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.46,
+      "Log": "wave7\\results\\wave7_071_Wave7_071_DelphiEmptyHandler.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\072\\UpdateGateAddClickDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.45,
+      "Log": "wave7\\results\\wave7_072_UpdateGateAddClickDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\073\\UpdateGateServerModify.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.32,
+      "Log": "wave7\\results\\wave7_073_UpdateGateServerModify.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\074\\Wave7_074_SaveConfigClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.51,
+      "Log": "wave7\\results\\wave7_074_Wave7_074_SaveConfigClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\075\\Wave7_075_ShowLogTogglePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.42,
+      "Log": "wave7\\results\\wave7_075_Wave7_075_ShowLogTogglePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\076\\GateAddressChangePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.55,
+      "Log": "wave7\\results\\wave7_076_GateAddressChangePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\077\\GatePortChangePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.58,
+      "Log": "wave7\\results\\wave7_077_GatePortChangePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\078\\FormClose.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.56,
+      "Log": "wave7\\results\\wave7_078_FormClose.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\078\\Wave7_078_FormClosePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.57,
+      "Log": "wave7\\results\\wave7_078_Wave7_078_FormClosePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\079\\FormCloseQuery.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 6.02,
+      "Log": "wave7\\results\\wave7_079_FormCloseQuery.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\080\\UpdateGateFormCreate.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.57,
+      "Log": "wave7\\results\\wave7_080_UpdateGateFormCreate.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\080\\Wave7_080_MirUpdateGateFormCreate.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.59,
+      "Log": "wave7\\results\\wave7_080_Wave7_080_MirUpdateGateFormCreate.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\081\\MainLogConfirmClear.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.52,
+      "Log": "wave7\\results\\wave7_081_MainLogConfirmClear.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\082\\CheckTimeChange.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.49,
+      "Log": "wave7\\results\\wave7_082_CheckTimeChange.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\083\\MirUpdateGateClientConnectDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.53,
+      "Log": "wave7\\results\\wave7_083_MirUpdateGateClientConnectDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\084\\Wave7_084_ServerSocketClientError.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.63,
+      "Log": "wave7\\results\\wave7_084_Wave7_084_ServerSocketClientError.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\085\\ServerAllocationTimerPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.34,
+      "Log": "wave7\\results\\wave7_085_ServerAllocationTimerPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\086\\TvServerInfoClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.29,
+      "Log": "wave7\\results\\wave7_086_TvServerInfoClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\087\\Wave7_087_GuiItemHintNodeClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.42,
+      "Log": "wave7\\results\\wave7_087_Wave7_087_GuiItemHintNodeClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\089\\OpenDirectoryShellExecutePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.28,
+      "Log": "wave7\\results\\wave7_089_OpenDirectoryShellExecutePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\090\\ReadListClick.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.15,
+      "Log": "wave7\\results\\wave7_090_ReadListClick.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\091\\RunStopButtonPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.0,
+      "Log": "wave7\\results\\wave7_091_RunStopButtonPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\092\\AutoReadTimerPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.99,
+      "Log": "wave7\\results\\wave7_092_AutoReadTimerPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\093\\AutoRunHandlerDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.2,
+      "Log": "wave7\\results\\wave7_093_AutoRunHandlerDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\094\\ShowLogClickDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 10.04,
+      "Log": "wave7\\results\\wave7_094_ShowLogClickDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\095\\MaxSilenceTimeChange.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.11,
+      "Log": "wave7\\results\\wave7_095_MaxSilenceTimeChange.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\096\\Wave7ServerPortChangePolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.06,
+      "Log": "wave7\\results\\wave7_096_Wave7ServerPortChangePolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\097\\DataBackupCopyDirectoryPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 5.06,
+      "Log": "wave7\\results\\wave7_097_DataBackupCopyDirectoryPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\098\\BackupFileTraversalPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.13,
+      "Log": "wave7\\results\\wave7_098_BackupFileTraversalPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\099\\MirUpdateGateClientConnectPolicy.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.1,
+      "Log": "wave7\\results\\wave7_099_MirUpdateGateClientConnectPolicy.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\recheck\\w7_064\\TempListSortClick.VclDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 3.05,
+      "Log": "wave7\\results\\wave7_recheck_w7_064_TempListSortClick.VclDifferential.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\recheck\\w7_070\\BtnOkExactErrorHost.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.87,
+      "Log": "wave7\\results\\wave7_recheck_w7_070_BtnOkExactErrorHost.Check.csproj.log"
+    },
+    {
+      "Project": "wave7\\recheck\\w7_088\\ButtonOKClickDifferential.Check.csproj",
+      "BuildExit": 0,
+      "RunExit": 0,
+      "Passed": true,
+      "Seconds": 2.73,
+      "Log": "wave7\\results\\wave7_recheck_w7_088_ButtonOKClickDifferential.Check.csproj.log"
+    }
+  ]
+}

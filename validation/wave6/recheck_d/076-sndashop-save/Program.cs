@@ -1,0 +1,3 @@
+using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
+static void Check(bool b,string m){if(!b)throw new Exception(m);}
+int calls=0; SndaShopSaveFailurePolicy.TryWrite(()=>calls++); Check(calls==1,"write once"); SndaShopSaveFailurePolicy.TryWrite(()=>throw new IOException("disk")); SndaShopSaveFailurePolicy.TryWrite(()=>throw new UnauthorizedAccessException()); Check(true,"write exceptions swallowed"); bool nullThrows=false; try{SndaShopSaveFailurePolicy.TryWrite(null!);}catch(ArgumentNullException){nullThrows=true;} Check(nullThrows,"null callback rejected before catch"); Console.WriteLine("076 SndaShop save boundary passed");

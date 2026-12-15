@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/MicroServer/uFrmBaseConfig.cs" Link="uFrmBaseConfig.cs" />
+    <Compile Include="../../../staged/MircroServer/uFrmFileList.cs" Link="uFrmFileList.cs" />
+    <Compile Include="../../../staged/DBServer/uFrmMain.cs" Link="uFrmMain.cs" /><Compile Include="../../../staged/DBServer/DbServerMainForm.Designer.cs" Link="DbServerMainForm.Designer.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmAddProtectFileIndex.ports.pas" Link="uFrmAddProtectFileIndex.ports.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmBaseConfig.pas" Link="uFrmBaseConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmBaseConfig.dfm" Link="uFrmBaseConfig.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmFileList.pas" Link="uFrmFileList.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmFileList.dfm" Link="uFrmFileList.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmFileList.ports.pas" Link="uFrmFileList.ports.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../MircroServer/DelphiSource/uFrmMain.pas" Link="MicroServer.uFrmMain.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../DBServer/uFrmMain.pas" Link="DBServer.uFrmMain.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

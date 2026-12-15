@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="staged\**\*.cs" Exclude="staged\**\bin\**;staged\**\obj\**;staged\**\_buildcheck\**;staged\**\_verify\**;staged\**\_check\**;staged\**\_snda_check\**;staged\Client-HGE\Bass\**;staged\Client-HGE\SoundUtil.cs;staged\Common\MemoryModule.cs;staged\M2Engine\MemoryModuleEx.cs" />
+  </ItemGroup>
+</Project>

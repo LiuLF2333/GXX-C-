@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredHandlers/Wave8_067_ItemDropLogIntegerPolicy.cs" Link="Wave8_067_ItemDropLogIntegerPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmItemDropLog.cs" Link="uFrmItemDropLog.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\staged\DBServer\Setting.cs" />
+    <Compile Include="..\..\staged\DBServer\DbServerSettingForm.Designer.cs" />
+    <Compile Update="..\..\staged\DBServer\Setting.cs"><SubType>Form</SubType></Compile>
+    <None Include="..\..\..\DBServer\Setting.dfm" Link="Setting.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\DBServer\Setting.pas" Link="Setting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/plgSearchHighlighter.cs" Link="plgSearchHighlighter.cs" />
+    <Compile Include="../../../staged/M2Engine/PluginImplement.cs" Link="PluginImplement.cs" />
+    <Compile Include="../../../staged/M2Engine/PluginInterface.cs" Link="PluginInterface.cs" />
+    <Compile Include="../../../staged/M2Engine/PluginManager.cs" Link="PluginManager.cs" />
+    <Compile Include="../../../staged/M2Engine/PowerBase64.cs" Link="PowerBase64.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

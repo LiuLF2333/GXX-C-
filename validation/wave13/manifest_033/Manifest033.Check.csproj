@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/LoginGate/ClientThread.cs" Link="ClientThread.cs" />
+    <Compile Include="../../../staged/LoginGate/ConfigManager.cs" Link="ConfigManager.cs" />
+    <Compile Include="../../../staged/LoginGate/DesUtils.cs" Link="DesUtils.cs" />
+    <Compile Include="../../../staged/LoginGate/EDcode.cs" Link="EDcode.cs" />
+    <Compile Include="../../../staged/LoginGate/EDcode1.cs" Link="EDcode1.cs" />
+    <Compile Include="../../../staged/LoginGate/SyncObj.cs" Link="SyncObj.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/ClientThread.pas" Link="Delphi_LoginGate_ClientThread.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/ConfigManager.pas" Link="Delphi_LoginGate_ConfigManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/DesUtils.pas" Link="Delphi_LoginGate_DesUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/EDcode.pas" Link="Delphi_LoginGate_EDcode.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/EDcode1.pas" Link="Delphi_LoginGate_EDcode1.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

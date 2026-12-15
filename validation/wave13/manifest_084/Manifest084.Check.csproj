@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../SelGate.Port.csproj" />
+    <ProjectReference Include="../manifest_032/Manifest032.Check.csproj" />
+    <ProjectReference Include="../manifest_046/Manifest046.Check.csproj" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/ClientThread.pas" Link="sources/SelGate.ClientThread.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../LoginGate/ClientThread.pas" Link="sources/LoginGate.ClientThread.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/ConfigManager.pas" Link="sources/SelGate.ConfigManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/FixedMemoryPool.pas" Link="sources/SelGate.FixedMemoryPool.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/FuncForComm.pas" Link="sources/SelGate.FuncForComm.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../SelGate/GeneralConfig.pas" Link="sources/SelGate.GeneralConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

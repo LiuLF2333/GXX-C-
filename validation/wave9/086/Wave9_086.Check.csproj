@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxCoreContracts.cs" Link="DxCoreContracts.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/DxImageForm.cs" Link="DxImageForm.cs" />
+    <Compile Include="../../../staged/Client-HGE/DxComponent/GfxFonts.cs" Link="GfxFonts.cs" />
+    <None Include="../../../../Client-HGE/DxComponent/GfxFonts.pas" Link="DelphiGfxFonts.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

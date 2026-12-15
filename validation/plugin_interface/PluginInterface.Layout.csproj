@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\staged\RunGate-NewIOCP2\RunGatePluginInterface.cs" />
+    <Compile Include="..\..\staged\RunGate-NewIOCP2\Grobal2_Ex.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../RunGateProcessBlacklist.Port.csproj" />
+    <Compile Include="Program.cs" />
+    <Compile Include="RunGateApplication.cs" />
+    <Compile Include="RunGateM2Link.cs" />
+    <Compile Include="RunGateM2LinkForm.cs" />
+    <Compile Include="RunGateM2LinkSmoke.cs" />
+    <Compile Include="../../staged/M2Engine/RunSock.cs" Link="Protocol/RunSock.cs" />
+  </ItemGroup>
+</Project>

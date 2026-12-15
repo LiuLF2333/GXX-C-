@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/DxComponent/LoginDlg.cs" />
+    <Compile Include="../../../staged/Client-HGE/RecoveredSlices/Wave9_019_LoginDlgPathTrimPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../Client-HGE/DxComponent/LoginDlg.pas" Link="LoginDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

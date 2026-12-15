@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Client-HGE/GUI/Mir/RecoveredSlices/Wave11_089_SerialWindowsServerSelection.cs" Link="Wave11_089_SerialWindowsServerSelection.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/GUI/Mir/SerialWindowsDlg.pas" Link="SerialWindowsDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/Client-HGE/GUI/Mir/RecoveredSlices/Wave11_089_SerialWindowsServerSelection.cs" Link="Wave11_089_SerialWindowsServerSelection.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

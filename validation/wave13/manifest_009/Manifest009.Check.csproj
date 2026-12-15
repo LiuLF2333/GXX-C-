@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <ProjectReference Include="../../../ClientControls.Port.csproj" />
+    <None Include="../../../../Client-HGE/DxComponent/DXTrackBar.pas" Link="Delphi/DXTrackBar.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/DxComponent/GfxFonts.pas" Link="Delphi/GfxFonts.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/DxComponent/GuiManage.pas" Link="Delphi/GuiManage.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Client-HGE/DxComponent/LoginDlg.pas" Link="Delphi/LoginDlg.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/MonsterConfig.cs" Link="MonsterConfig.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/OnlineMsg.cs" Link="OnlineMsg.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/svMain.cs" Link="svMain.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmClientPlugManager.cs" Link="uFrmClientPlugManager.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCombatPowerAddVar.cs" Link="uFrmCombatPowerAddVar.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave9_053_OnlineMessageTrimPolicy.cs" Link="Wave9_053_OnlineMessageTrimPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave8_037_CombatPowerVariableNamePolicy.cs" Link="Wave8_037_CombatPowerVariableNamePolicy.cs" />
+    <Compile Include="../../../staged/Common/EDcode.cs" Link="EDcode.cs" />
+    <Compile Include="../../../staged/Common/CheckUnit.cs" Link="CheckUnit.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../staged/M2Engine/Forms/MonsterConfig.cs" Link="Candidate/MonsterConfig.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/OnlineMsg.cs" Link="Candidate/OnlineMsg.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/svMain.cs" Link="Candidate/svMain.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmClientPlugManager.cs" Link="Candidate/uFrmClientPlugManager.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmCombatPowerAddVar.cs" Link="Candidate/uFrmCombatPowerAddVar.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../wave11/audit-assignments.json" Link="audit-assignments.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/MonsterConfig.pas" Link="Delphi/MonsterConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/OnlineMsg.pas" Link="Delphi/OnlineMsg.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/svMain.pas" Link="Delphi/svMain.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/svMain.dfm" Link="Delphi/svMain.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmClientPlugManager.pas" Link="Delphi/uFrmClientPlugManager.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCombatPowerAddVar.pas" Link="Delphi/uFrmCombatPowerAddVar.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
