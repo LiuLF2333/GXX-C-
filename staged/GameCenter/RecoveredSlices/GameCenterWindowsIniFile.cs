@@ -10,7 +10,7 @@ namespace GameOfGeeM2.CSharp.GameCenter;
 /// boundary explicit avoids accidentally routing Config.ini/BackConfig.txt
 /// through a culture-dependent managed parser.
 /// </summary>
-public sealed class GameCenterWindowsIniFile : IGameCenterMainIni, IGShareIniReader, IGShareIniWriter
+public sealed class GameCenterWindowsIniFile : IGameCenterMainIni, IGShareIniReader, IGShareIniWriter, IGameCenterSectionKeyReader
 {
     private readonly string _path;
 
@@ -78,6 +78,36 @@ public sealed class GameCenterWindowsIniFile : IGameCenterMainIni, IGShareIniRea
             buffer = new char[buffer.Length * 2];
         }
         return SplitMultiString(buffer, buffer.Length);
+    }
+
+    public IReadOnlyList<string> ReadSectionKeys(string section)
+    {
+        ArgumentNullException.ThrowIfNull(section);
+        var buffer = new char[256];
+        while (buffer.Length <= 32 * 1024)
+        {
+            uint copied = GetPrivateProfileStringW(section, null, string.Empty,
+                buffer, (uint)buffer.Length, _path);
+            if (copied < (uint)buffer.Length - 2)
+            {
+                return SplitMultiString(buffer, (int)copied)
+                    .Select(static entry =>
+                    {
+                        int separator = entry.IndexOf('=');
+                        return separator < 0 ? entry : entry[..separator];
+                    })
+                    .ToArray();
+            }
+            buffer = new char[buffer.Length * 2];
+        }
+
+        return SplitMultiString(buffer, buffer.Length)
+            .Select(static entry =>
+            {
+                int separator = entry.IndexOf('=');
+                return separator < 0 ? entry : entry[..separator];
+            })
+            .ToArray();
     }
 
     private static IReadOnlyList<string> SplitMultiString(char[] buffer, int length)

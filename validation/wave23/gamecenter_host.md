@@ -8,9 +8,9 @@ This note records the GameCenter host seams reviewed in Wave 23. The unit slices
 - `default_backup_composition` checks Delphi's two default backup rows, refresh-before-save order, and empty-list-only creation.
 - Wave 22 `gamecenter_backconfig`, `gamecenter_persistence`, `gamecenter_timer`, `gamecenter_schedule`, and `clearserver_config` cover persistence, timer dispatch, schedule boundaries, and ClearServer rebasing.
 
-## Remaining application wiring
+## Application wiring
 
-The Delphi `btnSetPathClick` flow rewrites the game root, SQLite filename, ClearServer path sections, BackList source/destination paths, and DBServer/LogSrv configuration paths. The staged migration exposes these operations as policies; a real GameCenter host must call them when the executable directory changes and then refresh the visible task list.
+The GameCenter application binds `btnSetPathClick` through `GameCenterPathSetupController`. It confirms the change, uses the executable directory, updates the main INI, enumerates and rewrites ClearServer keys, rebases BackList paths, and updates available DBServer, LoginServer, M2Server, and LogServer INI files. `GameCenterWindowsIniFile` implements `IGameCenterSectionKeyReader`, so the production profile-API adapter supports the policy's ClearServer key walk. The behavior and actual profile-INI key enumeration are covered by `validation/wave29/051/GameCenterPathSetupHost.Check.csproj`.
 
 `ReloadConfig` now refreshes `EmbeddedWindowEnabled` from the loaded configuration. Backup persistence and default-task policies remain injectable so a host can bind them to its actual `BackList.txt` store, database-preparation callback, timer, and WinForms form lifetime.
 

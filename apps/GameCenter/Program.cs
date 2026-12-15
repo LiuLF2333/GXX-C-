@@ -36,6 +36,7 @@ internal static class Program
             Button? startButton = FindControl<Button>(mainForm, "ButtonStartGame");
             Button? reloadButton = FindControl<Button>(mainForm, "ButtonReLoadConfig");
             Button? saveButton = FindControl<Button>(mainForm, "ButtonSave");
+            Button? setPathButton = FindControl<Button>(mainForm, "btnSetPath");
 
             void RefreshView()
             {
@@ -74,6 +75,20 @@ internal static class Program
                     try { host.WriteMainConfiguration(); host.AddLog("主配置已保存。"); }
                     catch (Exception ex) { host.ShowError(ex.GetBaseException().Message, "保存配置失败"); }
                 };
+            if (setPathButton is not null)
+            {
+                var pathSetup = new GameCenterPathSetupController(
+                    host.Config,
+                    host.OpenIni(host.ConfigPath),
+                    AppContext.BaseDirectory,
+                    File.Exists,
+                    host.OpenIni,
+                    host.Confirm,
+                    host.ShowError,
+                    (message, caption) => MessageBox.Show(message, caption,
+                        MessageBoxButtons.OK, MessageBoxIcon.Information));
+                setPathButton.Click += (_, _) => { pathSetup.Execute(); RefreshView(); };
+            }
 
             mainForm.Shown += (_, _) =>
             {

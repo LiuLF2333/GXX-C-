@@ -10,5 +10,6 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <Compile Include="Program.cs" />
     <Compile Include="BuiltInGameCenterHost.cs" />
+    <Compile Include="GameCenterPathSetupController.cs" />
   </ItemGroup>
 </Project>

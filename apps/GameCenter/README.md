@@ -6,7 +6,7 @@ Build a strict Release executable:
 dotnet build apps/GameCenter/GameCenter.App.csproj -c Release -p:TreatWarningsAsErrors=true
 ```
 
-Launch `GameCenter.App.exe` beside an existing `Config.ini`, or pass its absolute/relative path with `--config <Config.ini>`. The app now has a built-in local host: it reads/writes the Windows profile INI files, logs to `GameCenter.log`, checks an existing SQLite game database using the migrated schema routine, loads and runs the migrated backup scheduler, and starts/stops configured child processes. No provider DLL is needed for those features.
+Launch `GameCenter.App.exe` beside an existing `Config.ini`, or pass its absolute/relative path with `--config <Config.ini>`. The app now has a built-in local host: it reads/writes the Windows profile INI files, logs to `GameCenter.log`, checks an existing SQLite game database using the migrated schema routine, loads and runs the migrated backup scheduler, and starts/stops configured child processes. The “自动设置服务器目录” button confirms the change, then rebases the main configuration, ClearServer entries, BackList paths, and available server INI paths to the executable directory. No provider DLL is needed for those features.
 
 For the built-in database check, set `[GameConf] UseSqliteDB=1` and point `SqliteDBName` at an existing database. The port intentionally refuses to create an empty database and does not migrate BDE/Paradox files. The checked SQLite schema must contain the legacy `StdItems`, `Monster`, and `Magic` tables. A failed database check disables child-process launch and is recorded in `GameCenter.log`.
 
