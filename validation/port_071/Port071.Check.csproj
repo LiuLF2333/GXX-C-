@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWindowsForms>true</UseWindowsForms><EnableWindowsTargeting>true</EnableWindowsTargeting><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../staged/M2Engine/uCustomMagicUtils.cs" Link="uCustomMagicUtils.cs" />
+    <Compile Include="../../staged/M2Engine/Forms/uFrmCustomMagic.cs" Link="uFrmCustomMagic.cs" />
+  </ItemGroup>
+</Project>
