@@ -114,7 +114,9 @@ public sealed class WindowsProcessModuleApi : IProcessModuleApi
     {
         try
         {
-            using var stream = File.OpenRead(fileName);
+            // MD5File in the Delphi source opens with FILE_SHARE_READ | FILE_SHARE_WRITE.
+            // Preserve that sharing mode so a module being updated can still be hashed.
+            using var stream = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             // MD5File in the Delphi unit passes GetFileSize's low DWORD to
             // MD5Update and formats the digest with lowercase hex digits.
             using var algorithm = MD5.Create();

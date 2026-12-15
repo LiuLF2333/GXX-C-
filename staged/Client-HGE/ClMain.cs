@@ -623,7 +623,7 @@ public sealed class ClMain : IDisposable
                 Guard("WM_KEYUP/VK_TAB", _host.OpenChatForFocusedActorIfEnabled);
         }
 
-        if (message == WmSysCommand && (wParam & 0xFFF0u) == ScRestore)
+        if (message == WmSysCommand && wParam == ScRestore)
         {
             Guard("restore display/device", () =>
             {

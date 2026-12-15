@@ -240,14 +240,15 @@ public static class AsyncCalls
         int count = calls.Count + handles.Count;
         if (count == 0 || count > MaximumAsyncWaitObjects)
             return WaitFailed;
+        WaitHandle[]? waitAllHandles = waitAll && handles.Count != 0 ? handles.ToArray() : null;
 
         if (waitAll && milliseconds == uint.MaxValue && !pumpMessages &&
             MainThreadDispatcher?.CheckAccess() != true)
         {
             foreach (IAsyncCall call in calls)
                 _ = call.Sync();
-            foreach (WaitHandle handle in handles)
-                handle.WaitOne();
+            if (waitAllHandles is not null)
+                WaitHandle.WaitAll(waitAllHandles);
             return WaitObject0;
         }
         var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -255,8 +256,12 @@ public static class AsyncCalls
         {
             if (waitAll)
             {
-                bool all = calls.All(call => call.Finished) && handles.All(handle => handle.WaitOne(0));
-                if (all)
+                bool callsFinished = calls.All(call => call.Finished);
+                // Keep auto-reset handles signaled until the async calls are ready too,
+                // matching Delphi's single WaitForMultipleObjects wait-all operation.
+                bool handlesFinished = callsFinished &&
+                    (waitAllHandles is null || WaitHandle.WaitAll(waitAllHandles, 0));
+                if (callsFinished && handlesFinished)
                     return WaitObject0;
             }
             else

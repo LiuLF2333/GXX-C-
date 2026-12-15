@@ -436,7 +436,7 @@ public sealed class TCustomEffectEvent : TClEvent
 
     public override void Run()
     {
-        if (!m_boVisible || _fileIndex < -1 || _fileIndex >= Runtime.EffectImageCount) return;
+        if (!m_boVisible || _fileIndex < -1 || (_fileIndex >= 0 && _fileIndex >= Runtime.EffectImageCount)) return;
         int oldFrame = m_dwCurfRame; AdvanceFrame();
         if (m_dwCurfRame < 0 || m_dwCurfRame >= _imageCount) m_dwCurfRame = 0;
         RefreshIfDue(oldFrame != m_dwCurfRame);
@@ -496,7 +496,7 @@ public sealed class TCustomMagicEffectEvent : TClEvent
 
     public override void Run()
     {
-        if (!m_boVisible || _fileIndex < -1 || _fileIndex >= Runtime.EffectImageCount) return;
+        if (!m_boVisible || _fileIndex < -1 || (_fileIndex >= 0 && _fileIndex >= Runtime.EffectImageCount)) return;
         int oldFrame = m_dwCurfRame; AdvanceFrame();
         if (m_dwCurfRame < 0 || m_dwCurfRame >= _imageCount) m_dwCurfRame = 0;
         RefreshIfDue(oldFrame != m_dwCurfRame);

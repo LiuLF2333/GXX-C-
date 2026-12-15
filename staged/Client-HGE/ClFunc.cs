@@ -168,10 +168,14 @@ public static class ClFunc
 
     public static byte GetNextDirection(int sx, int sy, int dx, int dy)
     {
-        int flagX = Math.Sign(dx - sx);
-        int flagY = Math.Sign(dy - sy);
-        if (Math.Abs(sy - dy) > 2 && sx >= dx - 1 && sx <= dx + 1) flagX = 0;
-        if (Math.Abs(sx - dx) > 2 && sy > dy - 1 && sy <= dy + 1) flagY = 0;
+        // The Delphi source compares coordinates directly. Subtracting first can
+        // overflow for distant Int32 coordinates and reverse the resulting direction.
+        int flagX = sx < dx ? 1 : sx == dx ? 0 : -1;
+        int flagY = sy < dy ? 1 : sy == dy ? 0 : -1;
+        // Delphi compiles integer overflow checks off by default. Keep both the
+        // subtraction and Abs(Int32.MinValue) behavior in that unchecked domain.
+        if (AbsUnchecked(unchecked(sy - dy)) > 2 && sx >= unchecked(dx - 1) && sx <= unchecked(dx + 1)) flagX = 0;
+        if (AbsUnchecked(unchecked(sx - dx)) > 2 && sy > unchecked(dy - 1) && sy <= unchecked(dy + 1)) flagY = 0;
         return (byte)((flagX, flagY) switch
         {
             (0, -1) => DR_UP,
@@ -185,6 +189,8 @@ public static class ClFunc
             _ => DR_DOWN
         });
     }
+
+    private static int AbsUnchecked(int value) => value < 0 ? unchecked(-value) : value;
 
     public static int GetBack(int dir) => dir switch
     {

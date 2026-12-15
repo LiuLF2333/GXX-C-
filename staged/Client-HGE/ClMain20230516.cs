@@ -128,16 +128,22 @@ public sealed class ClientExitCoordinator
 {
     private readonly IClientExitHost _host;
     private readonly bool _multiThreadRender;
+    private readonly bool _requireMainTimerEnabled;
 
-    public ClientExitCoordinator(IClientExitHost host, bool multiThreadRender)
+    public ClientExitCoordinator(
+        IClientExitHost host,
+        bool multiThreadRender,
+        bool requireMainTimerEnabled = true)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _multiThreadRender = multiThreadRender;
+        _requireMainTimerEnabled = requireMainTimerEnabled;
     }
 
     public ClientCloseDecision QueryClose()
     {
-        if (_host.HasPlayer && _host.IsPlaying && _host.MainTimerEnabled)
+        if (_host.HasPlayer && _host.IsPlaying &&
+            (!_requireMainTimerEnabled || _host.MainTimerEnabled))
         {
             _host.ReturnToGame();
             if (!_host.AppExit && !_host.ConfirmQuit())
