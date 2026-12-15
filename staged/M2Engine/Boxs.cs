@@ -350,13 +350,14 @@ public sealed class BoxList : IReadOnlyList<TreasureBox>
     public BoxSet GetBoxItem(int listIndex, byte category, int makeIndex, ref BoxClientItem clientItem)
     {
         clientItem = default;
+        BoxSet result = default;
         try
         {
             if (listIndex >= _boxes.Count)
                 return default;
 
             TreasureBox box = _boxes[listIndex];
-            BoxSet result = box.Settings;
+            result = box.Settings;
             BoxItemList selected = category switch
             {
                 0 => box.Give,
@@ -401,7 +402,7 @@ public sealed class BoxList : IReadOnlyList<TreasureBox>
         catch
         {
             _runtime.Log("[Exception] TBoxsList:GetBoxsItem");
-            return default;
+            return result;
         }
     }
 

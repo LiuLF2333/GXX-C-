@@ -33,10 +33,10 @@ public sealed class CastleRules
     public int PalaceDoorX { get; set; } = 631;
     public int PalaceDoorY { get; set; } = 274;
     public int TaxRatePercent { get; set; } = 5;
-    public int DailyGoldLimit { get; set; } = 1_000_000;
-    public int GoldLimit { get; set; } = 2_000_000_000;
+    public int DailyGoldLimit { get; set; } = 2_000_000;
+    public int GoldLimit { get; set; } = 10_000_000;
     public int StartWarHour { get; set; } = 20;
-    public int StartWarDays { get; set; } = 7;
+    public int StartWarDays { get; set; } = 4;
     public uint WarDurationMilliseconds { get; set; } = 3 * 60 * 60 * 1000;
     public uint EndWarningMilliseconds { get; set; } = 10 * 60 * 1000;
     public uint CaptureDelayMilliseconds { get; set; } = 10 * 60 * 1000;
