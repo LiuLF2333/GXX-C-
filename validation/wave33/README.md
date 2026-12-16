@@ -1,6 +1,6 @@
 # Wave 33 — Delphi parity review
 
-Wave 33 reviewed 29 first-party Delphi-to-C# behavior slices. It includes 14 production parity corrections, 12 audits that found no source-backed production change, and three scope or compatibility notes. Every row links to its detailed source comparison and test record.
+Wave 33 recorded 30 Delphi-to-C# review tasks. It includes 14 production parity corrections, 12 audits that found no source-backed production change, and four scope or compatibility notes. Every row links to its detailed source comparison and test record.
 
 This wave is limited to the C# slices described in each review. It does not mean the enclosing Delphi modules have been fully migrated. Validation was performed with focused Release projects, source anchors, fake hosts, and temporary or in-memory databases. No real MySQL connection was opened, no native plugin or hook was loaded, and no SMS request was sent.
 
@@ -47,7 +47,8 @@ This wave is limited to the C# slices described in each review. It does not mean
 | [002](002/README.md) | EHookLIB | Identified as third-party EurekaLog hook code and excluded from first-party refactoring. |
 | [012](012/README.md) | DES transform | The Delphi Win32 routine reads beyond a local key value, producing stack-layout-dependent output. The C# port keeps deterministic key interpretation and does not claim byte-for-byte equivalence for that undefined result. |
 | [022](022/README.md) | Legacy storage test bridge | The staged ADO.NET bridge is referenced by an old validation project and overlaps the separately audited production storage port. |
+| [030](030/README.md) | Hero internal experience | Recorded the missing `THeroObject` runtime mapping and why the standalone sharing helper is not yet connected to `TPlayObject.GetExpNG`. |
 
 ## Validation and remaining boundaries
 
-Each task README records its focused Release command and any existing regression checks. The tests are intentionally isolated from live game services and user databases. The CP932 ShortString test for an ANSI-byte limit inside a multibyte character pins the C# decoder replacement behavior; the downstream Delphi database driver's treatment of an isolated lead byte was not independently measured. The hero experience-sharing helper remains an unintegrated migration slice and is documented separately in Wave 32/017 and Wave 33/030; no runtime hero-recipient mapping was invented as part of this wave.
+Each task README records its focused Release command and any existing regression checks. The tests are intentionally isolated from live game services and user databases. The CP932 ShortString test for an ANSI-byte limit inside a multibyte character pins the C# decoder replacement behavior; the downstream Delphi database driver's treatment of an isolated lead byte was not independently measured. The hero experience-sharing helper remains an unintegrated migration slice; see [Wave 32/017](../wave32/017/README.md) and [Wave 33/030](030/README.md). No runtime hero-recipient mapping was invented as part of this wave.
