@@ -30,6 +30,7 @@ internal static class Program
         CheckTabProjection(Fail);
         CheckPetDefaultsAndBounds(Fail);
         CheckCrudDirtyState(Fail);
+        CheckExperienceSaveStateAcrossReopen(Fail);
         CheckDuplicateNameComparison(Fail);
         CheckExperienceParsing(Fail);
         CheckExperienceCancelSelection(Fail);
@@ -65,6 +66,8 @@ internal static class Program
         string addPet = MethodSlice(pas, "procedure TFrmGamePets.btnAddPetClick", "procedure TFrmGamePets.btnDelPetClick");
         string editPet = MethodSlice(pas, "procedure TFrmGamePets.btnEditPetClick", "procedure TFrmGamePets.RefreshGamePetConfigList");
         string deletePet = MethodSlice(pas, "procedure TFrmGamePets.btnDelPetClick", "procedure TFrmGamePets.btnSavePetClick");
+        string doOpen = MethodSlice(pas, "procedure TFrmGamePets.DoOpen", "procedure TFrmGamePets.lstGamePetsClick");
+        string stagedDoOpen = MethodSlice(csharp, "public DialogResult DoOpen", "private void BuildUi");
         Require(addPet.Contains("lstGamePets.Items.IndexOf(S) >= 0", StringComparison.Ordinal),
             "Delphi checks duplicate pet names through TStrings.IndexOf", fail);
         Require(addPet.Contains("btnSavePet.Enabled := True;", StringComparison.Ordinal) &&
@@ -76,6 +79,11 @@ internal static class Program
         Require(!deletePet.Contains("btnSavePet.Enabled", StringComparison.Ordinal) &&
                 !deletePet.Contains("btnSavePetParams.Enabled", StringComparison.Ordinal),
             "Delphi DeletePet does not enable either save button", fail);
+        Require(doOpen.Contains("btnSavePet.Enabled := False;", StringComparison.Ordinal) &&
+                doOpen.Contains("btnSavePetParams.Enabled := False;", StringComparison.Ordinal) &&
+                !doOpen.Contains("btnSaveExp.Enabled", StringComparison.Ordinal) &&
+                !stagedDoOpen.Contains("saveExperienceButton.Enabled", StringComparison.Ordinal),
+            "DoOpen resets only pet and parameter save buttons, leaving the experience save state untouched", fail);
         Require(pas.Contains("dwExp := StrToInt64Def(GridLevelExp.Cells[1, I], 0);", StringComparison.Ordinal),
             "Delphi experience cells use StrToInt64Def", fail);
         Require(pas.Contains("g_Config.sPetSuffixName := Trim(edtPetSuffixName.Text);", StringComparison.Ordinal),
@@ -224,6 +232,45 @@ internal static class Program
         }, fail);
     }
 
+    private static void CheckExperienceSaveStateAcrossReopen(Action<string> fail)
+    {
+        var host = new PetHost();
+        using var form = new GamePetEditorForm(host);
+        int shown = 0;
+        form.Shown += (_, _) =>
+        {
+            try
+            {
+                shown++;
+                Button saveExperience = GetPrivateField<Button>(form, "saveExperienceButton");
+                if (shown == 1)
+                {
+                    if (!saveExperience.Enabled)
+                        fail("Initial experience save state: the DFM button starts enabled.");
+                    InvokePrivate(form, "SaveExperience");
+                    if (saveExperience.Enabled)
+                        fail("Experience save state: saving experience must disable the button.");
+                }
+                else if (saveExperience.Enabled)
+                {
+                    fail("Experience save state on reopen: Delphi DoOpen does not re-enable btnSaveExp.");
+                }
+            }
+            catch (Exception ex)
+            {
+                fail($"Experience save reopen check threw {ex.GetType().Name}: {ex.Message}");
+            }
+            finally
+            {
+                form.Close();
+            }
+        };
+        form.DoOpen();
+        form.DoOpen();
+        if (shown != 2)
+            fail($"Experience save reopen check expected two modal opens, got {shown}.");
+    }
+
     private static void CheckDuplicateNameComparison(Action<string> fail)
     {
         var host = new PetHost(seedPet: true);
@@ -252,6 +299,24 @@ internal static class Program
             {
                 fail("Experience cell parsing: Delphi StrToInt64Def parses '$10' as 16; " +
                      $"staged C# saved {actual}.");
+            }
+
+            host.WrittenPetExperiences.Clear();
+            grid.Rows[0].Cells[1].Value = "42\0ignored";
+            InvokePrivate(form, "SaveExperience");
+            if (host.PetNeedExps[1] != 42)
+            {
+                fail("Experience decimal NUL termination: Delphi StrToInt64Def parses '42\\0ignored' as 42; " +
+                     $"staged C# saved {host.PetNeedExps[1]}.");
+            }
+
+            host.WrittenPetExperiences.Clear();
+            grid.Rows[0].Cells[1].Value = "$2A\0ignored";
+            InvokePrivate(form, "SaveExperience");
+            if (host.PetNeedExps[1] != 42)
+            {
+                fail("Experience hexadecimal NUL termination: Delphi StrToInt64Def parses '$2A\\0ignored' as 42; " +
+                     $"staged C# saved {host.PetNeedExps[1]}.");
             }
 
             string[] writtenKeys = host.WrittenPetExperiences.Select(item => item.Key).ToArray();
@@ -364,35 +429,146 @@ internal static class Program
     {
         using var cancellation = new CancellationTokenSource();
         int clicked = 0;
+        string? watcherError = null;
+        uint uiThreadId = GetCurrentThreadId();
+        uint processId = checked((uint)Environment.ProcessId);
         Task watcher = Task.Run(() =>
         {
-            while (!cancellation.IsCancellationRequested)
+            try
             {
-                IntPtr dialog = FindWindowW("#32770", caption);
-                if (dialog != IntPtr.Zero)
-                {
-                    IntPtr button = FindMessageBoxButton(dialog, buttonId);
-                    if (button != IntPtr.Zero &&
-                        PostMessageW(button, 0x00F5, IntPtr.Zero, IntPtr.Zero))
-                    {
-                        Interlocked.Exchange(ref clicked, 1);
-                        return;
-                    }
-                }
-                Thread.Sleep(10);
+                if (WatchForMessageBox(
+                        caption, buttonId, processId, uiThreadId, cancellation.Token))
+                    Volatile.Write(ref clicked, 1);
+            }
+            catch (Exception ex)
+            {
+                watcherError = $"{ex.GetType().Name}: {ex.Message}";
             }
         });
 
-        action();
-        cancellation.Cancel();
-        watcher.Wait(TimeSpan.FromSeconds(5));
-        return Volatile.Read(ref clicked) == 1;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            cancellation.Cancel();
+            if (!watcher.Wait(TimeSpan.FromSeconds(12)) && watcherError is null)
+                watcherError = "the modal dialog watcher did not stop";
+        }
+        return Volatile.Read(ref clicked) == 1 && watcherError is null;
     }
 
-    private static IntPtr FindMessageBoxButton(IntPtr dialog, int buttonId)
+    private static bool WatchForMessageBox(
+        string caption,
+        int buttonId,
+        uint processId,
+        uint threadId,
+        CancellationToken cancellation)
+    {
+        const uint ButtonClickMessage = 0x00F5;
+        const uint WindowCloseMessage = 0x0010;
+        const uint SendAbortIfHung = 0x0002;
+
+        long deadline = Environment.TickCount64 + 8000;
+        IntPtr clickedDialog = IntPtr.Zero;
+        long nextAttempt = 0;
+        while (!cancellation.IsCancellationRequested)
+        {
+            IntPtr dialog = FindThreadDialog(caption, processId, threadId);
+            if (dialog == IntPtr.Zero)
+            {
+                if (clickedDialog != IntPtr.Zero && !IsWindowVisible(clickedDialog))
+                    return true;
+                if (Environment.TickCount64 >= deadline)
+                {
+                    IntPtr unexpectedDialog = FindThreadDialog(null, processId, threadId);
+                    if (unexpectedDialog != IntPtr.Zero)
+                    {
+                        PostMessageW(unexpectedDialog, WindowCloseMessage, IntPtr.Zero, IntPtr.Zero);
+                        cancellation.WaitHandle.WaitOne(50);
+                    }
+                    return false;
+                }
+                cancellation.WaitHandle.WaitOne(10);
+                continue;
+            }
+
+            if (Environment.TickCount64 >= deadline)
+            {
+                PostMessageW(dialog, WindowCloseMessage, IntPtr.Zero, IntPtr.Zero);
+                cancellation.WaitHandle.WaitOne(50);
+                return false;
+            }
+
+            long now = Environment.TickCount64;
+            if (now >= nextAttempt)
+            {
+                IntPtr button = FindMessageBoxButton(dialog, buttonId, processId, threadId);
+                if (button != IntPtr.Zero &&
+                    SendMessageTimeoutW(
+                        button,
+                        ButtonClickMessage,
+                        IntPtr.Zero,
+                        IntPtr.Zero,
+                        SendAbortIfHung,
+                        500,
+                        out _) != IntPtr.Zero)
+                {
+                    clickedDialog = dialog;
+                    nextAttempt = Environment.TickCount64 + 100;
+                }
+                else
+                {
+                    nextAttempt = now + 10;
+                }
+            }
+
+            if (clickedDialog != IntPtr.Zero && !IsWindowVisible(clickedDialog))
+                return true;
+            cancellation.WaitHandle.WaitOne(10);
+        }
+        return false;
+    }
+
+    private static IntPtr FindThreadDialog(string? caption, uint processId, uint threadId)
+    {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((window, _) =>
+        {
+            if (!IsWindowVisible(window) || !IsWindowEnabled(window))
+                return true;
+
+            var className = new StringBuilder(64);
+            if (GetClassNameW(window, className, className.Capacity) == 0 ||
+                !string.Equals(className.ToString(), "#32770", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            uint windowThreadId = GetWindowThreadProcessId(window, out uint windowProcessId);
+            if (windowThreadId != threadId || windowProcessId != processId)
+                return true;
+
+            var title = new StringBuilder(512);
+            if (caption is not null &&
+                (GetWindowTextW(window, title, title.Capacity) == 0 ||
+                 !string.Equals(title.ToString(), caption, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+
+            found = window;
+            return false;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    private static IntPtr FindMessageBoxButton(
+        IntPtr dialog, int buttonId, uint processId, uint threadId)
     {
         IntPtr exact = GetDlgItem(dialog, buttonId);
-        if (exact != IntPtr.Zero)
+        if (IsUsableButton(exact, processId, threadId))
             return exact;
 
         string[] captions = buttonId switch
@@ -406,15 +582,12 @@ internal static class Program
         IntPtr found = IntPtr.Zero;
         EnumChildWindows(dialog, (child, _) =>
         {
-            var className = new StringBuilder(32);
-            if (GetClassNameW(child, className, className.Capacity) == 0 ||
-                !string.Equals(className.ToString(), "Button", StringComparison.Ordinal))
-            {
+            if (!IsUsableButton(child, processId, threadId))
                 return true;
-            }
+
             var text = new StringBuilder(128);
             GetWindowTextW(child, text, text.Capacity);
-            string caption = text.ToString();
+            string caption = text.ToString().Replace("&", string.Empty, StringComparison.Ordinal);
             if (captions.Any(candidate => caption.Contains(candidate, StringComparison.OrdinalIgnoreCase)))
             {
                 found = child;
@@ -423,6 +596,23 @@ internal static class Program
             return true;
         }, IntPtr.Zero);
         return found;
+    }
+
+    private static bool IsUsableButton(IntPtr window, uint processId, uint threadId)
+    {
+        if (window == IntPtr.Zero || !IsWindow(window) ||
+            !IsWindowVisible(window) || !IsWindowEnabled(window))
+        {
+            return false;
+        }
+
+        uint windowThreadId = GetWindowThreadProcessId(window, out uint windowProcessId);
+        if (windowThreadId != threadId || windowProcessId != processId)
+            return false;
+
+        var className = new StringBuilder(64);
+        return GetClassNameW(window, className, className.Capacity) > 0 &&
+               string.Equals(className.ToString(), "Button", StringComparison.Ordinal);
     }
 
     private static Dictionary<string, Control> GetFields(GamePetEditorForm form) =>
@@ -490,13 +680,17 @@ internal static class Program
             ? ch.ToString()
             : $"\\u{(int)ch:X4}"));
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr FindWindowW(string? className, string? windowName);
+    [DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetDlgItem(IntPtr dialog, int controlId);
 
     private delegate bool EnumWindowsProc(IntPtr window, IntPtr parameter);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr parameter);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -508,9 +702,34 @@ internal static class Program
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int GetClassNameW(IntPtr window, StringBuilder className, int count);
 
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowVisible(IntPtr window);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowEnabled(IntPtr window);
+
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool PostMessageW(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeoutW(
+        IntPtr window,
+        uint message,
+        IntPtr wParam,
+        IntPtr lParam,
+        uint flags,
+        uint timeout,
+        out IntPtr result);
 
     private sealed class PetHost(bool seedPet = false) : IPetEditorHost
     {

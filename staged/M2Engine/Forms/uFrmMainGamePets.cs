@@ -165,7 +165,6 @@ public sealed class GamePetEditorForm : Form
         mainTabs.SelectedIndex = 0;
         savePetsButton.Enabled = false;
         saveSettingsButton.Enabled = false;
-        saveExperienceButton.Enabled = true;
         experienceScheme.SelectedIndex = -1;
         loading = false;
         opened = true;
@@ -642,29 +641,37 @@ public sealed class GamePetEditorForm : Form
         if (hexadecimal)
         {
             ulong bits = 0;
+            bool hasDigit = false;
             for (; index < text.Length; index++)
             {
                 char ch = text[index];
+                if (ch == '\0' && hasDigit) break;
                 int digit = ch is >= '0' and <= '9' ? ch - '0'
                     : ch is >= 'a' and <= 'f' ? ch - 'a' + 10
                     : ch is >= 'A' and <= 'F' ? ch - 'A' + 10 : -1;
                 if (digit < 0) return false;
                 if (bits > (ulong.MaxValue - (uint)digit) / 16UL) return false;
                 bits = bits * 16UL + (uint)digit;
+                hasDigit = true;
             }
+            if (!hasDigit) return false;
             value = sign < 0 ? unchecked(-(long)bits) : unchecked((long)bits);
             return true;
         }
 
         ulong decimalValue = 0;
+        bool hasDecimalDigit = false;
         for (; index < text.Length; index++)
         {
             char ch = text[index];
+            if (ch == '\0' && hasDecimalDigit) break;
             if (ch is < '0' or > '9') return false;
             uint digit = (uint)(ch - '0');
             if (decimalValue > (ulong.MaxValue - digit) / 10UL) return false;
             decimalValue = decimalValue * 10UL + digit;
+            hasDecimalDigit = true;
         }
+        if (!hasDecimalDigit) return false;
         if (sign > 0)
         {
             if (decimalValue > long.MaxValue) return false;

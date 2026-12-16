@@ -154,12 +154,16 @@ internal static class Program
               GameCommandTextPolicy.StrToIntDef("+$80000000", 0) == int.MinValue &&
               GameCommandTextPolicy.StrToIntDef("-$80000000", 0) == int.MinValue,
             "hex parsing preserves 32-bit bit patterns and unchecked negation");
+        Check(GameCommandTextPolicy.StrToIntDef("12\0ignored", -1) == 12 &&
+              GameCommandTextPolicy.StrToIntDef("-$10\0tail", -1) == -16 &&
+              GameCommandTextPolicy.StrToIntDef("0x2A\0tail", -1) == 42,
+            "NUL after at least one digit terminates StrToIntDef successfully");
 
         string[] invalid =
         [
             "", " ", "+", "-", "-+1", "+-1", "+ $1", "2147483648", "-2147483649",
-            "12 ", "\t12", "\v12", "\u00A012", "12\0", "12abc", "1.0",
-            "$", "x", "0x", "$G", "0x10 ", "$100000000"
+            "12 ", "\t12", "\v12", "\u00A012", "\0" + "12", "+\0" + "12",
+            "$\0" + "10", "12abc", "1.0", "$", "x", "0x", "$G", "0x10 ", "$100000000"
         ];
         foreach (string input in invalid)
         {

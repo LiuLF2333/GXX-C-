@@ -21,32 +21,38 @@ internal static class Program
         int shownCount = 0;
         form.Shown += (_, _) =>
         {
-            shownCount++;
-            if (shownCount == 1)
+            try
             {
-                CheckSaveState(form, pets: false, settings: false, experience: true, "first open");
+                shownCount++;
+                if (shownCount == 1)
+                {
+                    CheckSaveState(form, pets: false, settings: false, experience: true, "first open");
 
-                tabs.SelectedIndex = 1;
-                CheckBox openPets = (CheckBox)fields["boOpenGamePet"];
-                openPets.Checked = !openPets.Checked;
-                CheckSaveState(form, pets: true, settings: true, experience: true, "setting edit");
+                    tabs.SelectedIndex = 2;
+                    CheckBox openPets = (CheckBox)fields["boOpenGamePet"];
+                    openPets.Checked = !openPets.Checked;
+                    CheckSaveState(form, pets: true, settings: true, experience: true, "setting edit");
 
-                Invoke(form, "SaveSettings");
-                CheckSaveState(form, pets: true, settings: false, experience: true, "save settings");
+                    Invoke(form, "SaveSettings");
+                    CheckSaveState(form, pets: true, settings: false, experience: true, "save settings");
 
-                tabs.SelectedIndex = 0;
-                Invoke(form, "SavePets");
-                CheckSaveState(form, pets: false, settings: false, experience: true, "save pets");
+                    tabs.SelectedIndex = 0;
+                    Invoke(form, "SavePets");
+                    CheckSaveState(form, pets: false, settings: false, experience: true, "save pets");
 
-                tabs.SelectedIndex = 2;
-                Invoke(form, "SaveExperience");
-                CheckSaveState(form, pets: false, settings: false, experience: false, "save experience");
+                    tabs.SelectedIndex = 1;
+                    Invoke(form, "SaveExperience");
+                    CheckSaveState(form, pets: false, settings: false, experience: false, "save experience");
+                }
+                else
+                {
+                    CheckSaveState(form, pets: false, settings: false, experience: false, "reopen after experience save");
+                }
             }
-            else
+            finally
             {
-                CheckSaveState(form, pets: false, settings: false, experience: false, "reopen after experience save");
+                form.Close();
             }
-            form.Close();
         };
 
         form.DoOpen();

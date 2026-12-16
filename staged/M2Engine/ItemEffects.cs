@@ -272,10 +272,13 @@ public sealed class ItemEffects : IDisposable
     private static int Number(string? value, int fallback)
     {
         // Delphi SysUtils.StrToIntDef -> Val skips leading U+0020 spaces only and
-        // rejects trailing characters; .NET whitespace parsing is broader.
+        // rejects trailing characters, except NUL after at least one digit.
         ReadOnlySpan<char> text = (value ?? string.Empty).AsSpan();
         while (!text.IsEmpty && text[0] == ' ')
             text = text[1..];
+        int terminator = text.IndexOf('\0');
+        if (terminator >= 0)
+            text = text[..terminator];
         if (text.IsEmpty)
             return fallback;
 

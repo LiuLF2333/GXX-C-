@@ -22,38 +22,44 @@ int shownCount = 0;
 
 form.Shown += (_, _) =>
 {
-    shownCount++;
-    if (shownCount == 1)
+    try
     {
-        Require(((CheckBox)fields["boEnabledPetAttack"]).Checked, "DoOpen loads the attack checkbox from host settings");
-        Require(((CheckBox)fields["boPetPickupToMaster"]).Checked, "DoOpen loads pickup-to-master checkbox from host settings");
-        Require(!fields["boPetPickupFullToMaster"].Enabled, "pickup-to-master disables the dependent checkbox");
+        shownCount++;
+        if (shownCount == 1)
+        {
+            Require(((CheckBox)fields["boEnabledPetAttack"]).Checked, "DoOpen loads the attack checkbox from host settings");
+            Require(((CheckBox)fields["boPetPickupToMaster"]).Checked, "DoOpen loads pickup-to-master checkbox from host settings");
+            Require(!fields["boPetPickupFullToMaster"].Enabled, "pickup-to-master disables the dependent checkbox");
 
-        var firstAnimation = (ComboBox)fields["ShowFile1"];
-        var secondAnimation = (ComboBox)fields["ShowFile2"];
-        Require(firstAnimation.SelectedIndex == 1, "DoOpen loads the first pet animation selection");
-        Require(secondAnimation.SelectedIndex == 2, "DoOpen loads the second pet animation selection");
+            var firstAnimation = (ComboBox)fields["ShowFile1"];
+            var secondAnimation = (ComboBox)fields["ShowFile2"];
+            Require(firstAnimation.SelectedIndex == 1, "DoOpen loads the first pet animation selection");
+            Require(secondAnimation.SelectedIndex == 2, "DoOpen loads the second pet animation selection");
 
-        firstAnimation.SelectedIndex = 2;
-        editPet.PerformClick();
-        Require(savePets.Enabled, "editing the selected pet enables its save action");
-        savePets.PerformClick();
-        Require(!savePets.Enabled, "saving the selected pet clears the pet dirty state");
+            firstAnimation.SelectedIndex = 2;
+            editPet.PerformClick();
+            Require(savePets.Enabled, "editing the selected pet enables its save action");
+            savePets.PerformClick();
+            Require(!savePets.Enabled, "saving the selected pet clears the pet dirty state");
 
-        ((CheckBox)fields["boEnabledPetAttack"]).Checked = false;
-        ((CheckBox)fields["boEnabledPetPickup"]).Checked = true;
-        Require(saveSettings.Enabled, "changing settings enables the settings save action");
-        form.Controls.OfType<TabControl>().Single().SelectedIndex = 1;
-        saveSettings.PerformClick();
-        Require(!saveSettings.Enabled, "saving settings clears the settings dirty state");
+            ((CheckBox)fields["boEnabledPetAttack"]).Checked = false;
+            ((CheckBox)fields["boEnabledPetPickup"]).Checked = true;
+            Require(saveSettings.Enabled, "changing settings enables the settings save action");
+            form.Controls.OfType<TabControl>().Single().SelectedIndex = 2;
+            saveSettings.PerformClick();
+            Require(!saveSettings.Enabled, "saving settings clears the settings dirty state");
+        }
+        else
+        {
+            Require(((CheckBox)fields["boEnabledPetAttack"]).Checked == false, "reopening reloads the saved attack checkbox state");
+            Require(((CheckBox)fields["boEnabledPetPickup"]).Checked, "reopening reloads the saved pickup checkbox state");
+            Require(((ComboBox)fields["ShowFile1"]).SelectedIndex == 2, "reopening reloads the saved pet animation selection");
+        }
     }
-    else
+    finally
     {
-        Require(((CheckBox)fields["boEnabledPetAttack"]).Checked == false, "reopening reloads the saved attack checkbox state");
-        Require(((CheckBox)fields["boEnabledPetPickup"]).Checked, "reopening reloads the saved pickup checkbox state");
-        Require(((ComboBox)fields["ShowFile1"]).SelectedIndex == 2, "reopening reloads the saved pet animation selection");
+        form.Close();
     }
-    form.Close();
 };
 
 DialogResult firstClose = form.DoOpen();

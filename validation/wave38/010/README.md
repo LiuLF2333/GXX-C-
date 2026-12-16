@@ -15,11 +15,15 @@ staged form, and this focused Release check is now a regression test.
   to `2100000000`.
 - `AddPet` and `EditPet` enable only the pet-save button, while `DeletePet`
   enables neither save button.
+- `DoOpen` resets only the pet and parameter save buttons. `btnSaveExp` starts
+  enabled from the DFM, is disabled by saving, and stays disabled when the same
+  form is reopened because Delphi does not reassign it in `DoOpen`.
 - Duplicate pet names use a case-insensitive check for the covered ASCII
   vectors (`Wolf` / `wolf`).
 - Experience cells accept Delphi `StrToInt64Def` decimal and hexadecimal forms.
   Hexadecimal input is limited to 64 bits instead of wrapping, so
-  `$10000000000000001` saves as zero. Saving writes exactly `Level1` through
+  `$10000000000000001` saves as zero. An embedded NUL after at least one digit
+  terminates the value successfully. Saving writes exactly `Level1` through
   `Level1000`.
 - Declining the experience-scheme confirmation preserves the selected scheme.
   Pet-suffix trimming follows `SysUtils.Trim`, which trims characters through
@@ -41,7 +45,11 @@ staged form, and this focused Release check is now a regression test.
 
 The validator uses an isolated in-memory `IPetEditorHost`, real WinForms
 controls, and Win32 dialogs only to answer confirmation/error prompts. It does
-not open project data or connect to game services.
+not open project data or connect to game services. Its dialog watcher is scoped
+to the test process and UI thread, validates visible enabled Button-class child
+controls, uses a bounded synchronous button click, and cancels and joins its
+watcher in `finally` so a failed assertion cannot leave a modal automation task
+running. Modal test callbacks close their forms in `finally`.
 
 Run from `CSharpPort`:
 

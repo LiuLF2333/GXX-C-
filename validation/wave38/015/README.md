@@ -37,6 +37,9 @@ owned `Component/Mir2Ctrls/source/SpinEditEx.pas` dependency.
   with Delphi `Val`/`StrToIntDef` rules: leading ASCII spaces only, optional
   sign, `$`/`0x`/`X` hex prefixes, unchecked 32-bit hex bit patterns, full
   input consumption, and fallback on overflow or malformed text.
+- Delphi `System._ValLong` treats a NUL after at least one digit as a
+  successful terminator, so `12\0tail` returns `12`; a NUL before the first
+  digit remains invalid.
 
 ## Focused validation
 
@@ -47,7 +50,8 @@ The Release check covers:
   an unmappable 25th character under strict injected fallback, and a large
   unmappable tail after UTF-16 position 25.
 - Decimal and hexadecimal `StrToIntDef` boundaries, signs, overflow, leading
-  whitespace, trailing garbage, and malformed prefixes.
+  whitespace, trailing garbage, embedded NUL after digits, leading NUL, and
+  malformed prefixes.
 - `GameCommandSpinEdit` raw text retention, exit clamping, up/down buttons,
   and form apply integration, including the legacy `NumericUpDown` lookup and
   trailing separators in both the editor label and applied grid format.

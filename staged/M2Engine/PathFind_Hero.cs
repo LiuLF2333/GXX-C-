@@ -299,7 +299,10 @@ public class TPathMap
 public sealed class TFindPath : TPathMap, IDisposable
 {
     private readonly object _gate = new();
+    private readonly object _cancelGate = new();
     private readonly HeroPathSettings _settings;
+    private long _cancelVersion;
+    private int _stopInProgress;
 
     public IHeroPathEnvironment? Envir { get; set; }
     public IHeroPathActor? BaseObject { get; set; }
@@ -313,25 +316,38 @@ public sealed class TFindPath : TPathMap, IDisposable
 
     public void Stop()
     {
-        // The current Delphi M2Share build defines MULTI_THREAD = 0, so the
-        // conditional critical-section calls around FindPath and Stop are absent.
-        // Publish cancellation before waiting for the state lock, which serializes
-        // cleanup with route reconstruction without delaying the search signal.
-        StartFind = false;
-        lock (_gate)
+        // Publish cancellation before waiting for the search lock so an active
+        // search can observe Stop. The small cancel gate closes the window where
+        // a queued search could otherwise set StartFind back to true first.
+        lock (_cancelGate)
         {
-            // A search that raced the first cancellation store may have acquired
-            // the gate and set StartFind=true before Stop entered it.
+            _cancelVersion++;
+            _stopInProgress++;
             StartFind = false;
-            BeginX = BeginY = EndX = EndY = -1;
-            PathMapArray = null;
+        }
+        try
+        {
+            lock (_gate)
+            {
+                StartFind = false;
+                BeginX = BeginY = EndX = EndY = -1;
+                PathMapArray = null;
+            }
+        }
+        finally
+        {
+            lock (_cancelGate)
+                _stopInProgress--;
         }
     }
 
     public Point[]? FindPath(int stopX, int stopY, bool run, bool flag)
     {
+        long cancelVersion = CaptureCancelVersion();
         lock (_gate)
         {
+            if (!TryBeginOperation(cancelVersion, startFind: false))
+                return null;
             EndX = stopX;
             EndY = stopY;
             return FindPathOnMap(stopX, stopY, run);
@@ -341,9 +357,13 @@ public sealed class TFindPath : TPathMap, IDisposable
     public Point[]? FindPath(IHeroPathEnvironment? environment, int startX, int startY,
         int stopX, int stopY, bool run, bool flag)
     {
+        if (environment is null)
+            return null;
+
+        long cancelVersion = CaptureCancelVersion();
         lock (_gate)
         {
-            if (environment is null)
+            if (!TryBeginOperation(cancelVersion, startFind: true))
                 return null;
 
             Envir = environment;
@@ -353,7 +373,6 @@ public sealed class TFindPath : TPathMap, IDisposable
             BeginY = startY;
             EndX = stopX;
             EndY = stopY;
-            StartFind = true;
             PathMapArray = FillPathMap(startX, startY, stopX, stopY, flag);
             return FindPathOnMap(stopX, stopY, run);
         }
@@ -368,11 +387,32 @@ public sealed class TFindPath : TPathMap, IDisposable
 
     public void SetStartPos(int startX, int startY)
     {
+        long cancelVersion = CaptureCancelVersion();
         lock (_gate)
         {
+            if (!TryBeginOperation(cancelVersion, startFind: false))
+                return;
             BeginX = startX;
             BeginY = startY;
             PathMapArray = FillPathMap(startX, startY, -1, -1, flag: false);
+        }
+    }
+
+    private long CaptureCancelVersion()
+    {
+        lock (_cancelGate)
+            return _cancelVersion;
+    }
+
+    private bool TryBeginOperation(long cancelVersion, bool startFind)
+    {
+        lock (_cancelGate)
+        {
+            if (_stopInProgress != 0 || cancelVersion != _cancelVersion)
+                return false;
+            if (startFind)
+                StartFind = true;
+            return true;
         }
     }
 

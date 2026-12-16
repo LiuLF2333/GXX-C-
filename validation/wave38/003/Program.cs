@@ -40,6 +40,19 @@ using (var pathfinder = new TFindPath())
     Check(blockingEnvironment.Entered.Wait(TimeSpan.FromSeconds(5)),
         "the active search did not enter the fake collision host");
 
+    using var queuedStarted = new ManualResetEventSlim();
+    Task<Point[]?> queuedSearch = Task.Run(() =>
+    {
+        queuedStarted.Set();
+        return pathfinder.FindPath(
+            blockingEnvironment, 1, 1, 6, 6, run: false, flag: false);
+    });
+    Check(queuedStarted.Wait(TimeSpan.FromSeconds(5)),
+        "the second search task did not start");
+    // Give the second caller time to read the cancellation generation and
+    // block behind the active search's state lock.
+    Thread.Sleep(100);
+
     Task stop = Task.Run(pathfinder.Stop);
     bool cancellationPublished = SpinWait.SpinUntil(
         () => !pathfinder.StartFind, TimeSpan.FromSeconds(5));
@@ -49,6 +62,7 @@ using (var pathfinder = new TFindPath())
     // blocked test process behind when a regression changes Stop's ordering.
     blockingEnvironment.Release.Set();
     Point[]? canceledPath = await search.WaitAsync(TimeSpan.FromSeconds(10));
+    Point[]? queuedPath = await queuedSearch.WaitAsync(TimeSpan.FromSeconds(10));
     await stop.WaitAsync(TimeSpan.FromSeconds(10));
 
     Check(cancellationPublished,
@@ -57,6 +71,8 @@ using (var pathfinder = new TFindPath())
         "Stop must defer destructive state cleanup until the in-flight search releases the lock");
     Check(canceledPath is null,
         "the search observes Stop's cancellation and does not publish a route");
+    Check(queuedPath is null,
+        "a search queued before Stop must not start after Stop publishes cancellation");
     Check(!pathfinder.StartFind && pathfinder.BeginX == -1 && pathfinder.BeginY == -1 &&
           pathfinder.EndX == -1 && pathfinder.EndY == -1 &&
           pathfinder.FindPath(6, 6, run: false, flag: false) is null,

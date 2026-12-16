@@ -149,8 +149,10 @@ internal static class GameCommandTextPolicy
         bits = 0;
         if (digits.IsEmpty) return false;
 
+        bool hasDigit = false;
         foreach (char ch in digits)
         {
+            if (ch == '\0' && hasDigit) return true;
             int digit;
             if (ch is >= '0' and <= '9') digit = ch - '0';
             else if (ch is >= 'A' and <= 'F') digit = ch - 'A' + 10;
@@ -159,8 +161,9 @@ internal static class GameCommandTextPolicy
 
             if (bits > 0x0FFFFFFFu) return false;
             bits = unchecked((bits << 4) + (uint)digit);
+            hasDigit = true;
         }
-        return true;
+        return hasDigit;
     }
 
     private static bool TryParseDelphiDecimal(ReadOnlySpan<char> digits, bool negative, out int value)
@@ -170,13 +173,17 @@ internal static class GameCommandTextPolicy
 
         ulong limit = negative ? 0x80000000UL : int.MaxValue;
         ulong magnitude = 0;
+        bool hasDigit = false;
         foreach (char ch in digits)
         {
+            if (ch == '\0' && hasDigit) break;
             if (ch is < '0' or > '9') return false;
             uint digit = (uint)(ch - '0');
             if (magnitude > (limit - digit) / 10) return false;
             magnitude = magnitude * 10 + digit;
+            hasDigit = true;
         }
+        if (!hasDigit) return false;
 
         value = negative ? unchecked((int)-(long)magnitude) : (int)magnitude;
         return true;

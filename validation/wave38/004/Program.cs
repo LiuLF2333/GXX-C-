@@ -58,6 +58,14 @@ Check(ParseNumber("10 ", Default) == Default &&
       ParseNumber("\u200310", Default) == Default &&
       ParseNumber("10\u2003", Default) == Default,
     "StrToIntDef rejects tabs, controls, Unicode spaces, and trailing characters");
+Check(ParseNumber("12\0ignored", Default) == 12 &&
+      ParseNumber("-$10\0tail", Default) == -16 &&
+      ParseNumber("$2A\0tail", Default) == 42,
+    "StrToIntDef treats NUL after at least one digit as a successful terminator");
+Check(ParseNumber("\0" + "12", Default) == Default &&
+      ParseNumber("+\0" + "12", Default) == Default &&
+      ParseNumber("$\0" + "10", Default) == Default,
+    "NUL before the first digit still uses the fallback");
 Check(ParseNumber("$10", Default) == 16 &&
       ParseNumber(" $10", Default) == 16 &&
       ParseNumber("0x10", Default) == 16 &&
