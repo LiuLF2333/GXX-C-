@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/StruckDamageAbsorbUtils.cs" Link="StruckDamageAbsorbUtils.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/StruckDamageAbsorbUtils.pas" Link="StruckDamageAbsorbUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Server.cfg" Link="M2Server.cfg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -111,6 +111,7 @@ public sealed class ViewLevel : Form
     private readonly RadioButton _customAdd = new();
     private readonly GroupBox _addGroup = new();
     private readonly Button _save = new();
+    private Font? _modeFont;
     private bool _loading;
     private bool _levelsPopulated;
     private ILevelPreviewActor? _player;
@@ -124,9 +125,22 @@ public sealed class ViewLevel : Form
         ClientSize = new Size(768, 654);
         MinimizeBox = true;
         MaximizeBox = false;
+        Font = new Font("宋体", 9f, FontStyle.Regular, GraphicsUnit.Point);
+        _modeFont = new Font(Font, FontStyle.Bold);
         BuildControls();
         Load += (_, _) => PopulateLevels();
         FormClosed += (_, _) => DisposePreviewActors();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            DisposePreviewActors();
+            _modeFont?.Dispose();
+            _modeFont = null;
+        }
+        base.Dispose(disposing);
     }
 
     private void BuildControls()
@@ -136,10 +150,12 @@ public sealed class ViewLevel : Form
         Controls.Add(left);
         Controls.Add(right);
         _defaultMode.Text = "使用引擎默认等级属性";
-        _defaultMode.SetBounds(23, 1, 165, 20);
+        _defaultMode.Font = _modeFont!;
+        _defaultMode.SetBounds(23, 7, 154, 17);
         _defaultMode.Click += ModeClicked;
         _customMode.Text = "使用自定义等级属性";
-        _customMode.SetBounds(399, 1, 155, 20);
+        _customMode.Font = _modeFont!;
+        _customMode.SetBounds(399, 7, 146, 17);
         _customMode.Click += ModeClicked;
         Controls.Add(_defaultMode);
         Controls.Add(_customMode);
@@ -159,6 +175,8 @@ public sealed class ViewLevel : Form
         _previewLevel.SetBounds(18, 40, 108, 22);
         _previewLevel.ValueChanged += (_, _) => RefreshPreview();
         left.Controls.Add(_previewLevel);
+        _previewLevels.ItemHeight = 12;
+        _previewLevels.IntegralHeight = false;
         _previewLevels.SetBounds(18, 67, 108, 526);
         _previewLevels.SelectedIndexChanged += (_, _) =>
         {
@@ -171,13 +189,20 @@ public sealed class ViewLevel : Form
         _summary.RowHeadersVisible = false;
         _summary.ColumnCount = 2;
         _summary.Columns[0].Name = "属性";
+        _summary.Columns[0].HeaderText = "属性";
         _summary.Columns[1].Name = "数值";
-        _summary.Columns[0].Width = 70;
-        _summary.Columns[1].Width = 120;
-        _summary.Columns[1].ReadOnly = true;
-        _summary.Columns[0].ReadOnly = true;
-        foreach (var title in new[] { "经验值", "防御", "魔防", "攻击力", "魔法", "道术", "生命值", "魔法值", "背包", "负重", "腕力" })
-            _summary.Rows.Add(title, "");
+        _summary.Columns[1].HeaderText = "数值";
+        _summary.Columns[0].Width = 50;
+        _summary.Columns[1].Width = 157;
+        _summary.ColumnHeadersHeight = 18;
+        _summary.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+        _summary.RowTemplate.Height = 18;
+        _summary.AllowUserToResizeRows = false;
+        foreach (var title in new[] { "经验值", "防御", "魔防", "攻击力", "魔法", "道术", "生命值", "魔法值", "背包", "负重", "腕力", "" })
+        {
+            int rowIndex = _summary.Rows.Add(title, "");
+            _summary.Rows[rowIndex].Height = 18;
+        }
         left.Controls.Add(_summary);
 
         _editKind.Items.AddRange(new object[] { "人物", "英雄" });
@@ -196,6 +221,8 @@ public sealed class ViewLevel : Form
         _editLevel.SetBounds(18, 40, 108, 22);
         _editLevel.ValueChanged += (_, _) => RefreshEditor();
         right.Controls.Add(_editLevel);
+        _editLevels.ItemHeight = 12;
+        _editLevels.IntegralHeight = false;
         _editLevels.SetBounds(18, 67, 108, 526);
         _editLevels.SelectedIndexChanged += (_, _) =>
         {

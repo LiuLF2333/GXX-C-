@@ -62,7 +62,7 @@ public sealed class MissionNpcPageEditorState
 
     public bool Add()
     {
-        string caption = EditText.Trim();
+        string caption = TrimDelphiWhitespace(EditText);
         if (caption.Length == 0)
         {
             _host.ShowError("请输入页面名称！", "错误信息");
@@ -80,6 +80,17 @@ public sealed class MissionNpcPageEditorState
         _captions.Add(caption);
         SaveEnabled = true;
         return true;
+    }
+
+    // System.SysUtils.Trim removes ASCII control characters and space (U+0000..U+0020).
+    // .NET string.Trim also removes Unicode whitespace such as NBSP and ideographic space.
+    private static string TrimDelphiWhitespace(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= ' ') start++;
+        while (end > start && value[end - 1] <= ' ') end--;
+        return value[start..end];
     }
 
     public void Save()

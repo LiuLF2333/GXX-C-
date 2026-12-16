@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCombatPowerAddVar.cs" Link="FrmCombatPowerAddVar.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave8_037_CombatPowerVariableNamePolicy.cs" Link="Wave8_037_CombatPowerVariableNamePolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/Forms/uFrmCombatPowerAddVar.pas" Link="uFrmCombatPowerAddVar.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCombatPowerAddVar.dfm" Link="uFrmCombatPowerAddVar.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../Component/Mir2Ctrls/source/SpinEditEx.pas" Link="SpinEditEx.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -206,6 +206,10 @@ public sealed class uFrmHeroMagicCondition : Form
     private static int ValidIndex(ComboBox combo, int index) =>
         index >= 0 && index < combo.Items.Count ? index : -1;
 
+    // The Delphi project uses $Z1, so casting an unmatched ComboBox.ItemIndex (-1)
+    // back to one of these enums narrows it to the byte value 255.
+    private static int LegacyEnumOrdinal(int index) => unchecked((byte)index);
+
     private void LoadCount(string key, ActorCountCheck check)
     {
         Checks[key + "Count"].Checked = check.Checked;
@@ -235,16 +239,16 @@ public sealed class uFrmHeroMagicCondition : Form
     {
         string key = "HeroLevel";
         check.Checked = Checks[key].Checked;
-        check.CompareSymbol = (CompareSymbol)Symbols[key].SelectedIndex;
-        check.CompareType = (UCustomHeroLevelCompareType)Types[key].SelectedIndex;
+        check.CompareSymbol = (CompareSymbol)LegacyEnumOrdinal(Symbols[key].SelectedIndex);
+        check.CompareType = (UCustomHeroLevelCompareType)LegacyEnumOrdinal(Types[key].SelectedIndex);
         check.CompareValue = decimal.ToUInt32(Values[key].Value);
     }
 
     private void ReadHp(string key, UCustomHeroHpCheck check)
     {
         check.Checked = Checks[key].Checked;
-        check.CompareSymbol = (CompareSymbol)Symbols[key].SelectedIndex;
-        check.CompareType = (UCustomHeroHpCompareType)Types[key].SelectedIndex;
+        check.CompareSymbol = (CompareSymbol)LegacyEnumOrdinal(Symbols[key].SelectedIndex);
+        check.CompareType = (UCustomHeroHpCompareType)LegacyEnumOrdinal(Types[key].SelectedIndex);
         check.CompareValue = decimal.ToUInt32(Values[key].Value);
     }
 

@@ -31,7 +31,7 @@ public sealed record CombatPowerAddVarSelection(string VariableName, bool IsBatc
             error = "不支持的变量";
             return false;
         }
-        if (StartIndex < 0 || Count is < 1 or > 600)
+        if (Count is < 1 or > 600)
         {
             error = "变量下标或数量超出范围";
             return false;
@@ -106,6 +106,7 @@ public sealed class FrmCombatPowerAddVar : Form
         MaximizeBox = false;
         ShowInTaskbar = false;
         ClientSize = new Size(293, 154);
+        Font = new Font("Tahoma", 8.25f, FontStyle.Regular, GraphicsUnit.Point);
 
         var group = new GroupBox { Text = "变量设置", Location = new Point(9, 8), Size = new Size(276, 104) };
         Controls.Add(group);
@@ -121,7 +122,8 @@ public sealed class FrmCombatPowerAddVar : Form
 
         _startIndex.Location = new Point(72, 45);
         _startIndex.Size = new Size(108, 22);
-        _startIndex.Minimum = 0;
+        // SpinEditEx treats equal MinValue/MaxValue (both zero in the DFM) as unbounded.
+        _startIndex.Minimum = int.MinValue;
         _startIndex.Maximum = int.MaxValue;
         _startIndex.Value = 0;
         group.Controls.Add(_startIndex);
@@ -154,7 +156,7 @@ public sealed class FrmCombatPowerAddVar : Form
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool IsBatch { get => _batch.Checked; set { _batch.Checked = value; UpdateBatchControls(); } }
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public int StartIndex { get => Decimal.ToInt32(_startIndex.Value); set => _startIndex.Value = Math.Clamp(value, 0, int.MaxValue); }
+    public int StartIndex { get => Decimal.ToInt32(_startIndex.Value); set => _startIndex.Value = value; }
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Count { get => Decimal.ToInt32(_count.Value); set => _count.Value = Math.Clamp(value, 1, 600); }
 

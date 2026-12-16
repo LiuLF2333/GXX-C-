@@ -2,7 +2,10 @@ using System.Runtime.CompilerServices;
 
 namespace GameOfGeeM2.CSharp.M2Engine.LuaScript;
 
-/// <summary>Lua C API calls used by the actor bridge; an adapter binds the project's Lua binding library.</summary>
+/// <summary>
+/// Lua C API calls used by the actor bridge. Hosts should keep one adapter instance
+/// per Lua state and reuse it for actor registration and callbacks.
+/// </summary>
 public interface ILuaActorApi
 {
     void RegisterClass(LuaActorClassInfo classInfo);
@@ -48,22 +51,23 @@ public sealed class LuaActorClassInfo
     public IReadOnlyList<LuaActorMethodBinding> Methods { get; }
     internal ILuaActorApi Api { get; }
 
-    private static int GetGold(object target, IntPtr luaState, int parameterIndexStart, int parameterCount)
+    private int GetGold(object target, IntPtr luaState, int parameterIndexStart, int parameterCount)
     {
         _ = parameterIndexStart;
         _ = parameterCount;
         if (target is not ILuaBaseActor actor) throw new InvalidCastException("TActor.gold requires a TBaseObject-compatible instance.");
-        // The Delphi getter returns one Lua stack value.
-        GetApi(target).PushInteger(luaState, actor.Gold);
+        // On the Win32 target pLua declares lua_Integer as PtrInt, so the LongWord
+        // argument is sign-extended when passed to lua_pushinteger.
+        Api.PushInteger(luaState, actor.Gold);
         return 1;
     }
 
-    private static int SetGold(object target, IntPtr luaState, int parameterIndexStart, int parameterCount)
+    private int SetGold(object target, IntPtr luaState, int parameterIndexStart, int parameterCount)
     {
         _ = parameterCount;
         if (target is not ILuaBaseActor actor) throw new InvalidCastException("TActor.gold requires a TBaseObject-compatible instance.");
         // Preserve source order: write m_nGold first, then cast/call TPlayObject.GoldChanged.
-        actor.Gold = GetApi(target).ToInteger(luaState, parameterIndexStart);
+        actor.Gold = Api.ToInteger(luaState, parameterIndexStart);
         if (actor is not ILuaPlayableActor player) throw new InvalidCastException("Setting TActor.gold requires a TPlayObject-compatible instance.");
         player.GoldChanged();
         return 0;
@@ -80,9 +84,6 @@ public sealed class LuaActorClassInfo
         // The Delphi method invokes the event but reports zero Lua return values.
         return 0;
     }
-
-    private static ILuaActorApi GetApi(object target) =>
-        target is LuaActorProxy proxy ? proxy.Api : LuaActorRegistration.RequireApiFor(target);
 }
 
 /// <summary>
@@ -91,45 +92,42 @@ public sealed class LuaActorClassInfo
 /// </summary>
 public static class LuaActorRegistration
 {
-    private static readonly ConditionalWeakTable<object, ApiHolder> TargetApis = new();
+    private static readonly ConditionalWeakTable<ILuaActorApi, Registration> Registrations = new();
     private static readonly object Sync = new();
-    private static ILuaActorApi? _registeredApi;
-    private static LuaActorClassInfo? _classInfo;
 
     public static LuaActorClassInfo RegisterLuaActor(ILuaActorApi api)
     {
         ArgumentNullException.ThrowIfNull(api);
         lock (Sync)
         {
-            if (_registeredApi is not null && !ReferenceEquals(_registeredApi, api))
-                throw new InvalidOperationException("TActor has already been registered with a different Lua state adapter.");
-            _registeredApi = api;
-            _classInfo ??= new LuaActorClassInfo(api);
-            api.RegisterClass(_classInfo);
-            return _classInfo;
+            Registration registration = Registrations.GetValue(api,
+                static key => new Registration(new LuaActorClassInfo(key)));
+            if (!registration.Registered)
+            {
+                // Delphi registers the class once when each Lua state is created.
+                // Keep class callbacks bound to that state's adapter.
+                api.RegisterClass(registration.ClassInfo);
+                registration.Registered = true;
+            }
+            return registration.ClassInfo;
         }
     }
 
     public static LuaActorDelegate RegisterExistingActor(ILuaActorApi api, string instanceName, ILuaBaseActor instance)
     {
         ArgumentNullException.ThrowIfNull(api);
-        ArgumentException.ThrowIfNullOrWhiteSpace(instanceName);
         ArgumentNullException.ThrowIfNull(instance);
         LuaActorClassInfo classInfo = RegisterLuaActor(api);
-        TargetApis.Remove(instance);
-        TargetApis.Add(instance, new ApiHolder(api));
         object? instanceInfo = api.RegisterExisting(instanceName, instance, classInfo);
         // In Delphi the delegate is allocated, while both constructor/destructor OnClick hooks remain commented out.
         return new LuaActorDelegate(api, instanceInfo, instance);
     }
 
-    internal static ILuaActorApi RequireApiFor(object target)
+    private sealed class Registration(LuaActorClassInfo classInfo)
     {
-        if (TargetApis.TryGetValue(target, out ApiHolder? holder)) return holder.Api;
-        lock (Sync) return _registeredApi ?? throw new InvalidOperationException("Register TActor with a Lua state before invoking its callbacks.");
+        public LuaActorClassInfo ClassInfo { get; } = classInfo;
+        public bool Registered { get; set; }
     }
-
-    private sealed record ApiHolder(ILuaActorApi Api);
 }
 
 /// <summary>Owns only the Lua object event link; native click hooking stays disabled like the Delphi source.</summary>
@@ -157,14 +155,4 @@ public sealed class LuaActorDelegate : IDisposable
     }
 
     public void Dispose() => _disposed = true;
-}
-
-// Provides the class callback with the adapter that owns a registered instance while keeping
-// the actor model independent from any concrete Lua C API package.
-internal sealed class LuaActorProxy : ILuaBaseActor
-{
-    public LuaActorProxy(ILuaActorApi api, ILuaBaseActor target) { Api = api; Target = target; }
-    public ILuaActorApi Api { get; }
-    public ILuaBaseActor Target { get; }
-    public int Gold { get => Target.Gold; set => Target.Gold = value; }
 }

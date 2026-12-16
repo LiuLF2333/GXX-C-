@@ -111,8 +111,10 @@ static void CheckKernelViewer()
     var host = new KernelHost();
     var controller = new ViewKernelInfoController(host);
     KernelInfoDisplaySnapshot initial = controller.Initialize();
-    Check(host.ResetCount == 1 && initial.ThreadRows.Single().SequenceEqual(["序号", "描述", "句柄", "线程ID", "运行时间", "CPU占用"]),
-        "kernel form initialization clears configured thread metrics and sets source headers");
+    Check(host.ResetCount == 1 && initial.ThreadRows.Count == 5 &&
+          initial.ThreadRows[0].SequenceEqual(["序号", "描述", "句柄", "线程ID", "运行时间", "CPU占用"]) &&
+          initial.ThreadRows.Skip(1).All(row => row.Count == 0),
+        "kernel form initialization preserves the VCL five-row grid default, clears metrics, and sets source headers");
     KernelInfoDisplaySnapshot display = controller.Refresh();
     Check(display.Values["EditGlobalVal10"] == "10" && display.Values["EditWinLotteryLevel6"] == "6",
         "kernel refresh projects all lottery and global counters");

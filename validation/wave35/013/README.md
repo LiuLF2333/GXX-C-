@@ -1,0 +1,9 @@
+# Wave 35 / 013 — replacement-history compatibility boundary
+
+This task was narrowed to a read-only scope review after identifying the Delphi unit's origin and license. The file header identifies `dlgReplaceText.pas` as part of the SynEdit SearchReplaceDemo, originally released 2000-06-23, available under MPL 1.1 or GPL version 2 or later. It is third-party sample code and is outside this migration's first-party source scope. No production candidate or existing validation file was changed by this task.
+
+The source comparison identified a behavior boundary for any future authorized migration. `TTextReplaceDialog.FormCloseQuery` calls `cbReplaceText.Items.IndexOf`. Installed VCL source implements non-empty `TCustomComboBoxStrings.IndexOf` with `CB_FINDSTRINGEXACT`; Microsoft documents this as an exact-length, case-insensitive native combo-box search. The checked-in managed candidate's generic `IList.IndexOf` instead uses case-sensitive object equality.
+
+An isolated, read-only Windows probe confirmed that the native control matches a Kelvin sign (`K`) against ASCII `k`, while `StringComparison.OrdinalIgnoreCase` does not. `StringComparison.CurrentCultureIgnoreCase` matched that pair, but under `tr-TR` it equated dotted/dotless Turkish I pairs that the native combo-box lookup did not match. Thus neither simple .NET comparison mode fully reproduces the control's native locale behavior. A future first-party reimplementation should query the actual WinForms ComboBox with `FindStringExact` or otherwise validate its native control semantics, while keeping this third-party unit's licensing and scope separate.
+
+The read-only source-boundary check confirmed the SynEdit provenance in the Pascal header, the Delphi `IndexOf` call, the VCL `CB_FINDSTRINGEXACT` implementation, the Windows exact-length/case-insensitive contract, and the managed generic-list call. No runtime/build validation is claimed for this audit task.

@@ -262,7 +262,8 @@ public sealed class CustomNpcConfig
 
     private static void WriteAction(Span<byte> dst, ref int p, CustomNpcDirectionAction a)
     {
-        BinaryPrimitives.WriteInt32LittleEndian(dst[p..], a.Enabled ? 1 : 0); p += 4; // Delphi LongBool
+        // Delphi LongBool true is all bits set (-1), not Win32 BOOL's common 1 literal.
+        BinaryPrimitives.WriteInt32LittleEndian(dst[p..], a.Enabled ? -1 : 0); p += 4;
         WriteU16(dst, ref p, a.StandFile); WriteI16(dst, ref p, a.StandIndex);
         WriteU16(dst, ref p, a.StandCount); WriteU16(dst, ref p, a.StandTime);
         WriteU16(dst, ref p, a.StandEffectFile); WriteI16(dst, ref p, a.StandEffectIndex);

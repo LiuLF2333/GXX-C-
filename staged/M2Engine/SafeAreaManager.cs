@@ -266,13 +266,13 @@ public sealed class TSafeAreaManager : IDisposable
     }
 
     public TSafeArea? MapSafeArea(string mapName) =>
-        _areas.FirstOrDefault(area => string.Equals(area.MapName, mapName, StringComparison.OrdinalIgnoreCase));
+        _areas.FirstOrDefault(area => DelphiSameText(area.MapName, mapName));
 
     public bool PointInSafeArea(string mapName, int nX, int nY)
     {
         foreach (TSafeArea safeArea in _areas)
         {
-            if (string.Equals(safeArea.MapName, mapName, StringComparison.OrdinalIgnoreCase) && safeArea.InSafeArea(nX, nY))
+            if (DelphiSameText(safeArea.MapName, mapName) && safeArea.InSafeArea(nX, nY))
                 return true;
         }
 
@@ -281,7 +281,24 @@ public sealed class TSafeAreaManager : IDisposable
 
     public TAllotypeSafeArea? GetAllotypeSafeArea(string mapName, int id) =>
         _areas.OfType<TAllotypeSafeArea>().FirstOrDefault(area =>
-            string.Equals(area.MapName, mapName, StringComparison.OrdinalIgnoreCase) && area.ID == id);
+            DelphiSameText(area.MapName, mapName) && area.ID == id);
+
+    // System.SysUtils.SameText uses CompareText's ordinal UTF-16 comparison,
+    // which folds ASCII a-z only. OrdinalIgnoreCase also folds Unicode pairs.
+    private static bool DelphiSameText(string? left, string? right)
+    {
+        left ??= string.Empty;
+        right ??= string.Empty;
+        if (left.Length != right.Length) return false;
+        for (int i = 0; i < left.Length; i++)
+        {
+            char a = left[i], b = right[i];
+            if (a is >= 'a' and <= 'z') a = (char)(a - ('a' - 'A'));
+            if (b is >= 'a' and <= 'z') b = (char)(b - ('a' - 'A'));
+            if (a != b) return false;
+        }
+        return true;
+    }
 
     public void Dispose()
     {

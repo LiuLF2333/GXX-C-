@@ -58,13 +58,23 @@ public sealed class TLuaScript : IDisposable
         _host = host ?? throw new ArgumentNullException(nameof(host));
         FLua = host.CreateLuaRuntime() ?? throw new InvalidOperationException("The Lua host returned no runtime.");
 
-        // Match the Delphi initialization order: install print, set search path,
-        // bind event/actor classes, then execute the root script file.
-        FLua.RegisterLuaMethod("print", Print);
-        FLua.LuaPath = _host.EnvironmentDirectory + "LuaScript\\?.lua";
-        FLua.RegisterLuaEvent(FLua.LuaState);
-        FLua.RegisterLuaActor(FLua.LuaState);
-        FLua.ExecuteFile(_host.EnvironmentDirectory + "LuaScript\\main.lua");
+        try
+        {
+            // Match the Delphi initialization order: install print, set search path,
+            // bind event/actor classes, then execute the root script file.
+            FLua.RegisterLuaMethod("print", Print);
+            FLua.LuaPath = _host.EnvironmentDirectory + "LuaScript\\?.lua";
+            FLua.RegisterLuaEvent(FLua.LuaState);
+            FLua.RegisterLuaActor(FLua.LuaState);
+            FLua.ExecuteFile(_host.EnvironmentDirectory + "LuaScript\\main.lua");
+        }
+        catch
+        {
+            // Delphi destroys the partially constructed TLuaScript when its
+            // constructor raises. Its destructor releases the allocated TLua.
+            FLua.Dispose();
+            throw;
+        }
     }
 
     public ILuaScriptRuntime FLua { get; }

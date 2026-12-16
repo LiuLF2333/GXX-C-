@@ -106,8 +106,8 @@ public sealed class InterMsgClient
     /// <summary>
     /// Consumes complete frames just as DecodeSocStr did. The original switch has
     /// empty branches for SS_200 through SS_214, so valid frames are parsed then ignored.
-    /// Malformed decode/parse input logs the same exception marker and leaves the
-    /// unconsumed receive buffer available for the next timer tick.
+    /// The source clears its receive buffer before parsing. A malformed decode or
+    /// parse input therefore logs the same marker without restoring the consumed data.
     /// </summary>
     public void DecodeSocStr()
     {

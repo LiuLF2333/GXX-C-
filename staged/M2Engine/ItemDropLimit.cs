@@ -196,21 +196,37 @@ public sealed class TDropLimitItem
 
     private static int ParseInt(string value)
     {
-        ReadOnlySpan<char> numeric = value.AsSpan().TrimStart();
+        ReadOnlySpan<char> numeric = value.AsSpan();
+        int leadingSpaces = 0;
+        while (leadingSpaces < numeric.Length && numeric[leadingSpaces] == ' ') leadingSpaces++;
+        numeric = numeric[leadingSpaces..];
+        if (numeric.IsEmpty) return 0;
+
         int sign = 1;
-        int prefixLength = 0;
-        if (numeric.Length > 0 && numeric[0] is '+' or '-')
+        if (numeric[0] is '+' or '-')
         {
             if (numeric[0] == '-') sign = -1;
-            prefixLength = 1;
+            numeric = numeric[1..];
         }
-        if (prefixLength < numeric.Length && numeric[prefixLength] == '$' &&
-            int.TryParse(numeric[(prefixLength + 1)..], NumberStyles.AllowHexSpecifier,
-                CultureInfo.InvariantCulture, out int hex))
+        if (numeric.IsEmpty) return 0;
+
+        if (numeric[0] == '$')
+            numeric = numeric[1..];
+        else if (numeric.Length >= 2 && numeric[0] == '0' && (numeric[1] is 'x' or 'X'))
+            numeric = numeric[2..];
+        else if (numeric[0] is 'x' or 'X')
+            numeric = numeric[1..];
+        else
         {
-            return sign < 0 ? unchecked(-hex) : hex;
+            string decimalValue = sign < 0 ? "-" + numeric.ToString() : numeric.ToString();
+            return int.TryParse(decimalValue, NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture, out int result) ? result : 0;
         }
-        return int.TryParse(value, NumberStyles.Integer, CultureInfo.CurrentCulture, out int result) ? result : 0;
+
+        if (numeric.IsEmpty || !uint.TryParse(numeric, NumberStyles.AllowHexSpecifier,
+                CultureInfo.InvariantCulture, out uint hex)) return 0;
+        int signedBits = unchecked((int)hex);
+        return sign < 0 ? unchecked(-signedBits) : signedBits;
     }
 
     private static DateTime DecodeDateTime(int date, int time)
@@ -565,13 +581,25 @@ public sealed class DropLimitIniFile : IDropLimitIni
         string? current = null;
         foreach (string raw in File.ReadAllLines(_path, _encoding))
         {
-            string line = raw.Trim();
+            string line = TrimFastIniWhitespace(raw);
             if (line.Length == 0 || line[0] is ';' or '#') continue;
-            if (line[0] == '[' && line[^1] == ']') { current = line[1..^1].Trim(); GetSection(current); continue; }
+            if (line[0] == '[' && line[^1] == ']') { current = TrimFastIniWhitespace(line[1..^1]); GetSection(current); continue; }
             int equals = line.IndexOf('=');
             if (equals >= 0 && current is not null)
-                GetSection(current)[line[..equals].Trim()] = line[(equals + 1)..].Trim();
+                GetSection(current)[TrimFastIniWhitespace(line[..equals])] = TrimFastIniWhitespace(line[(equals + 1)..]);
         }
+    }
+
+    // Common/FastIniFile parses line edges, section names, and INI name/value
+    // edges using Win32 character comparisons against ASCII space. .NET Trim()
+    // additionally removes Unicode separators such as NBSP and changes names.
+    private static string TrimFastIniWhitespace(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] is >= '\u0001' and <= '\u0020') start++;
+        while (end > start && value[end - 1] is >= '\u0001' and <= '\u0020') end--;
+        return value[start..end];
     }
 
     public void Dispose() { }

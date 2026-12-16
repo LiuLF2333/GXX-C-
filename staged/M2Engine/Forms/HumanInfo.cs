@@ -56,8 +56,6 @@ public sealed class HumanInfoForm : Form
         foreach (var flags in _changed) Array.Clear(flags);
         SetEnabled("saveU", false);
         SetEnabled("saveT", false);
-        SetEnabled("saveJ", false);
-        SetEnabled("saveZ", false);
         RefHumanInfo();
         SetEnabled("kick", true);
         _timer.Start();
@@ -186,7 +184,9 @@ public sealed class HumanInfoForm : Form
 
     private void AddVariableSave(TableLayoutPanel layout, int column, string key, string caption, int kind)
     {
-        var button = new Button { Text = caption, Enabled = false, AutoSize = true, Dock = DockStyle.Top };
+        // Delphi DFM defaults all four save buttons to Enabled. Open explicitly
+        // disables only U and T, so J and Z remain enabled until their save handler runs.
+        var button = new Button { Text = caption, AutoSize = true, Dock = DockStyle.Top };
         button.Click += (_, _) => SaveVariables(kind);
         layout.Controls.Add(button, column, layout.RowCount++);
         _button[key] = button;

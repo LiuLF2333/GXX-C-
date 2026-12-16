@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/uCustomMonsterUtils.cs" Link="uCustomMonsterUtils.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/uCustomMonsterUtils.pas" Link="uCustomMonsterUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/IniFilesEx.pas" Link="IniFilesEx.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

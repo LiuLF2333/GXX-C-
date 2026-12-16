@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/InterMsgClient.cs" Link="InterMsgClient.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/Forms/InterMsgClient.pas" Link="InterMsgClient.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/InterMsgClient.cs" Link="InterMsgClient.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

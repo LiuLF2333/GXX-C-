@@ -33,8 +33,8 @@ public sealed class TFrmConfigMonGen : Form
 {
     private const int ReadLockReason = 14;
     private readonly IConfigMonGenHost _host;
-    private readonly ListBox _listBoxMonGen = new() { Dock = DockStyle.Top, Height = 300, IntegralHeight = false };
-    private readonly Panel _panel = new() { Dock = DockStyle.Fill };
+    private readonly ListBox _listBoxMonGen = new() { Dock = DockStyle.Top, Height = 300, IntegralHeight = false, ItemHeight = 12, TabIndex = 0 };
+    private readonly Panel _panel = new() { Dock = DockStyle.Fill, TabIndex = 1 };
 
     public TFrmConfigMonGen(IConfigMonGenHost host)
     {
@@ -48,8 +48,7 @@ public sealed class TFrmConfigMonGen : Form
         {
             Dock = DockStyle.Fill,
             Text = "双击条目复制到剪贴板",
-            TextAlign = ContentAlignment.MiddleLeft,
-            Padding = new Padding(5, 0, 0, 0)
+            TextAlign = ContentAlignment.MiddleCenter
         });
         _listBoxMonGen.DoubleClick += ListBoxMonGenDblClick;
         Controls.Add(_panel);

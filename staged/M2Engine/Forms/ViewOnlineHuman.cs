@@ -75,7 +75,7 @@ public sealed class ViewOnlineHumanForm : Form
     private readonly CheckBox _showHuman = new() { Text = "显示玩家", Checked = true, AutoSize = true };
     private readonly CheckBox _showHumanHero = new() { Text = "显示玩家英雄", Checked = true, AutoSize = true };
     private readonly System.Windows.Forms.Timer _timeoutTimer = new() { Interval = 1000 };
-    private readonly System.Windows.Forms.Timer _refreshTimer = new();
+    private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 1000 };
     private readonly List<OnlineHumanEntry> _viewList = new();
     private uint _timeoutTick;
 
@@ -89,7 +89,7 @@ public sealed class ViewOnlineHumanForm : Form
         InitializeColumns();
         _refreshTime.Items.AddRange(["不自动刷新", "30秒", "60秒", "90秒"]);
         _refreshTime.DropDownStyle = ComboBoxStyle.DropDownList;
-        _refreshTime.SelectedIndex = _host.OnlineUserRefreshTime is >= 0 and <= 3 ? _host.OnlineUserRefreshTime : 0;
+        _refreshTime.SelectedIndex = _host.OnlineUserRefreshTime is >= 0 and <= 3 ? _host.OnlineUserRefreshTime : -1;
         _sort.Items.AddRange(SortNames);
         _sort.DropDownStyle = ComboBoxStyle.DropDownList;
         _sort.SelectedIndexChanged += (_, _) => SortAndRefresh();
@@ -99,6 +99,7 @@ public sealed class ViewOnlineHumanForm : Form
         _timeoutTimer.Tick += (_, _) => ExpireCachedList();
         _refreshTimer.Tick += (_, _) => RefreshList();
         FormClosed += (_, _) => { _timeoutTimer.Stop(); _refreshTimer.Stop(); };
+        ResetRefreshTimer();
     }
 
     /// <summary>Equivalent to Open(): load actors, show modally, and stop both timers on close.</summary>
@@ -260,7 +261,7 @@ public sealed class ViewOnlineHumanForm : Form
 
     private void Search()
     {
-        string name = _search.Text.Trim();
+        string name = TrimDelphi(_search.Text);
         if (name.Length == 0)
         {
             _host.ShowMessage("请输入一个角色名称！", "错误信息", MessageBoxIcon.Exclamation);
@@ -319,8 +320,22 @@ public sealed class ViewOnlineHumanForm : Form
         if (index < 0) return;
         _host.OnlineUserRefreshTime = index;
         _host.SaveOnlineUserRefreshTime(index);
+        ResetRefreshTimer();
+    }
+
+    private static string TrimDelphi(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= '\u0020') start++;
+        while (end > start && value[end - 1] <= '\u0020') end--;
+        return value[start..end];
+    }
+
+    private void ResetRefreshTimer()
+    {
         _refreshTimer.Stop();
-        int milliseconds = index switch { 1 => 30_000, 2 => 60_000, 3 => 90_000, _ => 0 };
+        int milliseconds = _refreshTime.SelectedIndex switch { 1 => 30_000, 2 => 60_000, 3 => 90_000, _ => 0 };
         if (milliseconds > 0)
         {
             _refreshTimer.Interval = milliseconds;

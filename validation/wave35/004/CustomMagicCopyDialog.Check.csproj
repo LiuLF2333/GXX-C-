@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/uCustomMagicUtils.cs" Link="uCustomMagicUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/uFrmCustomMagicCopySetting.cs" Link="uFrmCustomMagicCopySetting.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomMagicCopySetting.pas" Link="uFrmCustomMagicCopySetting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCustomMagicCopySetting.dfm" Link="uFrmCustomMagicCopySetting.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/Forms/uFrmCustomMagicCopySetting.cs" Link="uFrmCustomMagicCopySetting.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

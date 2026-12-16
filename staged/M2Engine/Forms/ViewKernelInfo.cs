@@ -21,7 +21,7 @@ public sealed record KernelConfigurationSnapshot(
 /// <summary>A snapshot of the measurements exposed by one M2 worker thread.</summary>
 public sealed record KernelThreadSnapshot(
     string Description,
-    int Handle,
+    uint Handle,
     uint ThreadId,
     uint RunTick,
     uint MinRunTick,
@@ -75,7 +75,13 @@ public sealed class ViewKernelInfoController
         _host.ResetConfiguredThreadMetrics();
         return new KernelInfoDisplaySnapshot(
             new Dictionary<string, string>(StringComparer.Ordinal),
-            [ThreadColumnNames],
+            [
+                ThreadColumnNames,
+                Array.Empty<string>(),
+                Array.Empty<string>(),
+                Array.Empty<string>(),
+                Array.Empty<string>()
+            ],
             ThreadColumnNames,
             MemoryColumnNames,
             MemoryRowNames,
@@ -318,6 +324,7 @@ public sealed class ViewKernelInfoForm : Form
 
     private static void SetGridHeaders(DataGridView grid, IReadOnlyList<string> headers, IReadOnlyList<string> names)
     {
+        grid.Rows[0].Frozen = true;
         for (int column = 0; column < headers.Count && column < grid.ColumnCount; column++)
             grid.Rows[0].Cells[column].Value = headers[column];
         for (int row = 1; row < grid.RowCount && row <= names.Count; row++)
@@ -327,6 +334,7 @@ public sealed class ViewKernelInfoForm : Form
     private static void SetGrid(DataGridView grid, IReadOnlyList<IReadOnlyList<string>> rows)
     {
         grid.RowCount = Math.Max(1, rows.Count);
+        grid.Rows[0].Frozen = true;
         for (int row = 0; row < rows.Count; row++)
             for (int column = 0; column < rows[row].Count && column < grid.ColumnCount; column++)
                 grid.Rows[row].Cells[column].Value = rows[row][column];

@@ -222,6 +222,8 @@ public sealed class TfrmGlobaSession : Form
         {
             _stringGrid.Rows.Clear();
             _stringGrid.Rows.Add(ColumnCaptions[0], ColumnCaptions[1], ColumnCaptions[2], ColumnCaptions[3], string.Empty);
+            // Delphi sets FixedRows to one only when at least one session data row exists.
+            _stringGrid.Rows[0].Frozen = sessions.Count > 0;
             foreach (TGlobaSessionInfo? item in sessions)
             {
                 // Delphi keeps RowCount at GlobaSessionList.Count + 1 and

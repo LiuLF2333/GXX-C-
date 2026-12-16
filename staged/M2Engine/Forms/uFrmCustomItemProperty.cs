@@ -100,7 +100,7 @@ public sealed class uFrmCustomItemProperty : Form
                 Tag = index,
                 Text = GetCaption(index),
                 Location = new Point(left, top),
-                Size = new Size(116, 20),
+                Size = new Size(116, 17),
                 AutoEllipsis = true,
                 UseVisualStyleBackColor = true
             };
@@ -114,6 +114,7 @@ public sealed class uFrmCustomItemProperty : Form
                 Tag = index,
                 Location = new Point(left + 115, top - 2),
                 Size = new Size(170, 20),
+                AutoSize = false,
                 MaxLength = 80
             };
             name.TextChanged += (_, _) => MarkPropertySettingsDirty();

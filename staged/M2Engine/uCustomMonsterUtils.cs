@@ -54,12 +54,43 @@ public sealed class MonsterIniDocument
 
     public int ReadInt32(string section, string key, int fallback = 0)
     {
-        var raw = ReadString(section, key);
-        if (raw.Length > 2 && raw[0] == '0' && raw[1] is 'x' or 'X')
-            return uint.TryParse(raw.AsSpan(2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var hexValue)
-                ? unchecked((int)hexValue) : fallback;
+        ReadOnlySpan<char> value = ReadString(section, key).AsSpan();
+        int leadingWhitespace = 0;
+        while (leadingWhitespace < value.Length && value[leadingWhitespace] <= '\u0020')
+            leadingWhitespace++;
+        value = value[leadingWhitespace..];
+        if (value.Length == 0) return fallback;
 
-        return int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : fallback;
+        ReadOnlySpan<char> numericValue = value;
+        bool negative = false;
+        if (value[0] is '+' or '-')
+        {
+            negative = value[0] == '-';
+            value = value[1..];
+        }
+        if (value.Length == 0) return fallback;
+
+        ReadOnlySpan<char> hexadecimalDigits = default;
+        if (value[0] == '$')
+            hexadecimalDigits = value[1..];
+        else if (value.Length > 1 && value[0] == '0' && value[1] is 'x' or 'X')
+            hexadecimalDigits = value[2..];
+        else if (value.Length > 1 && value[0] is 'x' or 'X')
+            hexadecimalDigits = value[1..];
+
+        if (!hexadecimalDigits.IsEmpty)
+        {
+            if (!uint.TryParse(hexadecimalDigits, NumberStyles.AllowHexSpecifier,
+                    CultureInfo.InvariantCulture, out uint bits))
+                return fallback;
+
+            int parsedHex = unchecked((int)bits);
+            return negative ? unchecked(-parsedHex) : parsedHex;
+        }
+
+        if (int.TryParse(numericValue, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int parsed))
+            return parsed;
+        return fallback;
     }
 
     public bool ReadBoolean(string section, string key, bool fallback = false) =>

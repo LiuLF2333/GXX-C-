@@ -172,15 +172,10 @@ public sealed class OnlineMsgForm : Form
 
     private void LoadMessageList()
     {
-        try
-        {
-            if (File.Exists(_messageListPath))
-                _messages.AddRange(File.ReadAllLines(_messageListPath, _host.MessageListEncoding));
-            else
-                SaveMessageList();
-        }
-        catch (IOException) { /* Keep the dialog usable; saving will surface a later I/O error. */ }
-        catch (UnauthorizedAccessException) { }
+        if (File.Exists(_messageListPath))
+            _messages.AddRange(File.ReadAllLines(_messageListPath, _host.MessageListEncoding));
+        else
+            SaveMessageList();
         RefreshGrid();
     }
 
@@ -253,7 +248,7 @@ public sealed class OnlineMsgForm : Form
         string text = _message.Text;
         if (!Wave9_053_OnlineMessageTrimPolicy.HasContent(text)) return;
 
-        int existing = _message.Items.IndexOf(text);
+        int existing = FindMessageIndex(text);
         if (_message.Items.Count == 0) _message.Items.Add(text);
         else if (existing < 0) _message.Items.Insert(1, text);
         else _message.SelectedIndex = existing;
@@ -296,6 +291,20 @@ public sealed class OnlineMsgForm : Form
             setters[i](value);
             _host.WriteConfigBoolean("OnlineMsgControl", RestrictionOptions[i].Key, value);
         }
+    }
+
+    // Delphi's VCL combo-box Items.IndexOf delegates to the native exact-match
+    // search, which is case-insensitive. WinForms ObjectCollection.IndexOf is
+    // case-sensitive, so preserve the source behavior explicitly.
+    private int FindMessageIndex(string text)
+    {
+        for (int i = 0; i < _message.Items.Count; i++)
+        {
+            if (_message.Items[i] is string item &&
+                string.Equals(item, text, StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+        return -1;
     }
 
     private void Broadcast(string message)

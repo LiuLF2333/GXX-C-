@@ -60,6 +60,7 @@ public sealed class TfrmViewSession : Form
         {
             Left = 8, Top = 8, Width = 393, Height = 129,
             BorderStyle = BorderStyle.FixedSingle,
+            TabIndex = 1,
             Text = string.Empty
         };
         _grid = new DataGridView
@@ -92,8 +93,8 @@ public sealed class TfrmViewSession : Form
 
         _refreshButton = new Button
         {
-            Left = 328, Top = 144, Width = 73, Height = 25,
-            Text = "刷新(&R)", TabIndex = 0
+            Left = 328, Top = 144, Width = 73, Height = 25, TabIndex = 0,
+            Text = "刷新(&R)"
         };
         _refreshButton.Click += (_, _) => RefGridSession();
         Controls.Add(_statusPanel);

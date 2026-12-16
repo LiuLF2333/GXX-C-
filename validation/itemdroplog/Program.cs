@@ -20,8 +20,8 @@ try
 
     var asciiTrim = ItemDropLogParser.ParseLines(
         new[] { "2024-02-02 11:21:31 owner monster map \t$10\u001F 5" }, "*");
-    Check(asciiTrim.Count == 1 && asciiTrim[0].X == 16,
-        "production StrToIntDef parser trims Delphi control characters through U+0020");
+    Check(asciiTrim.Count == 1 && asciiTrim[0].X == 0,
+        "production StrToIntDef parser rejects trailing control characters other than ordinary spaces");
     var unicodeSpace = ItemDropLogParser.ParseLines(
         new[] { "2024-02-02 11:21:31 owner monster map \u00A0$10\u2003 5" }, "*");
     Check(unicodeSpace.Count == 1 && unicodeSpace[0].X == 0,

@@ -24,10 +24,11 @@ public sealed class TFrmHeroFDBViewer : Form
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         MinimizeBox = true;
-        ClientSize = new Size(902, 293);
+        ClientSize = new Size(918, 317);
+        Font = new Font("MS Sans Serif", 8.25f, FontStyle.Regular, GraphicsUnit.Point);
 
         PageControlHero = new TabControl { Dock = DockStyle.Fill };
-        HumanGrid = MakeGrid(12, 15, true);
+        HumanGrid = MakeGrid(15, [64, 69, 64, 64, 64, 64, 64, 64, 64, 64, 71, 98], fixedColumnCount: 0, firstRowHeight: 5);
         PageControlHero.TabPages.Add(MakePage("人物信息", HumanGrid));
 
         var jobPageControls = new TabControl[3];
@@ -35,16 +36,16 @@ public sealed class TFrmHeroFDBViewer : Form
         {
             var jobPageControl = new TabControl { Dock = DockStyle.Fill };
             jobPageControls[job] = jobPageControl;
-            UserItemGrid[job] = MakeGrid(5, 16, false);
-            BagItemGrid[job] = MakeGrid(5, 63, false);
-            UseMagicGrid[job] = MakeGrid(5, 27, false);
+            UserItemGrid[job] = MakeGrid(job == 0 ? 16 : 14, [80, 80, 80, 80, 80], fixedColumnCount: 1);
+            BagItemGrid[job] = MakeGrid(63, [48, 88, 63, 125, 124]);
+            UseMagicGrid[job] = MakeGrid(27, job == 0 ? [117, 75, 123, 119, 108] : [117, 75, 123, 119]);
             jobPageControl.TabPages.Add(MakePage("装备", UserItemGrid[job]));
             jobPageControl.TabPages.Add(MakePage("背包", BagItemGrid[job]));
             jobPageControl.TabPages.Add(MakePage("技能", UseMagicGrid[job]));
             PageControlHero.TabPages.Add(MakePage(new[] { "战士", "法师", "道士" }[job], jobPageControl));
         }
 
-        UseSuccessiveMagicGrid = MakeGrid(5, 27, false);
+        UseSuccessiveMagicGrid = MakeGrid(27, [117, 75, 123, 119]);
         PageControlHero.TabPages.Add(MakePage("合击技能", UseSuccessiveMagicGrid));
         Controls.Add(PageControlHero);
         Wave9_080_HeroRecordInitialTabsPolicy.Apply(PageControlHero, jobPageControls);
@@ -148,7 +149,7 @@ public sealed class TFrmHeroFDBViewer : Form
         for (int job = 0; job < 3; job++)
         {
             SetHeader(UserItemGrid[job], itemColumns);
-            for (int row = 0; row < equipmentSlots.Length; row++)
+            for (int row = 0; row < equipmentSlots.Length && row + 1 < UserItemGrid[job].RowCount; row++)
                 UserItemGrid[job].Rows[row + 1].Cells[0].Value = equipmentSlots[row];
             SetHeader(BagItemGrid[job], bagColumns);
             SetHeader(UseMagicGrid[job], magicColumns);
@@ -158,13 +159,13 @@ public sealed class TFrmHeroFDBViewer : Form
 
     private static void SetHeader(DataGridView grid, string[] labels)
     {
-        for (int column = 0; column < labels.Length; column++)
+        for (int column = 0; column < labels.Length && column < grid.ColumnCount; column++)
             grid.Rows[0].Cells[column].Value = labels[column];
     }
 
     private static int NormalizeJob(int job) => job is 1 or 2 ? job : 0;
 
-    private static DataGridView MakeGrid(int columns, int rows, bool fixedLabelRows)
+    private static DataGridView MakeGrid(int rows, int[] columnWidths, int fixedColumnCount = 0, int firstRowHeight = 20)
     {
         var grid = new DataGridView
         {
@@ -177,17 +178,30 @@ public sealed class TFrmHeroFDBViewer : Form
             RowHeadersVisible = false,
             ColumnHeadersVisible = false,
             SelectionMode = DataGridViewSelectionMode.CellSelect,
-            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None,
             BackgroundColor = SystemColors.Window,
-            BorderStyle = BorderStyle.None,
-            MultiSelect = false
+            BorderStyle = BorderStyle.FixedSingle,
+            MultiSelect = true,
+            RowTemplate = { Height = 20 }
         };
-        for (int column = 0; column < columns; column++) grid.Columns.Add($"C{column}", string.Empty);
-        grid.Rows.Add(rows);
-        if (fixedLabelRows)
+        for (int column = 0; column < columnWidths.Length; column++)
         {
-            for (int row = 0; row < grid.RowCount; row++) grid.Rows[row].Height = 24;
+            grid.Columns.Add($"C{column}", string.Empty);
+            grid.Columns[column].Width = columnWidths[column];
+            if (column < fixedColumnCount)
+            {
+                grid.Columns[column].Frozen = true;
+                grid.Columns[column].DefaultCellStyle.BackColor = SystemColors.Control;
+            }
         }
+        grid.Rows.Add(rows);
+        for (int row = 0; row < grid.RowCount; row++)
+        {
+            grid.Rows[row].Height = row == 0 ? firstRowHeight : 20;
+        }
+        grid.Rows[0].Frozen = true;
+        grid.Rows[0].DefaultCellStyle.BackColor = SystemColors.Control;
+        grid.Rows[0].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
         return grid;
     }
 

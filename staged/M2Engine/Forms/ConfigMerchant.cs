@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -328,8 +329,12 @@ public sealed class ConfigMerchantForm : Form
     {
         if (_selectedMerchant is null) return;
         var merchant = _selectedMerchant;
-        var lines = new List<string> { BuildAllowedActions(merchant, includeHeroActions: false), "%" + merchant.PriceRate.ToString() };
-        lines.AddRange(merchant.ItemTypes.Select(itemType => "+" + itemType.ToString()));
+        var lines = new List<string>
+        {
+            BuildAllowedActions(merchant, includeHeroActions: false),
+            "%" + merchant.PriceRate.ToString(CultureInfo.InvariantCulture)
+        };
+        lines.AddRange(merchant.ItemTypes.Select(itemType => "+" + itemType.ToString(CultureInfo.InvariantCulture)));
         var path = GetScriptPath(merchant);
         if (File.Exists(path))
         {
@@ -402,7 +407,7 @@ public sealed class ConfigMerchantForm : Form
         var lines = _script.Lines;
         if (lines.Length > 1)
         {
-            lines[1] = "%" + _selectedMerchant.PriceRate.ToString();
+            lines[1] = "%" + _selectedMerchant.PriceRate.ToString(CultureInfo.InvariantCulture);
             _script.Lines = lines;
         }
         SetDirty(true);
@@ -424,9 +429,12 @@ public sealed class ConfigMerchantForm : Form
             {
                 if (merchant.MapName == "0") continue;
                 var script = merchant.ScriptName.Replace('\\', '/');
-                output.Add(string.Join("\t", script, merchant.MapName, merchant.X, merchant.Y,
-                    merchant.DisplayName, merchant.Direction, merchant.Appearance,
-                    merchant.IsCastle ? "1" : "0", merchant.CanMove ? "1" : "0", merchant.MoveTime));
+                output.Add(string.Join("\t", script, merchant.MapName,
+                    merchant.X.ToString(CultureInfo.InvariantCulture), merchant.Y.ToString(CultureInfo.InvariantCulture),
+                    merchant.DisplayName, merchant.Direction.ToString(CultureInfo.InvariantCulture),
+                    merchant.Appearance.ToString(CultureInfo.InvariantCulture),
+                    merchant.IsCastle ? "1" : "0", merchant.CanMove ? "1" : "0",
+                    merchant.MoveTime.ToString(CultureInfo.InvariantCulture)));
             }
             File.WriteAllLines(Path.Combine(_host.EnvironmentDirectory, "Merchant.txt"), output, _host.TextEncoding);
         }
@@ -507,7 +515,9 @@ public sealed class ConfigMerchantForm : Form
         public MerchantListItem(IMerchantConfigTarget merchant)
         {
             Merchant = merchant;
-            DisplayText = $"{merchant.DisplayName} - {merchant.MapName} ({merchant.X}:{merchant.Y})";
+            DisplayText = string.Concat(merchant.DisplayName, " - ", merchant.MapName, " (",
+                merchant.X.ToString(CultureInfo.InvariantCulture), ":",
+                merchant.Y.ToString(CultureInfo.InvariantCulture), ")");
         }
         public override string ToString() => DisplayText;
     }

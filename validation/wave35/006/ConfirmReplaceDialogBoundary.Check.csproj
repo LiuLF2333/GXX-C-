@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/dlgConfirmReplace.cs" Link="dlgConfirmReplace.cs" />
+    <None Include="../../../staged/M2Engine/Forms/dlgConfirmReplace.cs" Link="dlgConfirmReplace.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/dlgConfirmReplace.pas" Link="dlgConfirmReplace.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/dlgConfirmReplace.dfm" Link="dlgConfirmReplace.dfm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

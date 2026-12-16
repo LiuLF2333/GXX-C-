@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/uCustomHeroMagic.cs" Link="uCustomHeroMagic.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/uCustomHeroMagic.pas" Link="uCustomHeroMagic.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/uCustomHeroMagic.cs" Link="uCustomHeroMagic.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

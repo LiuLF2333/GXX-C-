@@ -48,6 +48,7 @@ public sealed class AttackSabukWallConfigForm : Form
 {
     private readonly IAttackSabukWallHost _host;
     private bool _addAttackGuild;
+    private bool _loadingGuilds;
 
     public GroupBox GuildGroup { get; }
     public Label GuildNameLabel { get; }
@@ -211,15 +212,21 @@ public sealed class AttackSabukWallConfigForm : Form
 
     private void LoadGuildList()
     {
-        ListBoxGuild.BeginUpdate();
+        bool wasLoading = _loadingGuilds;
+        _loadingGuilds = true;
         try
         {
-            ListBoxGuild.Items.Clear();
-            foreach (var guild in _host.Guilds)
-                ListBoxGuild.Items.Add(new GuildListItem(guild));
+            ListBoxGuild.BeginUpdate();
+            try
+            {
+                ListBoxGuild.Items.Clear();
+                foreach (var guild in _host.Guilds)
+                    ListBoxGuild.Items.Add(new GuildListItem(guild));
+                ListBoxGuild.ClearSelected();
+            }
+            finally { ListBoxGuild.EndUpdate(); }
         }
-        finally { ListBoxGuild.EndUpdate(); }
-        ListBoxGuild.ClearSelected();
+        finally { _loadingGuilds = wasLoading; }
     }
 
     private void ButtonOKClick(object? sender, EventArgs e)
@@ -275,6 +282,7 @@ public sealed class AttackSabukWallConfigForm : Form
 
     private void ListBoxGuildClick(object? sender, EventArgs e)
     {
+        if (_loadingGuilds) return;
         EditGuildName.Text = ListBoxGuild.SelectedItem is GuildListItem item
             ? item.Guild.Name
             : string.Empty;

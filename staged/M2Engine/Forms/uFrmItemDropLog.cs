@@ -74,36 +74,54 @@ public static class ItemDropLogParser
         return result;
     }
 
-    /// <summary>SysUtils.StrToIntDef-compatible decimal / $hex parser with default zero.</summary>
+    /// <summary>SysUtils.StrToIntDef-compatible Int32 parser with decimal and Delphi/C-style hex prefixes.</summary>
     public static int ParseDelphiIntegerDefault(string value)
     {
-        string text = TrimDelphiSysUtils(value ?? string.Empty);
-        if (text.Length == 0) return 0;
-        bool negative = text[0] == '-';
-        bool positive = text[0] == '+';
-        int digitStart = negative || positive ? 1 : 0;
-        if (digitStart >= text.Length) return 0;
+        ReadOnlySpan<char> numeric = (value ?? string.Empty).AsSpan();
+        int leadingSpaces = 0;
+        while (leadingSpaces < numeric.Length && numeric[leadingSpaces] == ' ') leadingSpaces++;
+        numeric = numeric[leadingSpaces..];
+        if (numeric.IsEmpty) return 0;
 
-        if (text[digitStart] == '$')
+        int sign = 1;
+        if (numeric[0] is '+' or '-')
         {
-            ReadOnlySpan<char> digits = text.AsSpan(digitStart + 1);
-            if (digits.IsEmpty || !uint.TryParse(digits, NumberStyles.AllowHexSpecifier,
-                    CultureInfo.InvariantCulture, out uint hex)) return 0;
-            long signedHex = negative ? -(long)hex : hex;
-            return signedHex is >= int.MinValue and <= int.MaxValue ? (int)signedHex : 0;
+            if (numeric[0] == '-') sign = -1;
+            numeric = numeric[1..];
         }
-        return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : 0;
-    }
+        if (numeric.IsEmpty) return 0;
 
-    // Delphi SysUtils.Trim removes only characters whose ordinal value is at most U+0020.
-    // .NET string.Trim() also removes Unicode separators such as NBSP and em space.
-    private static string TrimDelphiSysUtils(string value)
-    {
-        int start = 0;
-        int end = value.Length;
-        while (start < end && value[start] <= '\u0020') start++;
-        while (end > start && value[end - 1] <= '\u0020') end--;
-        return value.Substring(start, end - start);
+        bool hexadecimal;
+        if (numeric[0] == '$')
+        {
+            numeric = numeric[1..];
+            hexadecimal = true;
+        }
+        else if (numeric.Length >= 2 && numeric[0] == '0' && (numeric[1] is 'x' or 'X'))
+        {
+            numeric = numeric[2..];
+            hexadecimal = true;
+        }
+        else if (numeric[0] is 'x' or 'X')
+        {
+            numeric = numeric[1..];
+            hexadecimal = true;
+        }
+        else
+        {
+            hexadecimal = false;
+        }
+
+        if (hexadecimal)
+        {
+            if (numeric.IsEmpty || !uint.TryParse(numeric, NumberStyles.AllowHexSpecifier,
+                    CultureInfo.InvariantCulture, out uint hex)) return 0;
+            int signedBits = unchecked((int)hex);
+            return sign < 0 ? unchecked(-signedBits) : signedBits;
+        }
+
+        string decimalValue = sign < 0 ? "-" + numeric.ToString() : numeric.ToString();
+        return int.TryParse(decimalValue, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number) ? number : 0;
     }
 
     // Same repeated-space/tab skipping as HUtil32.GetValidStr3(str, ..., [' ', #9]).

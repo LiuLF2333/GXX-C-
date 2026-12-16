@@ -29,8 +29,11 @@ static class Program
 
         form.BeginEditSession();
         form.ButtonDefaultClick();
-        if (host.Settings.ViewHackMessage || form.IsModified)
-            throw new Exception("checkbox-only defaults behavior");
+        // M2Share's declared initial MonLimit is 30, while the Delphi reset
+        // button explicitly sets it to 10. The reset therefore changes a
+        // numeric control through RefShow and marks the dialog dirty.
+        if (host.Settings.ViewHackMessage || !form.IsModified)
+            throw new Exception("reset defaults update checkbox state and mark changed numeric defaults dirty");
 
         host.Writes.Clear();
         form.BeginEditSession();

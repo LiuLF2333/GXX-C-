@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -118,9 +119,8 @@ public sealed class TStruckDamageAbsorbMgr : IDisposable
         if (item is null || _random(100) >= item.AbsorbDamageRate)
             return damage;
 
-        double reduction = Math.Round(damage / 100.0 * item.AbsorbDamageValue,
-            MidpointRounding.ToEven);
-        int result = unchecked(damage - (int)reduction);
+        long reduction = RoundDamagePercentWin32Extended(damage, item.AbsorbDamageValue);
+        int result = unchecked((int)((long)damage - reduction));
         return result < 0 ? 0 : result;
     }
 
@@ -177,6 +177,95 @@ public sealed class TStruckDamageAbsorbMgr : IDisposable
 
     private static int RandomExclusive(int upperBound) =>
         upperBound <= 0 ? 0 : Random.Shared.Next(upperBound);
+
+    // Delphi's Win32 Extended operations round to a 64-bit significand after both
+    // division and multiplication. Keep those intermediate steps separate before
+    // applying Round's final nearest-even conversion.
+    private static long RoundDamagePercentWin32Extended(int damage, byte percent)
+    {
+        Win32Extended value = Win32Extended.FromRational(damage, 100);
+        return value.Multiply(percent).RoundToInt64();
+    }
+
+    private readonly record struct Win32Extended(bool Negative, ulong Significand, int Exponent)
+    {
+        public static Win32Extended FromRational(BigInteger numerator, BigInteger denominator)
+        {
+            if (denominator <= BigInteger.Zero)
+                throw new ArgumentOutOfRangeException(nameof(denominator));
+            if (numerator.IsZero)
+                return new Win32Extended(false, 0, 0);
+
+            bool negative = numerator.Sign < 0;
+            BigInteger magnitude = BigInteger.Abs(numerator);
+            int binaryExponent = checked((int)(magnitude.GetBitLength() - denominator.GetBitLength()));
+            if (CompareRatioToPowerOfTwo(magnitude, denominator, binaryExponent) < 0)
+                binaryExponent--;
+
+            int unitExponent = binaryExponent - 63;
+            BigInteger scaledNumerator = magnitude;
+            BigInteger scaledDenominator = denominator;
+            if (unitExponent >= 0)
+                scaledDenominator <<= unitExponent;
+            else
+                scaledNumerator <<= -unitExponent;
+
+            BigInteger significand = RoundPositiveRatioToEven(scaledNumerator, scaledDenominator);
+            if (significand == (BigInteger.One << 64))
+            {
+                significand >>= 1;
+                unitExponent++;
+            }
+            return new Win32Extended(negative, checked((ulong)significand), unitExponent);
+        }
+
+        public Win32Extended Multiply(int integer)
+        {
+            if (Significand == 0 || integer == 0)
+                return new Win32Extended(false, 0, 0);
+
+            BigInteger numerator = (BigInteger)Significand * BigInteger.Abs((long)integer);
+            BigInteger denominator = BigInteger.One;
+            if (Exponent >= 0)
+                numerator <<= Exponent;
+            else
+                denominator <<= -Exponent;
+
+            Win32Extended product = FromRational(numerator, denominator);
+            return product with { Negative = Negative ^ (integer < 0) };
+        }
+
+        public long RoundToInt64()
+        {
+            if (Significand == 0)
+                return 0;
+
+            BigInteger magnitude = Significand;
+            if (Exponent >= 0)
+                magnitude <<= Exponent;
+            else
+                magnitude = RoundPositiveRatioToEven(magnitude, BigInteger.One << -Exponent);
+
+            BigInteger rounded = Negative ? -magnitude : magnitude;
+            if (rounded < long.MinValue || rounded > long.MaxValue)
+                throw new OverflowException("Damage percentage is outside Delphi Round's Int64 range.");
+            return (long)rounded;
+        }
+    }
+
+    private static int CompareRatioToPowerOfTwo(BigInteger numerator, BigInteger denominator, int exponent) =>
+        exponent >= 0
+            ? numerator.CompareTo(denominator << exponent)
+            : (numerator << -exponent).CompareTo(denominator);
+
+    private static BigInteger RoundPositiveRatioToEven(BigInteger numerator, BigInteger denominator)
+    {
+        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        int midpointComparison = (remainder * 2).CompareTo(denominator);
+        if (midpointComparison > 0 || (midpointComparison == 0 && !quotient.IsEven))
+            quotient++;
+        return quotient;
+    }
 
     private void ThrowIfDisposed()
     {

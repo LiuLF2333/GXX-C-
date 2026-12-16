@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/AttackSabukWallConfig.cs" Link="AttackSabukWallConfig.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/Forms/AttackSabukWallConfig.pas" Link="AttackSabukWallConfig.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/AttackSabukWallConfig.dfm" Link="AttackSabukWallConfig.dfm" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

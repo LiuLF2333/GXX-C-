@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
-using System.Globalization;
 using GameOfGeeM2.CSharp.Common;
 
 namespace GameOfGeeM2.CSharp.M2Engine.Forms;
@@ -65,14 +64,26 @@ public sealed class ClientPlugManifest
         _host = host ?? throw new ArgumentNullException(nameof(host));
         if (legacyEncoding is null)
         {
-            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-            _legacyEncoding = Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.ANSICodePage);
+            _legacyEncoding = GetWindowsAnsiEncoding();
         }
         else
         {
             _legacyEncoding = legacyEncoding;
         }
     }
+
+    internal static Encoding GetWindowsAnsiEncoding()
+    {
+        if (!OperatingSystem.IsWindows()) return Encoding.Latin1;
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        // Delphi's unqualified ShortString uses the Windows system ANSI code page,
+        // independently of a thread's CurrentCulture.
+        return Encoding.GetEncoding(checked((int)GetACP()),
+            EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
 
     public void Reload()
     {

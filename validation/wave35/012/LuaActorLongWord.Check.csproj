@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/LuaScript/LuaActor.cs" Link="LuaActor.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Server.dproj" Link="M2Server.dproj" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/LuaScript/LuaActor.pas" Link="LuaActor.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../Component/pLua/src/Lua.pas" Link="LuaBinding.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

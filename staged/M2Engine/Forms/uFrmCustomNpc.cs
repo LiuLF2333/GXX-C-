@@ -126,7 +126,7 @@ public sealed class FrmCustomNpc : Form
     private readonly CheckBox _sendConfig = new() { Text = "发送自定义 NPC 配置", AutoSize = true };
     private readonly NumericUpDown _moveTime = Numeric(-1, int.MaxValue);
     private readonly ComboBox _hpFile = FileCombo();
-    private readonly NumericUpDown _hpStart = Numeric(-1, short.MaxValue);
+    private readonly NumericUpDown _hpStart = Numeric(-1, 2_100_000_000);
     private readonly NumericUpDown _hpBgX = Numeric(int.MinValue, int.MaxValue);
     private readonly NumericUpDown _hpBgY = Numeric(int.MinValue, int.MaxValue);
     private readonly NumericUpDown _hpX = Numeric(int.MinValue, int.MaxValue);
@@ -145,11 +145,11 @@ public sealed class FrmCustomNpc : Form
     private readonly NumericUpDown _keepX = Numeric(int.MinValue, int.MaxValue);
     private readonly NumericUpDown _keepY = Numeric(int.MinValue, int.MaxValue);
     private readonly ComboBox _batchFile = FileCombo();
-    private readonly NumericUpDown _batchTime = Numeric(0, ushort.MaxValue);
-    private readonly NumericUpDown _calcStart = Numeric(-1, short.MaxValue);
-    private readonly NumericUpDown _calcPlayCount = Numeric(0, ushort.MaxValue);
-    private readonly NumericUpDown _calcEmptyCount = Numeric(0, ushort.MaxValue);
-    private readonly NumericUpDown _calcDirectionCount = Numeric(0, 8);
+    private readonly NumericUpDown _batchTime = Numeric(0, 2_100_000_000);
+    private readonly NumericUpDown _calcStart = Numeric(-1, 2_100_000_000);
+    private readonly NumericUpDown _calcPlayCount = Numeric(0, 2_100_000_000);
+    private readonly NumericUpDown _calcEmptyCount = Numeric(0, 2_100_000_000);
+    private readonly NumericUpDown _calcDirectionCount = Numeric(1, 8);
     private readonly ListBox _drawOrder = new() { Height = 72, IntegralHeight = true };
     private CustomNpcEditorConfig? _current;
     private bool _isNpcChanged;
@@ -465,8 +465,8 @@ public sealed class FrmCustomNpc : Form
                 changed = action.Enabled != enabled; action.Enabled = enabled; break;
             case 3:
                 changed = kind == NpcActionKind.Stand
-                    ? SetIfChanged(action.StandFile, EffectIndex(value), x => action.StandFile = x)
-                    : SetIfChanged(action.ActionFile, EffectIndex(value), x => action.ActionFile = x); break;
+                    ? SetIfChanged(action.StandFile, ToWordUnchecked(EffectIndex(value)), x => action.StandFile = x)
+                    : SetIfChanged(action.ActionFile, ToWordUnchecked(EffectIndex(value)), x => action.ActionFile = x); break;
             case 4:
                 changed = kind == NpcActionKind.Stand
                     ? SetIfChanged(action.StandIndex, ReadInt(value, e.ColumnIndex), x => action.StandIndex = x)
@@ -481,8 +481,8 @@ public sealed class FrmCustomNpc : Form
                     : SetIfChanged(action.ActionTime, ReadInt(value, e.ColumnIndex), x => action.ActionTime = x); break;
             case 7:
                 changed = kind == NpcActionKind.Stand
-                    ? SetIfChanged(action.StandEffectFile, EffectIndex(value), x => action.StandEffectFile = x)
-                    : SetIfChanged(action.ActionEffectFile, EffectIndex(value), x => action.ActionEffectFile = x); break;
+                    ? SetIfChanged(action.StandEffectFile, ToWordUnchecked(EffectIndex(value)), x => action.StandEffectFile = x)
+                    : SetIfChanged(action.ActionEffectFile, ToWordUnchecked(EffectIndex(value)), x => action.ActionEffectFile = x); break;
             case 8:
                 changed = kind == NpcActionKind.Stand
                     ? SetIfChanged(action.StandEffectIndex, ReadInt(value, e.ColumnIndex), x => action.StandEffectIndex = x)
@@ -583,12 +583,13 @@ public sealed class FrmCustomNpc : Form
     public void SetAllActionFiles(NpcActionKind kind, bool effects, int fileIndex)
     {
         if (_current is null) return;
+        ushort packedFileIndex = ToWordUnchecked(fileIndex);
         foreach (var action in _current.Actions)
         {
-            if (kind == NpcActionKind.Stand && effects) action.StandEffectFile = fileIndex;
-            else if (kind == NpcActionKind.Stand) action.StandFile = fileIndex;
-            else if (effects) action.ActionEffectFile = fileIndex;
-            else action.ActionFile = fileIndex;
+            if (kind == NpcActionKind.Stand && effects) action.StandEffectFile = packedFileIndex;
+            else if (kind == NpcActionKind.Stand) action.StandFile = packedFileIndex;
+            else if (effects) action.ActionEffectFile = packedFileIndex;
+            else action.ActionFile = packedFileIndex;
         }
         SetNpcConfigChanged(); _actionsGrid.Invalidate();
     }
@@ -599,8 +600,8 @@ public sealed class FrmCustomNpc : Form
         if (_current is null) return;
         foreach (var action in _current.Actions)
         {
-            if (kind == NpcActionKind.Stand) action.StandTime = time;
-            else action.ActionTime = time;
+            if (kind == NpcActionKind.Stand) action.StandTime = ToWordUnchecked(time);
+            else action.ActionTime = ToWordUnchecked(time);
         }
         SetNpcConfigChanged(); _actionsGrid.Invalidate();
     }
@@ -612,12 +613,12 @@ public sealed class FrmCustomNpc : Form
         int count = Math.Clamp(directionCount, 0, _current.Actions.Length);
         for (int i = 0; i < count; i++)
         {
-            int index = startIndex + (playCount + emptyCount) * i;
+            int index = unchecked(startIndex + (playCount + emptyCount) * i);
             var action = _current.Actions[i];
-            if (kind == NpcActionKind.Stand && effects) action.StandEffectIndex = index;
-            else if (kind == NpcActionKind.Stand) { action.StandIndex = index; action.StandCount = playCount; }
-            else if (effects) action.ActionEffectIndex = index;
-            else { action.ActionIndex = index; action.ActionCount = playCount; }
+            if (kind == NpcActionKind.Stand && effects) action.StandEffectIndex = ToSmallIntUnchecked(index);
+            else if (kind == NpcActionKind.Stand) { action.StandIndex = ToSmallIntUnchecked(index); action.StandCount = ToWordUnchecked(playCount); }
+            else if (effects) action.ActionEffectIndex = ToSmallIntUnchecked(index);
+            else { action.ActionIndex = ToSmallIntUnchecked(index); action.ActionCount = ToWordUnchecked(playCount); }
         }
         SetNpcConfigChanged(); _actionsGrid.Invalidate();
     }
@@ -693,4 +694,7 @@ public sealed class FrmCustomNpc : Form
     {
         control.Value = Math.Clamp((decimal)value, control.Minimum, control.Maximum);
     }
+
+    private static ushort ToWordUnchecked(int value) => unchecked((ushort)value);
+    private static short ToSmallIntUnchecked(int value) => unchecked((short)value);
 }

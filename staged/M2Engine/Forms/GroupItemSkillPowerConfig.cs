@@ -153,26 +153,36 @@ public sealed class GroupItemSkillPowerConfigForm : Form
         Close();
     }
 
-    /// <summary>StrToIntDef(Trim(text), 0), including Delphi's '$' hex syntax.</summary>
+    /// <summary>StrToIntDef(Trim(text), 0), including Delphi's hexadecimal prefixes.</summary>
     public static int ParseDelphiIntegerOrZero(string? text)
     {
-        string value = (text ?? string.Empty).Trim();
-        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+        string value = TrimDelphi(text ?? string.Empty);
+        if (int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int parsed))
             return parsed;
 
-        bool negative = value.StartsWith("-$", StringComparison.Ordinal);
-        bool positive = value.StartsWith("+$", StringComparison.Ordinal);
-        bool hexadecimal = value.StartsWith('$') || negative || positive;
-        if (hexadecimal)
-        {
-            string digits = negative || positive ? value[2..] : value[1..];
-            if (uint.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint bits))
-            {
-                int signedBits = unchecked((int)bits);
-                return negative ? unchecked(-signedBits) : signedBits;
-            }
-        }
-        return 0;
+        bool negative = value.StartsWith("-", StringComparison.Ordinal);
+        string unsigned = value.Length > 0 && value[0] is '+' or '-' ? value[1..] : value;
+        string? digits = unsigned.StartsWith('$') ? unsigned[1..] :
+            unsigned.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? unsigned[2..] :
+            unsigned.StartsWith('x') || unsigned.StartsWith('X') ? unsigned[1..] : null;
+        if (digits is null ||
+            !uint.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint bits))
+            return 0;
+
+        int signedBits = unchecked((int)bits);
+        return negative ? unchecked(-signedBits) : signedBits;
+    }
+
+    // Delphi SysUtils.Trim removes ASCII control characters and spaces (U+0000 through
+    // U+0020). String.Trim also removes Unicode whitespace such as NBSP, changing input
+    // that the source StrToIntDef would reject.
+    private static string TrimDelphi(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= ' ') start++;
+        while (end > start && value[end - 1] <= ' ') end--;
+        return value[start..end];
     }
 }
 

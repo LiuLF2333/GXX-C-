@@ -71,6 +71,9 @@ public sealed class GlobalVarEditSession
                 break;
             default:
                 Rows[row].Name = value;
+                // Delphi enables the description-save button for every edited
+                // column other than the value column, including the name cell.
+                SaveDescriptionEnabled = true;
                 break;
         }
     }
@@ -135,11 +138,45 @@ public sealed class GlobalVarEditSession
 
     private static int ParseDelphiIntDef(string? text, int defaultValue)
     {
-        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result)) return result;
-        // Delphi's StrToIntDef also accepts $-prefixed hexadecimal values.
-        if (text is { Length: > 1 } && text[0] == '$' &&
-            int.TryParse(text.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out result)) return result;
+        if (text is null) return defaultValue;
+        // StrToIntDef accepts an optional sign before hexadecimal values using
+        // Delphi ($1234), C++ (0x1234), or x1234 syntax. Parse digits as a 32-bit
+        // bit pattern, then preserve Delphi's unchecked negation.
+        ReadOnlySpan<char> numeric = DelphiTrimStart(text.AsSpan());
+        int sign = 1;
+        if (numeric.Length > 0 && numeric[0] is '+' or '-')
+        {
+            if (numeric[0] == '-') sign = -1;
+            numeric = numeric[1..];
+        }
+        ReadOnlySpan<char> hexDigits = default;
+        if (numeric.Length > 1 && numeric[0] == '$')
+            hexDigits = numeric[1..];
+        else if (numeric.Length > 2 && numeric[0] == '0' && numeric[1] is 'x' or 'X')
+            hexDigits = numeric[2..];
+        else if (numeric.Length > 1 && numeric[0] is 'x' or 'X')
+            hexDigits = numeric[1..];
+
+        if (!hexDigits.IsEmpty &&
+            int.TryParse(hexDigits, NumberStyles.AllowHexSpecifier,
+                CultureInfo.InvariantCulture, out int hex))
+            return sign < 0 ? unchecked(-hex) : hex;
+
+        ReadOnlySpan<char> decimalNumber = text.AsSpan();
+        int leading = 0;
+        while (leading < decimalNumber.Length && decimalNumber[leading] <= '\u0020') leading++;
+        decimalNumber = decimalNumber[leading..];
+        if (int.TryParse(decimalNumber, NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture, out int result))
+            return result;
         return defaultValue;
+    }
+
+    private static ReadOnlySpan<char> DelphiTrimStart(ReadOnlySpan<char> value)
+    {
+        int start = 0;
+        while (start < value.Length && value[start] <= '\u0020') start++;
+        return value[start..];
     }
 }
 

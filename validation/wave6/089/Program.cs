@@ -36,7 +36,8 @@ for (int mask = 0; mask < 1 << CustomNpcConfig.DirectionCount; mask++)
     {
         int offset = ActionStart + slot * ActionSize;
         int sourceDirection = expected[slot];
-        int expectedEnabled = (mask & (1 << sourceDirection)) != 0 ? 1 : 0;
+        // Delphi's 32-bit LongBool stores True as all bits set (-1), False as zero.
+        int expectedEnabled = (mask & (1 << sourceDirection)) != 0 ? -1 : 0;
         Check(BinaryPrimitives.ReadInt32LittleEndian(record.AsSpan(offset)) == expectedEnabled,
             $"mask {mask}, slot {slot}: enabled flag follows stable partition");
         Check(BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(offset + 4)) == 100 + sourceDirection,

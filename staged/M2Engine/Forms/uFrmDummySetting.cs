@@ -50,9 +50,9 @@ public sealed class DummySettingForm : Form
     private readonly ListBox _monsters = new();
     private readonly TextBox _dummyName = new();
     private readonly TextBox _homeMap = new();
-    private readonly NumericUpDown _homeX = Number(-100000, 100000);
-    private readonly NumericUpDown _homeY = Number(-100000, 100000);
-    private readonly NumericUpDown _logonTime = Number(0, int.MaxValue);
+    private readonly NumericUpDown _homeX = Number(1, 2000);
+    private readonly NumericUpDown _homeY = Number(1, 2000);
+    private readonly NumericUpDown _logonTime = Number(1, 2000);
     private readonly Button _loginSelected = new() { Text = "登录选中假人", Enabled = false, AutoSize = true };
     private readonly Button _deleteDummy = new() { Text = "删除假人", Enabled = false, AutoSize = true };
     private readonly Button _save = new() { Text = "保存(&S)", AutoSize = true };
@@ -144,7 +144,6 @@ public sealed class DummySettingForm : Form
         right.Controls.Add(_loginSelected, 1, 3);
         right.Controls.Add(new Label { Text = "出生地图", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 4);
         _homeMap.Dock = DockStyle.Fill;
-        _homeMap.TextChanged += (_, _) => MarkDirty();
         right.Controls.Add(_homeMap, 1, 4);
         right.Controls.Add(new Label { Text = "出生坐标 X / Y", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 5);
         var xy = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false };
@@ -174,13 +173,13 @@ public sealed class DummySettingForm : Form
         flow.Controls.Add(AddBoundBoolean("boDummyAutoAddMP", "自动补充 MP"));
         flow.Controls.Add(AddBoundInteger("nDummyAddMPPercent", "MP 低于百分比", 1, 100));
         flow.Controls.Add(Section("攻击间隔（毫秒）"));
-        flow.Controls.Add(AddBoundInteger("dwDummyWarrorAttackTime", "战士"));
-        flow.Controls.Add(AddBoundInteger("dwDummyWizardAttackTime", "法师"));
-        flow.Controls.Add(AddBoundInteger("dwDummyTaoistAttackTime", "道士"));
+        flow.Controls.Add(AddBoundInteger("dwDummyWarrorAttackTime", "战士", min: 10, max: 10000));
+        flow.Controls.Add(AddBoundInteger("dwDummyWizardAttackTime", "法师", min: 10, max: 10000));
+        flow.Controls.Add(AddBoundInteger("dwDummyTaoistAttackTime", "道士", min: 10, max: 10000));
         flow.Controls.Add(Section("移动间隔（毫秒）"));
-        flow.Controls.Add(AddBoundInteger("dwDummyWarrorWalkTime", "战士"));
-        flow.Controls.Add(AddBoundInteger("dwDummyWizardWalkTime", "法师"));
-        flow.Controls.Add(AddBoundInteger("dwDummyTaoistWalkTime", "道士"));
+        flow.Controls.Add(AddBoundInteger("dwDummyWarrorWalkTime", "战士", min: 10, max: 10000));
+        flow.Controls.Add(AddBoundInteger("dwDummyWizardWalkTime", "法师", min: 10, max: 10000));
+        flow.Controls.Add(AddBoundInteger("dwDummyTaoistWalkTime", "道士", min: 10, max: 10000));
         AddRecoveryGroup(flow, "角色恢复（毫秒 / 基数）", "Dummy");
         AddRecoveryGroup(flow, "英雄恢复（毫秒 / 基数）", "DummyHero");
         page.Controls.Add(new Panel { Dock = DockStyle.Fill, AutoScroll = true, Controls = { flow } });
@@ -308,7 +307,7 @@ public sealed class DummySettingForm : Form
         return checkbox;
     }
 
-    private Control AddBoundInteger(string key, string? caption = null, decimal min = 0, decimal max = int.MaxValue)
+    private Control AddBoundInteger(string key, string? caption = null, decimal min = int.MinValue, decimal max = int.MaxValue)
     {
         var number = Number(min, max);
         BindInteger(key, number);
@@ -408,7 +407,7 @@ public sealed class DummySettingForm : Form
 
     private void LoginSelectedDummies()
     {
-        var map = _homeMap.Text.Trim();
+        var map = ReadString("sDummyHomeMap");
         if (!_environment.MapExists(map))
         {
             MessageBox.Show(this, "出生地图设置错误！", "错误信息", MessageBoxButtons.OK, MessageBoxIcon.Error);

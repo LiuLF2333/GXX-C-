@@ -184,8 +184,6 @@ public sealed class FrmCombatPowerSetting : Form
         _variableGrid.CellMouseDown += GridCellMouseDown;
         _copyMenu.Items.Add("复制到另一个职业的空值", null, (_, _) => CopyMissing(false));
         _copyMenu.Items.Add("复制到最后一个职业的空值", null, (_, _) => CopyMissing(true));
-        _defaultGrid.ContextMenuStrip = _copyMenu;
-        _variableGrid.ContextMenuStrip = _copyMenu;
         _defaultGrid.CellToolTipTextNeeded += (_, e) =>
         {
             if (e.RowIndex >= 0 && e.RowIndex < _defaults.Count &&
@@ -203,6 +201,8 @@ public sealed class FrmCombatPowerSetting : Form
         _defaultGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "法师战斗力+" });
         _defaultGrid.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "道士战斗力+" });
         _defaultGrid.Columns[0].FillWeight = 180;
+        for (var column = 1; column <= 3; column++)
+            _defaultGrid.Columns[column].HeaderCell.ContextMenuStrip = _copyMenu;
         _defaultGrid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(251, 251, 251);
     }
 
@@ -217,6 +217,8 @@ public sealed class FrmCombatPowerSetting : Form
         _variableGrid.Columns[0].FillWeight = 45;
         _variableGrid.Columns[1].FillWeight = 90;
         _variableGrid.Columns[5].FillWeight = 140;
+        for (var column = 2; column <= 4; column++)
+            _variableGrid.Columns[column].HeaderCell.ContextMenuStrip = _copyMenu;
         _variableGrid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(251, 251, 251);
     }
 
@@ -353,7 +355,8 @@ public sealed class FrmCombatPowerSetting : Form
 
     private void GridCellMouseDown(object? sender, DataGridViewCellMouseEventArgs e)
     {
-        if (e.Button != MouseButtons.Right || e.RowIndex < -1) return;
+        // Delphi assigns pmCopy to each VST header, not to the tree's data cells.
+        if (e.Button != MouseButtons.Right || e.RowIndex != -1) return;
         _copySourceColumn = e.ColumnIndex;
         var isDefaults = ReferenceEquals(sender, _defaultGrid);
         var valid = isDefaults ? e.ColumnIndex is >= 1 and <= 3 : e.ColumnIndex is >= 2 and <= 4;

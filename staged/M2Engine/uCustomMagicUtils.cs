@@ -387,10 +387,10 @@ public sealed class MagicIniDocument
         string currentSection = string.Empty;
         foreach (string raw in File.ReadAllLines(fileName, encoding))
         {
-            string trimmed = raw.Trim();
+            string trimmed = TrimDelphiIniWhitespace(raw);
             if (trimmed.StartsWith("[", StringComparison.Ordinal) && trimmed.EndsWith("]", StringComparison.Ordinal))
             {
-                currentSection = trimmed[1..^1].Trim();
+                currentSection = TrimDelphiIniWhitespace(trimmed[1..^1]);
                 doc.EnsureSection(currentSection);
                 doc._lines.Add(new Line(raw, currentSection));
                 continue;
@@ -401,8 +401,8 @@ public sealed class MagicIniDocument
                 doc._lines.Add(new Line(raw));
                 continue;
             }
-            string key = raw[..split].Trim();
-            string value = raw[(split + 1)..].Trim();
+            string key = TrimDelphiIniWhitespace(raw[..split]);
+            string value = TrimDelphiIniWhitespace(raw[(split + 1)..]);
             // TMemIniFileEx.ReadString uses TStringList.IndexOfName, which returns
             // the first duplicate key. Retain that value while preserving later
             // duplicate lines in the document for round-trip saves.
@@ -417,13 +417,63 @@ public sealed class MagicIniDocument
     public string GetString(string section, string key, string fallback = "") =>
         _values.TryGetValue(section, out var values) && values.TryGetValue(key, out string? value) ? value : fallback;
     public int GetInteger(string section, string key, int fallback = 0) =>
-        int.TryParse(GetString(section, key), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : fallback;
+        TryParseDelphiInteger(GetString(section, key), out int value) ? value : fallback;
     public bool GetBoolean(string section, string key, bool fallback = false)
     {
         string raw = GetString(section, key);
-        if (bool.TryParse(raw, out bool value)) return value;
-        if (int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out int integer)) return integer != 0;
-        return fallback;
+        if (TryParseDelphiInteger(raw, out int integer)) return integer != 0;
+        // The staged editor writes textual booleans before saving. Keep accepting those
+        // values for the managed editing surface while preferring Delphi's numeric INI form.
+        return bool.TryParse(raw, out bool value) ? value : fallback;
+    }
+
+    private static bool TryParseDelphiInteger(string raw, out int value)
+    {
+        ReadOnlySpan<char> numeric = raw.AsSpan();
+        int nul = numeric.IndexOf('\0');
+        if (nul >= 0) numeric = numeric[..nul];
+        while (!numeric.IsEmpty && numeric[0] == ' ') numeric = numeric[1..];
+        ReadOnlySpan<char> signedNumber = numeric;
+        int sign = 1;
+        if (numeric.Length > 0 && numeric[0] is '+' or '-')
+        {
+            if (numeric[0] == '-') sign = -1;
+            numeric = numeric[1..];
+        }
+
+        bool isHex = false;
+        if (numeric.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            numeric = numeric[2..];
+            isHex = true;
+        }
+        else if (numeric.Length > 0 && (numeric[0] == '$' || numeric[0] is 'x' or 'X'))
+        {
+            numeric = numeric[1..];
+            isHex = true;
+        }
+
+        if (isHex && !numeric.IsEmpty && int.TryParse(numeric, NumberStyles.AllowHexSpecifier,
+                CultureInfo.InvariantCulture, out int hex))
+        {
+            value = sign < 0 ? unchecked(-hex) : hex;
+            return true;
+        }
+
+        return int.TryParse(signedNumber, NumberStyles.AllowLeadingSign,
+            CultureInfo.InvariantCulture, out value);
+    }
+
+    // Common.IniFilesEx calls SysUtils.Trim on each line and on its key/value
+    // substrings. Delphi's Trim removes control characters through U+0020 and
+    // leaves Unicode whitespace such as NBSP intact.
+    private static string TrimDelphiIniWhitespace(string value)
+    {
+        int start = 0;
+        int end = value.Length - 1;
+        while (start <= end && value[start] <= ' ') start++;
+        while (end >= start && value[end] <= ' ') end--;
+        return start == 0 && end == value.Length - 1 ? value : value.Substring(start, end - start + 1);
     }
     public void SetString(string section, string key, string value) => SetRaw(section, key, value);
     public void SetInteger(string section, string key, int value) => SetRaw(section, key, value.ToString(CultureInfo.InvariantCulture));

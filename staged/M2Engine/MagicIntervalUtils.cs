@@ -176,9 +176,44 @@ public class MagicIntervalList : IDisposable
     private static bool TryParseDelphiInteger(string text, out int value)
     {
         text = TrimDelphi(text);
-        if (text.StartsWith('$'))
-            return int.TryParse(text.AsSpan(1), NumberStyles.AllowHexSpecifier,
-                CultureInfo.InvariantCulture, out value);
+        ReadOnlySpan<char> number = text.AsSpan();
+        bool negative = false;
+        if (!number.IsEmpty && number[0] is '+' or '-')
+        {
+            negative = number[0] == '-';
+            number = number[1..];
+        }
+
+        bool isHex = false;
+        if (!number.IsEmpty && number[0] == '$')
+        {
+            number = number[1..];
+            isHex = true;
+        }
+        else if (number.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            number = number[2..];
+            isHex = true;
+        }
+        else if (!number.IsEmpty && number[0] is 'x' or 'X')
+        {
+            number = number[1..];
+            isHex = true;
+        }
+
+        if (isHex)
+        {
+            if (uint.TryParse(number, NumberStyles.AllowHexSpecifier,
+                    CultureInfo.InvariantCulture, out uint hexValue))
+            {
+                value = unchecked((int)hexValue);
+                if (negative) value = unchecked(-value);
+                return true;
+            }
+
+            value = 0;
+            return false;
+        }
 
         // TrimDelphi already handled the exact permitted edge characters. Disable
         // .NET's broader numeric whitespace handling here so NBSP remains invalid.

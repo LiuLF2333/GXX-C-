@@ -47,8 +47,12 @@ manager.Add(irregular);
 Check(manager.Count == 2 && ReferenceEquals(manager[0], range), "manager preserves insertion order");
 Check(manager[-1] is null && manager[2] is null, "manager invalid indexes return null");
 Check(ReferenceEquals(manager.MapSafeArea("testmap"), range), "map lookup ignores case");
+Check(ReferenceEquals(manager.MapSafeArea("É"), null) && !manager.PointInSafeArea("É", 16, 26),
+    "Delphi SameText does not fold non-ASCII Unicode characters");
 Check(manager.PointInSafeArea("TESTMAP", 16, 26), "map-level point query");
 Check(ReferenceEquals(manager.GetAllotypeSafeArea("irregular", 7), irregular), "allotype lookup by map and ID");
+Check(manager.GetAllotypeSafeArea("érrEgular", 7) is null,
+    "allotype map lookup only folds ASCII case");
 Check(manager.GetAllotypeSafeArea("irregular", 8) is null, "allotype lookup misses wrong ID");
 manager.Clear();
 Check(manager.Count == 0 && manager.MapSafeArea("TestMap") is null, "clear removes managed areas");

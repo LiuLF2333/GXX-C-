@@ -9,7 +9,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../staged/M2Engine/uCustomNpcUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/CustomNpcIniPathPolicy.cs" />
     <Compile Include="../../../staged/Common/MemoryIniFiles.cs" />
+    <Compile Include="../../../staged/Common/IniFilesEx.cs" />
     <Compile Include="../../../staged/Common/CheckUnit.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
