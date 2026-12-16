@@ -282,7 +282,7 @@ static async Task ValidateDataEngineCandidate()
     DbWireMessage firstTask = await ReadFrame(peerStream);
     DbWireMessage keepAlive = await ReadFrame(peerStream);
     Check(initialMagic.Message.Ident == 1015 && initialItems.Message.Ident == 1016 &&
-          firstTask.Message.Ident == 1000 && keepAlive.Message.Ident == 1,
+          firstTask.Message.Ident == 1000 && keepAlive.Message.Ident == 1014,
         "DataEngine sends initial lists and first queued task, then handles keepalive independently");
     await Task.Delay(100);
     if (peerStream.DataAvailable)

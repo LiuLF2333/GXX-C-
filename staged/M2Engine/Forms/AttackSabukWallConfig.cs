@@ -238,7 +238,7 @@ public sealed class AttackSabukWallConfigForm : Form
         }
 
         ButtonOK.Enabled = false;
-        var guildName = EditGuildName.Text.Trim();
+        var guildName = TrimDelphi(EditGuildName.Text);
         var attackDate = AttackDatePicker.Value.Date;
 
         if (_addAttackGuild)
@@ -298,6 +298,17 @@ public sealed class AttackSabukWallConfigForm : Form
         if (value < DateTimePicker.MinimumDateTime) return DateTimePicker.MinimumDateTime;
         if (value > DateTimePicker.MaximumDateTime) return DateTimePicker.MaximumDateTime;
         return value;
+    }
+
+    // Delphi SysUtils.Trim removes code units through U+0020; .NET Trim also
+    // removes wider Unicode whitespace.
+    private static string TrimDelphi(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= '\u0020') start++;
+        while (end > start && value[end - 1] <= '\u0020') end--;
+        return value[start..end];
     }
 
     private sealed record GuildListItem(IAttackSabukGuild Guild)

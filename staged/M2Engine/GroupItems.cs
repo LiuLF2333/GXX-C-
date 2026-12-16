@@ -101,7 +101,10 @@ public sealed class GroupItems
                     RequiredCount = count,
                     Description = description
                 };
-                item.ItemNames.AddRange(SplitDelimited(namesText.Trim()));
+                // TrimStringList deletes only entries whose Delphi-trimmed text is
+                // empty; it does not rewrite entries that remain in the list.
+                item.ItemNames.AddRange(SplitDelimited(TrimDelphi(namesText))
+                    .Where(value => TrimDelphi(value).Length != 0));
 
                 var flagsText = TakeToken(ref rest);
                 var ratesText = TakeToken(ref rest);
@@ -334,38 +337,164 @@ public sealed class GroupItems
         return token;
     }
 
-    private static List<string> SplitDelimited(string text) =>
-        text.Split('|', StringSplitOptions.RemoveEmptyEntries)
-            .Select(value => value.Trim())
-            .Where(value => value.Length != 0)
-            .ToList();
+    private static string TrimDelphi(string value)
+    {
+        // SysUtils.Trim removes only code units U+0000 through U+0020.
+        var start = 0;
+        var end = value.Length;
+        while (start < end && value[start] <= '\u0020')
+            start++;
+        while (end > start && value[end - 1] <= '\u0020')
+            end--;
+        return value[start..end];
+    }
+
+    private static List<string> SplitDelimited(string text)
+    {
+        // Mirrors Classes.ExtractStrings(['|'], [], PChar(text)). Delphi adds
+        // CR/LF to both separator and whitespace sets, adds NUL and quote
+        // characters to separators, and preserves quote characters in items.
+        var fields = new List<string>();
+        if (text.Length == 0 || text[0] == '\0')
+            return fields;
+
+        var tail = 0;
+        var inQuote = false;
+        var quoteChar = '\0';
+        while (true)
+        {
+            while (tail < text.Length && text[tail] is '\r' or '\n')
+                tail++;
+
+            var head = tail;
+            while (true)
+            {
+                while (tail < text.Length &&
+                    ((inQuote && text[tail] != '\0' && text[tail] != quoteChar) ||
+                     (!inQuote && !IsExtractStringsSeparator(text[tail]))))
+                {
+                    tail++;
+                }
+
+                if (tail < text.Length && text[tail] is '\'' or '"')
+                {
+                    if (quoteChar != '\0' && quoteChar == text[tail])
+                        quoteChar = '\0';
+                    else if (quoteChar == '\0')
+                        quoteChar = text[tail];
+                    inQuote = quoteChar != '\0';
+                    tail++;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            var eos = tail >= text.Length || text[tail] == '\0';
+            if (head != tail && text[head] != '\0')
+                fields.Add(text[head..tail]);
+            if (eos)
+                break;
+            tail++;
+        }
+
+        return fields;
+    }
+
+    private static bool IsExtractStringsSeparator(char value) =>
+        value is '\0' or '\r' or '\n' or '\'' or '"' or '|';
 
     private static int ParseInteger(string text, int defaultValue)
     {
-        var valueText = text.AsSpan().Trim();
-        if (valueText.StartsWith("$", StringComparison.Ordinal))
+        // Mirrors System._ValLong used by SysUtils.StrToIntDef: only leading
+        // ordinary spaces are skipped, the sign precedes hexadecimal prefixes,
+        // and trailing characters are not trimmed.
+        ReadOnlySpan<char> value = text.AsSpan();
+        var index = 0;
+        while (index < value.Length && value[index] == ' ')
+            index++;
+
+        var negative = false;
+        if (index < value.Length && value[index] is '+' or '-')
         {
-            return int.TryParse(valueText[1..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var hexValue)
-                ? hexValue
-                : defaultValue;
+            negative = value[index] == '-';
+            index++;
         }
 
-        return int.TryParse(valueText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : defaultValue;
+        var result = 0;
+        var empty = true;
+        var hexadecimal = index < value.Length &&
+            (((value[index] == '0') && (index + 1 < value.Length) && (value[index + 1] is 'x' or 'X')) ||
+             (value[index] == '$') ||
+             (value[index] is 'x' or 'X'));
+        if (hexadecimal)
+        {
+            index += value[index] == '0' ? 2 : 1;
+            while (index < value.Length)
+            {
+                var digit = HexDigit(value[index]);
+                if (digit < 0)
+                    break;
+                if (result < 0 || result > (int.MaxValue >> 3))
+                    break;
+                result = unchecked((result << 4) + digit);
+                index++;
+                empty = false;
+            }
+
+            if (negative)
+                result = unchecked(-result);
+        }
+        else
+        {
+            while (index < value.Length)
+            {
+                var digit = value[index] - '0';
+                if ((uint)digit > 9)
+                    break;
+                if (result < 0 || result > int.MaxValue / 10)
+                    break;
+                result = unchecked(result * 10 + digit);
+                index++;
+                empty = false;
+            }
+
+            if (negative)
+                result = unchecked(-result);
+            if (result != 0 && negative != (result < 0))
+                index--;
+        }
+
+        if (empty || (index < value.Length && value[index] != '\0'))
+            return defaultValue;
+        return result;
+    }
+
+    private static int HexDigit(char value)
+    {
+        if (value is >= '0' and <= '9')
+            return value - '0';
+        if (value is >= 'A' and <= 'F')
+            return value - 'A' + 10;
+        if (value is >= 'a' and <= 'f')
+            return value - 'a' + 10;
+        return -1;
     }
 
     private static void FillFlags(bool[] destination, string text)
     {
-        // The Delphi loader trims the whole field before ExtractStrings, then
-        // compares each extracted token with exactly "1". Unlike item names,
-        // it does not trim each flag token individually.
-        var fields = text.Trim().Split('|', StringSplitOptions.RemoveEmptyEntries);
-        for (var i = 0; i < Math.Min(destination.Length, fields.Length); i++)
+        // The Delphi loader trims the whole field with SysUtils.Trim before
+        // ExtractStrings, then compares each extracted token with exactly "1".
+        // Unlike item names, Delphi does not trim each flag token individually.
+        var fields = SplitDelimited(TrimDelphi(text));
+        for (var i = 0; i < Math.Min(destination.Length, fields.Count); i++)
             destination[i] = fields[i] == "1";
     }
 
     private static void FillIntegers(int[] destination, string text)
     {
-        var fields = SplitDelimited(text.Trim());
+        var fields = SplitDelimited(TrimDelphi(text));
         for (var i = 0; i < Math.Min(destination.Length, fields.Count); i++)
             destination[i] = ParseInteger(fields[i], 0);
     }

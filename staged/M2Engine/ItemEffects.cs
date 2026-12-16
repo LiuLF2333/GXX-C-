@@ -271,35 +271,52 @@ public sealed class ItemEffects : IDisposable
     private static string B(bool value) => value ? "1" : "0";
     private static int Number(string? value, int fallback)
     {
-        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result))
-            return result;
+        // Delphi SysUtils.StrToIntDef -> Val skips leading U+0020 spaces only and
+        // rejects trailing characters; .NET whitespace parsing is broader.
+        ReadOnlySpan<char> text = (value ?? string.Empty).AsSpan();
+        while (!text.IsEmpty && text[0] == ' ')
+            text = text[1..];
+        if (text.IsEmpty)
+            return fallback;
 
-        string text = value?.Trim() ?? string.Empty;
+        ReadOnlySpan<char> integer = text;
         bool negative = false;
-        if (text.Length > 0 && (text[0] == '-' || text[0] == '+'))
+        if (text[0] is '+' or '-')
         {
             negative = text[0] == '-';
             text = text[1..];
-        }
-
-        if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
-            text = text[2..];
-        else if (text.StartsWith('x') || text.StartsWith('X') || text.StartsWith('$'))
-            text = text[1..];
-        else
-            return fallback;
-
-        if (!uint.TryParse(text, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint magnitude))
-            return fallback;
-
-        if (negative)
-        {
-            if (magnitude > 0x80000000u)
+            if (text.IsEmpty || text[0] is '+' or '-')
                 return fallback;
-            return magnitude == 0x80000000u ? int.MinValue : -(int)magnitude;
         }
 
-        return unchecked((int)magnitude);
+        if (text[0] == '$')
+        {
+            text = text[1..];
+        }
+        else if (text.Length >= 2 && text[0] == '0' && text[1] is 'x' or 'X')
+        {
+            text = text[2..];
+        }
+        else if (text[0] is 'x' or 'X')
+        {
+            text = text[1..];
+        }
+        else
+        {
+            return int.TryParse(integer, NumberStyles.AllowLeadingSign,
+                    CultureInfo.InvariantCulture, out int result)
+                ? result
+                : fallback;
+        }
+
+        if (text.IsEmpty || !uint.TryParse(text, NumberStyles.AllowHexSpecifier,
+                CultureInfo.InvariantCulture, out uint magnitude))
+            return fallback;
+
+        // Delphi accepts the full 32-bit hexadecimal bit pattern and applies a
+        // leading minus with unchecked Integer arithmetic.
+        int signedValue = unchecked((int)magnitude);
+        return negative ? unchecked(-signedValue) : signedValue;
     }
 
     private static Encoding LegacyAnsiEncoding()

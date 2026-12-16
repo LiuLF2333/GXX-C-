@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace GameOfGeeM2.CSharp.M2Engine;
 
 /// <summary>
@@ -246,13 +244,14 @@ public sealed class UserCastle
         ArgumentNullException.ThrowIfNull(guild);
         if (UnderWar && !CanGetCastle(guild)) return false;
         ICastleGuild? previous = MasterGuild;
+        if (previous is not null && !ReferenceEquals(previous, guild))
+            _runtime.ExecuteGuildScript(previous, "@LostCastle");
         MasterGuild = guild;
         OwnGuildName = guild.Name;
         ChangeDate = _runtime.Now;
         Save();
         _runtime.Broadcast($"{Rules.Name}: {OwnGuildName}");
         _runtime.ExecuteGuildScript(guild, "@GetCastle");
-        if (previous is not null) _runtime.ExecuteGuildScript(previous, "@LostCastle");
         return true;
     }
 
@@ -394,14 +393,48 @@ public sealed class UserCastle
     {
         ArgumentNullException.ThrowIfNull(guild);
         if (_attackers.Any(a => ReferenceEquals(a.Guild, guild))) return false;
-        _attackers.Add(new CastleAttacker(guild, guild.Name, date.Date));
+        _attackers.Add(new CastleAttacker(guild, guild.Name, date));
         Save();
         return true;
     }
 
-    public bool AddAttacker(ICastleGuild guild) => AddAttacker(guild, _runtime.Now.Date.AddDays(Rules.StartWarDays));
+    public bool AddAttacker(ICastleGuild guild, int day) => AddAttacker(guild, AddDateTimeOfDay(_runtime.Now, day));
+    public bool AddAttacker(ICastleGuild guild) => AddAttacker(guild, Rules.StartWarDays);
 
-    public string GetWarDate() => _attackers.Count == 0 ? string.Empty : _attackers[0].AttackDate.ToString("yyyy年M月d日", CultureInfo.InvariantCulture);
+    // Mirrors M2Share.AddDateTimeOfDay, including its one-based positive offset,
+    // unchanged non-positive input, and non-leap month table.
+    private static DateTime AddDateTimeOfDay(DateTime dateTime, int day)
+    {
+        if (day <= 0) return dateTime;
+        day--;
+        int year = dateTime.Year;
+        int month = dateTime.Month;
+        int dayOfMonth = dateTime.Day;
+        ReadOnlySpan<int> monthDays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+        while (true)
+        {
+            int daysInMonth = monthDays[month];
+            if (daysInMonth >= dayOfMonth + day) break;
+            day = dayOfMonth + day - daysInMonth - 1;
+            dayOfMonth = 1;
+            if (month < 12)
+            {
+                month++;
+                continue;
+            }
+            month = 1;
+            if (year == 99)
+            {
+                year = 2000;
+                continue;
+            }
+            year++;
+        }
+        dayOfMonth += day;
+        return new DateTime(year, month, dayOfMonth, 0, 0, 0, dateTime.Kind);
+    }
+
+    public string GetWarDate() => _attackers.Count == 0 ? string.Empty : FormatAttackDate(_attackers[0].AttackDate);
 
     public string GetAttackWarList()
     {
@@ -414,7 +447,7 @@ public sealed class UserCastle
             {
                 if (result.Length > 0) result.Append('\\');
                 current = attacker.AttackDate.Date;
-                result.Append(current.Value.ToString("yyyy年M月d日", CultureInfo.InvariantCulture)).Append('\\');
+                result.Append(FormatAttackDate(current.Value)).Append('\\');
                 currentLength = 0;
             }
             string name = $"\"{attacker.GuildName}\"";
@@ -424,6 +457,9 @@ public sealed class UserCastle
         }
         return result.ToString();
     }
+
+    private static string FormatAttackDate(DateTime date) =>
+        FormattableString.Invariant($"{date.Year}年{date.Month}月{date.Day}日");
 
     public void AddTaxGold(int gold)
     {

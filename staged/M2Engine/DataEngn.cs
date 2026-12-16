@@ -53,9 +53,15 @@ public interface IHeroLoadOperation
     bool IsDeputyHero { get; }
 }
 
+/// <summary>Rename metadata: Delphi TDBRenameChr.boHuman selects human or hero rename.</summary>
+public interface IRenameCharacterOperation
+{
+    bool IsHuman { get; }
+}
+
 public enum HeroLoadOperation
 {
-    Create, Delete, Load, CreateDeputy, DeleteDeputy, LoadDeputy, QueryStorage, QueryAssess, Assess, Save
+    Create, Delete, Load, CreateDeputy, DeleteDeputy, LoadDeputy, QueryStorage, QueryAssess, Assess
 }
 
 /// <summary>
@@ -78,6 +84,9 @@ public sealed class DataEngine : IAsyncDisposable
     private readonly object _stateLock = new();
     private TcpClient? _client;
     private NetworkStream? _stream;
+    private CancellationTokenSource? _connectionCts;
+    private Task? _reader;
+    private long _connectionGeneration;
     private Task? _worker;
     private int _taskId;
     private int _humanSaveCount;
@@ -90,7 +99,7 @@ public sealed class DataEngine : IAsyncDisposable
     private bool _connected;
     private bool _canSend = true;
     private bool _sentInitialLists;
-    private bool _disposed;
+    private int _disposed;
 
     public DataEngine(IDbEngineHost host, IDbDataCodec codec)
     {
@@ -108,6 +117,8 @@ public sealed class DataEngine : IAsyncDisposable
         {
             lock (_stateLock)
             {
+                if (value && Volatile.Read(ref _disposed) != 0)
+                    return;
                 _active = value;
                 if (value && (_worker is null || _worker.IsCompleted))
                     _worker = Task.Run(() => RunAsync(_lifetime.Token));
@@ -187,17 +198,23 @@ public sealed class DataEngine : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(predicate);
         lock (_taskLock)
         {
-            var keep = new Queue<DbTask>();
-            while (_tasks.TryDequeue(out var task))
+            DbTask[] queued = _tasks.ToArray();
+            bool[] remove = new bool[queued.Length];
+            for (int i = 0; i < queued.Length; i++)
+                remove[i] = predicate(queued[i]);
+
+            _tasks.Clear();
+            for (int i = 0; i < queued.Length; i++)
             {
-                if (predicate(task))
+                DbTask task = queued[i];
+                if (!remove[i])
                 {
-                    if (task.Type == DbTaskType.SaveHuman) Interlocked.Decrement(ref _humanSaveCount);
-                    if (task.Type == DbTaskType.SaveHero) Interlocked.Decrement(ref _heroSaveCount);
+                    _tasks.Enqueue(task);
+                    continue;
                 }
-                else keep.Enqueue(task);
+                if (task.Type == DbTaskType.SaveHuman) Interlocked.Decrement(ref _humanSaveCount);
+                if (task.Type == DbTaskType.SaveHero) Interlocked.Decrement(ref _heroSaveCount);
             }
-            while (keep.TryDequeue(out var task)) _tasks.Enqueue(task);
         }
     }
 
@@ -226,13 +243,14 @@ public sealed class DataEngine : IAsyncDisposable
                 else if (_host.MonotonicMilliseconds - _lastKeepAlive >= 10_000)
                 {
                     _lastKeepAlive = _host.MonotonicMilliseconds;
-                    await SendMessageAsync(new DbDefaultMessage(0, 0x0001, 0, 0, 0), ReadOnlyMemory<byte>.Empty, true, cancellationToken).ConfigureAwait(false);
+                    await SendMessageAsync(new DbDefaultMessage(0, 1014, 0, 0, 0), ReadOnlyMemory<byte>.Empty, true, cancellationToken).ConfigureAwait(false);
                 }
 
                 await ProcessAvailableFramesAsync(cancellationToken).ConfigureAwait(false);
                 await ProcessOneTaskAsync(cancellationToken).ConfigureAwait(false);
                 if (_host.CacheRankData && _host.MonotonicMilliseconds - _lastRankCache >= 30_000)
                 {
+                    _lastRankCache = _host.MonotonicMilliseconds;
                     Enqueue(new DbTask(DbTaskType.CacheRankData, 0L));
                 }
                 await Task.Delay(1, cancellationToken).ConfigureAwait(false);
@@ -249,29 +267,70 @@ public sealed class DataEngine : IAsyncDisposable
     private async Task TryConnectAsync(CancellationToken cancellationToken)
     {
         await DisconnectCoreAsync(resetReconnectTimers: false).ConfigureAwait(false);
+        string address = _host.Address;
+        int port = _host.Port;
         var client = new TcpClient();
+        CancellationTokenSource attempt;
+        lock (_stateLock)
+        {
+            if (!_active || Volatile.Read(ref _disposed) != 0)
+            {
+                client.Dispose();
+                return;
+            }
+            attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _connectionCts = attempt;
+        }
+
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(attempt.Token);
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
-            await client.ConnectAsync(_host.Address, _host.Port, timeout.Token).ConfigureAwait(false);
-            _client = client;
-            _stream = client.GetStream();
-            Volatile.Write(ref _connected, true);
-            _sentInitialLists = false;
-            lock (_receiveLock) _receiveBuffer.Clear();
-            _lastSend = _host.MonotonicMilliseconds;
-            _host.OnConnected(_host.Address, _host.Port);
-            _ = ReadSocketAsync(client, _stream, cancellationToken);
+            await client.ConnectAsync(address, port, timeout.Token).ConfigureAwait(false);
         }
         catch
         {
             client.Dispose();
+            bool disposeAttempt = false;
+            lock (_stateLock)
+            {
+                if (ReferenceEquals(_connectionCts, attempt))
+                {
+                    _connectionCts = null;
+                    disposeAttempt = true;
+                }
+            }
+            if (disposeAttempt) attempt.Dispose();
+            return;
+        }
+
+        lock (_stateLock)
+        {
+            if (!_active || Volatile.Read(ref _disposed) != 0 || attempt.IsCancellationRequested ||
+                !ReferenceEquals(_connectionCts, attempt))
+            {
+                client.Dispose();
+                return;
+            }
+
+            NetworkStream stream = client.GetStream();
+            long generation = ++_connectionGeneration;
+            _client = client;
+            _stream = stream;
+            Volatile.Write(ref _connected, true);
+            _sentInitialLists = false;
+            _canSend = true;
+            lock (_receiveLock) _receiveBuffer.Clear();
+            _lastSend = _host.MonotonicMilliseconds;
+            _host.OnConnected(address, port);
+            if (_connected && generation == _connectionGeneration && ReferenceEquals(_connectionCts, attempt))
+                _reader = ReadSocketAsync(generation, client, stream, attempt.Token);
         }
     }
 
-    private async Task ReadSocketAsync(TcpClient client, NetworkStream stream, CancellationToken cancellationToken)
+    private async Task ReadSocketAsync(long generation, TcpClient client, NetworkStream stream, CancellationToken cancellationToken)
     {
+        await Task.Yield();
         var buffer = new byte[8192];
         try
         {
@@ -283,8 +342,15 @@ public sealed class DataEngine : IAsyncDisposable
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
-        catch (Exception ex) { _host.OnProtocolError($"DB socket read: {ex.Message}"); }
-        finally { await DisconnectCoreAsync(resetReconnectTimers: false).ConfigureAwait(false); }
+        catch (Exception ex)
+        {
+            bool report;
+            lock (_stateLock)
+                report = Volatile.Read(ref _disposed) == 0 && _connected &&
+                         generation == _connectionGeneration && !cancellationToken.IsCancellationRequested;
+            if (report) _host.OnProtocolError($"DB socket read: {ex.Message}");
+        }
+        finally { await DisconnectCoreAsync(resetReconnectTimers: false, expectedGeneration: generation).ConfigureAwait(false); }
     }
 
     private async Task ProcessOneTaskAsync(CancellationToken cancellationToken)
@@ -342,7 +408,7 @@ public sealed class DataEngine : IAsyncDisposable
         DbTaskType.LoadDummy => new(0, 1010, 0, 0, 0),
         DbTaskType.LoadHero => HeroMessage(record),
         DbTaskType.SaveHero => new(0, 1004, 0, 0, 0),
-        DbTaskType.RenameCharacter => new(0, 1002, 0, 0, 0),
+        DbTaskType.RenameCharacter => RenameMessage(record),
         DbTaskType.ChangeGold => new(0, 1013, 0, 0, 0),
         DbTaskType.GetRankData => new(0, 1011, 0, 0, 0),
         DbTaskType.QueryHumanInfo => new(0, 1012, 0, 0, 0),
@@ -350,6 +416,12 @@ public sealed class DataEngine : IAsyncDisposable
         DbTaskType.SellPlayerDelegator => new(0, 1019, 0, 0, 0),
         _ => throw new ArgumentOutOfRangeException(nameof(type))
     };
+
+    private static DbDefaultMessage RenameMessage(object record)
+    {
+        bool isHuman = record is not IRenameCharacterOperation operation || operation.IsHuman;
+        return new DbDefaultMessage(0, (ushort)(isHuman ? 1002 : 1009), 0, 0, 0);
+    }
 
     private static DbDefaultMessage HeroMessage(object record)
     {
@@ -379,13 +451,35 @@ public sealed class DataEngine : IAsyncDisposable
 
     private async Task SendMessageAsync(DbDefaultMessage message, ReadOnlyMemory<byte> payload, bool exemptFromThrottle, CancellationToken cancellationToken)
     {
-        var stream = _stream;
-        if (stream is null || !Connected) return;
+        NetworkStream? stream;
+        CancellationToken connectionToken;
+        lock (_stateLock)
+        {
+            stream = _stream;
+            if (stream is null || !_connected) return;
+            connectionToken = _connectionCts?.Token ?? CancellationToken.None;
+        }
         var wire = CreateWireFrame(message, payload.Span);
         if (!exemptFromThrottle) { _canSend = false; _lastSend = _host.MonotonicMilliseconds; }
-        using var sendTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using var sendTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, connectionToken);
         sendTimeout.CancelAfter(TimeSpan.FromSeconds(60));
-        await stream.WriteAsync(wire, sendTimeout.Token).ConfigureAwait(false);
+        try
+        {
+            await stream.WriteAsync(wire, sendTimeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (connectionToken.IsCancellationRequested || cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (OperationCanceledException)
+        {
+            throw new TimeoutException("DB socket write timed out after 60 seconds.");
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException &&
+                                   (connectionToken.IsCancellationRequested || !Connected))
+        {
+            return;
+        }
     }
 
     /// <summary>Serializes the packed TDBMsgHeader plus payload using Delphi's little-endian layout.</summary>
@@ -449,7 +543,8 @@ public sealed class DataEngine : IAsyncDisposable
     {
         while (true)
         {
-            byte[] frame;
+            byte[] frame = Array.Empty<byte>();
+            bool invalidLength = false;
             lock (_receiveLock)
             {
                 if (_receiveBuffer.Count < WireHeaderSize) return;
@@ -458,13 +553,25 @@ public sealed class DataEngine : IAsyncDisposable
                 if (payloadLength < 0 || payloadLength > 64 * 1024 * 1024)
                 {
                     _receiveBuffer.Clear();
-                    _host.OnProtocolError("Invalid DB frame length; receive stream cleared.");
+                    invalidLength = true;
+                }
+                else if (_receiveBuffer.Count < WireHeaderSize + payloadLength)
+                {
                     return;
                 }
-                if (_receiveBuffer.Count < WireHeaderSize + payloadLength) return;
-                frame = bytes.AsSpan(0, WireHeaderSize + payloadLength).ToArray();
-                _receiveBuffer.RemoveRange(0, frame.Length);
+                else
+                {
+                    frame = bytes.AsSpan(0, WireHeaderSize + payloadLength).ToArray();
+                    _receiveBuffer.RemoveRange(0, frame.Length);
+                }
             }
+            if (invalidLength)
+            {
+                _canSend = true;
+                _host.OnProtocolError("Invalid DB frame length; receive stream cleared.");
+                return;
+            }
+            _canSend = true;
             if (!TryParseWireFrame(frame, out var parsed, out _, out var error))
             {
                 _host.OnProtocolError(error ?? "Malformed DB frame.");
@@ -481,7 +588,7 @@ public sealed class DataEngine : IAsyncDisposable
         if (data.IsEmpty) return 0;
         uint crc = 0xDBC66688u ^ 0xFFFFFFFFu;
         foreach (var value in data) crc = CrcTable[(crc ^ value) & 0xFF] ^ (crc >> 8);
-        return crc;
+        return crc ^ 0xFFFFFFFFu;
     }
 
     private static readonly uint[] CrcTable = BuildCrcTable();
@@ -499,33 +606,73 @@ public sealed class DataEngine : IAsyncDisposable
 
     public Task DisconnectAsync() => DisconnectCoreAsync(resetReconnectTimers: true);
 
-    private async Task DisconnectCoreAsync(bool resetReconnectTimers)
+    private async Task DisconnectCoreAsync(bool resetReconnectTimers, long? expectedGeneration = null)
     {
-        var wasConnected = Interlocked.Exchange(ref _connected, false);
-        var stream = Interlocked.Exchange(ref _stream, null);
-        var client = Interlocked.Exchange(ref _client, null);
-        try { stream?.Dispose(); } catch { }
-        try { client?.Dispose(); } catch { }
-        _sentInitialLists = false;
-        lock (_receiveLock) _receiveBuffer.Clear();
-        if (resetReconnectTimers && wasConnected)
+        NetworkStream? stream;
+        TcpClient? client;
+        CancellationTokenSource? connectionCts;
+        Task? reader;
+        bool notifyDisconnected;
+        lock (_stateLock)
         {
-            _lastConnectAttempt = _host.MonotonicMilliseconds;
-            _lastKeepAlive = _lastConnectAttempt;
+            if (expectedGeneration is long expected && expected != _connectionGeneration)
+                return;
+
+            bool wasConnected = _connected;
+            notifyDisconnected = wasConnected;
+            stream = _stream;
+            client = _client;
+            connectionCts = _connectionCts;
+            reader = expectedGeneration is null ? _reader : null;
+
+            _stream = null;
+            _client = null;
+            _connectionCts = null;
+            _reader = null;
+            Volatile.Write(ref _connected, false);
+            _connectionGeneration++;
+            _sentInitialLists = false;
+            lock (_receiveLock) _receiveBuffer.Clear();
+            if (resetReconnectTimers && wasConnected)
+            {
+                _lastConnectAttempt = _host.MonotonicMilliseconds;
+                _lastKeepAlive = _lastConnectAttempt;
+            }
         }
-        if (wasConnected) _host.OnDisconnected();
-        await Task.CompletedTask;
+
+        try
+        {
+            try { connectionCts?.Cancel(); } catch (ObjectDisposedException) { }
+            try { stream?.Dispose(); } catch { }
+            try { client?.Dispose(); } catch { }
+            if (reader is not null)
+            {
+                try { await reader.ConfigureAwait(false); } catch { }
+            }
+        }
+        finally
+        {
+            connectionCts?.Dispose();
+            if (notifyDisconnected) _host.OnDisconnected();
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (_disposed) return;
-        _disposed = true;
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
         _lifetime.Cancel();
         await DisconnectCoreAsync(resetReconnectTimers: true).ConfigureAwait(false);
         if (_worker is not null)
         {
             try { await _worker.ConfigureAwait(false); } catch (OperationCanceledException) { }
+        }
+        await DisconnectCoreAsync(resetReconnectTimers: true).ConfigureAwait(false);
+        lock (_taskLock)
+        {
+            _tasks.Clear();
+            _humanSaveCount = 0;
+            _heroSaveCount = 0;
         }
         _lifetime.Dispose();
     }

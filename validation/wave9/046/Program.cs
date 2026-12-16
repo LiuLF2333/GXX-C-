@@ -41,7 +41,8 @@ string pas = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "JClasses.p
 string cs = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "JClasses.cs"));
 Check(pas.Contains("if (FList <> nil) and (Count > 0) then", StringComparison.Ordinal),
     "Delphi enters QuickSort for every non-empty list");
-Check(cs.Contains("if (Count > 0) QuickSort", StringComparison.Ordinal),
+Check(cs.Contains("if (Count == 0) return;", StringComparison.Ordinal)
+      && cs.Contains("QuickSort(0, Count - 1, compare);", StringComparison.Ordinal),
     "managed CList enters QuickSort for every non-empty list");
 
 Console.WriteLine("Wave9/046 JClasses singleton-sort checks passed.");

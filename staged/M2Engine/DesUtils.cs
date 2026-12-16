@@ -14,7 +14,10 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 /// bytes. That is an out-of-bounds stack read and has no portable, deterministic
 /// equivalent. This port uses the apparent intended buffer, KeyA (little-endian)
 /// followed by KeyB (little-endian). Verify existing ciphertext fixtures before
-/// replacing the original implementation.
+/// replacing the original implementation. M2Engine/DesUtils.pas also uses the
+/// custom <c>$33333331</c> permutation mask for every 20-byte data block and
+/// tail block, while chain initialization uses the standard <c>$33333333</c>
+/// mask. Both details are preserved below.
 /// </remarks>
 public static class DesUtils
 {
@@ -35,6 +38,11 @@ public static class DesUtils
         36, 4, 44, 12, 52, 20, 60, 28, 35, 3, 43, 11, 51, 19, 59, 27,
         34, 2, 42, 10, 50, 18, 58, 26, 33, 1, 41, 9, 49, 17, 57, 25
     ];
+
+    private static readonly int[] OptimizedToClassicPermutation = BuildOptimizedToClassicPermutation();
+    private static readonly int[] ClassicToOptimizedPermutation = InvertPermutation(OptimizedToClassicPermutation);
+    private static readonly int[] DelphiInitialPermutation = BuildInitialPermutation(0x33333331u);
+    private static readonly int[] DelphiFinalPermutation = BuildFinalPermutation(0x33333331u);
 
     private static readonly int[] Expansion =
     [
@@ -126,7 +134,7 @@ public static class DesUtils
         Span<byte> chain = stackalloc byte[ChainBlockSize];
         chain.Fill(0x8F);
         var roundKeys = CreateRoundKeys(DeriveDesKey(key));
-        TransformDesBlock(chain[..8], roundKeys, decrypt: false);
+        TransformDesBlockCore(chain[..8], roundKeys, decrypt: false, 0x33333333u);
 
         Span<byte> block = stackalloc byte[ChainBlockSize];
         var offset = 0;
@@ -157,7 +165,7 @@ public static class DesUtils
         Span<byte> chain = stackalloc byte[ChainBlockSize];
         chain.Fill(0x8F);
         var roundKeys = CreateRoundKeys(DeriveDesKey(key));
-        TransformDesBlock(chain[..8], roundKeys, decrypt: false);
+        TransformDesBlockCore(chain[..8], roundKeys, decrypt: false, 0x33333333u);
 
         Span<byte> cipherBlock = stackalloc byte[ChainBlockSize];
         Span<byte> block = stackalloc byte[ChainBlockSize];
@@ -306,12 +314,17 @@ public static class DesUtils
     }
 
     private static void TransformDesBlock(Span<byte> block, ulong[] roundKeys, bool decrypt)
-    {
-        ulong input = 0;
-        foreach (var value in block)
-            input = (input << 8) | value;
+        => TransformDesBlockCore(block, roundKeys, decrypt, 0x33333331u);
 
-        var permuted = Permute(input, 64, InitialPermutation);
+    private static void TransformDesBlockCore(Span<byte> block, ulong[] roundKeys, bool decrypt, uint permutationMask)
+    {
+        if (permutationMask != 0x33333333u && permutationMask != 0x33333331u)
+            throw new ArgumentOutOfRangeException(nameof(permutationMask));
+        var initialPermutation = permutationMask == 0x33333333u ? InitialPermutation : DelphiInitialPermutation;
+        var finalPermutation = permutationMask == 0x33333333u ? FinalPermutation : DelphiFinalPermutation;
+
+        ulong input = BinaryPrimitives.ReadUInt64BigEndian(block);
+        ulong permuted = Permute(input, 64, initialPermutation);
         var left = (uint)(permuted >> 32);
         var right = (uint)permuted;
         for (var round = 0; round < 16; round++)
@@ -321,13 +334,115 @@ public static class DesUtils
             left = right;
             right = next;
         }
+        ulong result = Permute(((ulong)right << 32) | left, 64, finalPermutation);
+        BinaryPrimitives.WriteUInt64BigEndian(block, result);
+    }
 
-        var result = Permute(((ulong)right << 32) | left, 64, FinalPermutation);
-        for (var i = block.Length - 1; i >= 0; i--)
+    private static int[] BuildInitialPermutation(uint mask)
+    {
+        var table = new int[64];
+        Span<byte> bytes = stackalloc byte[8];
+        for (var inputPosition = 1; inputPosition <= 64; inputPosition++)
         {
-            block[i] = (byte)result;
-            result >>= 8;
+            BinaryPrimitives.WriteUInt64BigEndian(bytes, 1UL << (64 - inputPosition));
+            uint right = BinaryPrimitives.ReadUInt32LittleEndian(bytes[..4]);
+            uint left = BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..]);
+            InitialPermute(ref right, ref left, mask);
+            ulong internalOutput = ((ulong)right << 32) | left;
+            var internalPosition = 64 - System.Numerics.BitOperations.TrailingZeroCount(internalOutput);
+            var classicPosition = OptimizedToClassicPermutation[internalPosition - 1];
+            table[classicPosition - 1] = inputPosition;
         }
+        return table;
+    }
+
+    private static int[] BuildFinalPermutation(uint mask)
+    {
+        var table = new int[64];
+        for (var inputPosition = 1; inputPosition <= 64; inputPosition++)
+        {
+            // The classic table consumes R16 || L16, while the optimized
+            // network state after an even round maps to L16 || R16.
+            var evenRoundPosition = inputPosition <= 32 ? inputPosition + 32 : inputPosition - 32;
+            var internalPosition = ClassicToOptimizedPermutation[evenRoundPosition - 1];
+            ulong internalInput = 1UL << (64 - internalPosition);
+            uint right = (uint)(internalInput >> 32);
+            uint left = (uint)internalInput;
+            FinalPermute(ref right, ref left, mask);
+            ulong output = ((ulong)BinaryPrimitives.ReverseEndianness(left) << 32)
+                | BinaryPrimitives.ReverseEndianness(right);
+            var outputPosition = 64 - System.Numerics.BitOperations.TrailingZeroCount(output);
+            table[outputPosition - 1] = inputPosition;
+        }
+        return table;
+    }
+
+    private static int[] BuildOptimizedToClassicPermutation()
+    {
+        var mapping = new int[64];
+        Span<byte> bytes = stackalloc byte[8];
+        for (var inputPosition = 1; inputPosition <= 64; inputPosition++)
+        {
+            BinaryPrimitives.WriteUInt64BigEndian(bytes, 1UL << (64 - inputPosition));
+            uint right = BinaryPrimitives.ReadUInt32LittleEndian(bytes[..4]);
+            uint left = BinaryPrimitives.ReadUInt32LittleEndian(bytes[4..]);
+            InitialPermute(ref right, ref left, 0x33333333u);
+            ulong internalOutput = ((ulong)right << 32) | left;
+            var internalPosition = 64 - System.Numerics.BitOperations.TrailingZeroCount(internalOutput);
+            var classicPosition = Array.IndexOf(InitialPermutation, inputPosition) + 1;
+            mapping[internalPosition - 1] = classicPosition;
+        }
+        return mapping;
+    }
+
+    private static int[] InvertPermutation(int[] permutation)
+    {
+        var inverse = new int[permutation.Length];
+        for (var index = 0; index < permutation.Length; index++)
+            inverse[permutation[index] - 1] = index + 1;
+        return inverse;
+    }
+
+    private static void InitialPermute(ref uint right, ref uint left, uint mask)
+    {
+        uint t = ((left >> 4) ^ right) & 0x0F0F0F0Fu;
+        right ^= t;
+        left ^= t << 4;
+        t = ((right >> 16) ^ left) & 0x0000FFFFu;
+        left ^= t;
+        right ^= t << 16;
+        t = ((left >> 2) ^ right) & mask;
+        right ^= t;
+        left ^= t << 2;
+        t = ((right >> 8) ^ left) & 0x00FF00FFu;
+        left ^= t;
+        right ^= t << 8;
+        t = ((left >> 1) ^ right) & 0x55555555u;
+        right ^= t;
+        left ^= t << 1;
+        right = (right >> 29) | (right << 3);
+        left = (left >> 29) | (left << 3);
+    }
+
+    private static void FinalPermute(ref uint right, ref uint left, uint mask)
+    {
+        right = (right >> 3) | (right << 29);
+        left = (left >> 3) | (left << 29);
+        uint t = ((right >> 1) ^ left) & 0x55555555u;
+        left ^= t;
+        right ^= t << 1;
+        t = ((left >> 8) ^ right) & 0x00FF00FFu;
+        right ^= t;
+        left ^= t << 8;
+        t = ((right >> 2) ^ left) & mask;
+        left ^= t;
+        right ^= t << 2;
+        t = ((left >> 16) ^ right) & 0x0000FFFFu;
+        right ^= t;
+        left ^= t << 16;
+        t = ((right >> 4) ^ left) & 0x0F0F0F0Fu;
+        left ^= t;
+        right ^= t << 4;
     }
 
     private static uint Feistel(uint right, ulong roundKey)

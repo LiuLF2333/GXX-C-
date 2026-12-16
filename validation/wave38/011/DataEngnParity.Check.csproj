@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/Common/CheckUnit.cs" Link="CheckUnit.cs" />
+    <Compile Include="../../../staged/M2Engine/DataEngn.cs" Link="DataEngn.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../Common/Common.pas" Link="Common.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/DataEngn.pas" Link="DataEngn.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../Common/CheckCrc.pas" Link="CheckCrc.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../Common/CheckUnit.pas" Link="CheckUnit.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/DataEngn.cs" Link="DataEngn.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

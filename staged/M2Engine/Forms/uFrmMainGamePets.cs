@@ -28,7 +28,7 @@ public sealed class GamePetEditorForm : Form
     private static readonly (string Name, string Caption, object DefaultValue)[] SettingFields =
     {
         ("boOpenGamePet", "开启宠物系统", true),
-        ("boEnabledPetAttack", "允许宠物攻击", false),
+        ("boEnabledPetAttack", "允许宠物攻击", true),
         ("boDisableMonAttackPet", "怪物不攻击宠物", false),
         ("boDisableAllAttackPet", "宠物不受任何攻击", false),
         ("boEnabledPetPickup", "允许宠物捡取物品", false),
@@ -37,33 +37,38 @@ public sealed class GamePetEditorForm : Form
         ("boPetPickupFullToMaster", "宠物包满时放主人包裹", false),
         ("boPetQuickPickup", "允许快速捡物", false),
         ("boPetRangePickup", "范围捡物", false),
-        ("btPetPickupRange", "范围捡物距离", 0),
+        ("btPetPickupRange", "范围捡物距离", 2),
         ("boPetNoEntity", "宠物无实体", false),
         ("boPetNoShowHPProgress", "不显示宠物血条", false),
-        ("boPetSleepControlBySlave", "宠物休息受宝宝控制", false),
-        ("nPetAbilToMasterRate", "宠物叠加给主人倍率", 0),
-        ("boPetHPToMaster", "叠加 HP给主人", false),
-        ("boPetDCToMaster", "叠加攻击给主人", false),
-        ("boPetMCToMaster", "叠加魔法给主人", false),
-        ("boPetSCToMaster", "叠加道术给主人", false),
-        ("boPetACToMaster", "叠加防御给主人", false),
-        ("boPetMACToMaster", "叠加魔防给主人", false),
-        ("dwPetUseItemIntervalTime", "宠物吃药间隔", 0),
+        ("boPetSleepControlBySlave", "宠物休息受宝宝控制", true),
+        ("nPetAbilToMasterRate", "宠物叠加给主人倍率", 10),
+        ("boPetHPToMaster", "叠加 HP给主人", true),
+        ("boPetDCToMaster", "叠加攻击给主人", true),
+        ("boPetMCToMaster", "叠加魔法给主人", true),
+        ("boPetSCToMaster", "叠加道术给主人", true),
+        ("boPetACToMaster", "叠加防御给主人", true),
+        ("boPetMACToMaster", "叠加魔防给主人", true),
+        ("dwPetUseItemIntervalTime", "宠物吃药间隔", 500),
         ("boCapturePetNeedItem", "捕捉需要 StdMode=94 物品", false),
         ("boCaptureOKDecDura", "仅捕捉成功时减持久", false),
         ("boPetShowMasterName", "显示主人名称", false),
-        ("btPetNameColor", "宠物名称颜色", 100),
+        ("btPetNameColor", "宠物名称颜色", 250),
         ("sPetSuffixName", "宠物名称后缀", "的宠物"),
-        ("nGamePetMaxCount", "宠物总数量限制", 0),
-        ("nGamePetNameCount", "同名宠物数量限制", 0),
+        ("nGamePetMaxCount", "宠物总数量限制", 10),
+        ("nGamePetNameCount", "同名宠物数量限制", 10),
         ("nGamePetRecallTime", "宠物死亡召回间隔", 0),
         ("boGamePetKillMonTrigger", "杀怪触发 @GamePetKillMon", false),
         ("boEnablePetUseClientPickItems", "同步客户端挂机捡物配置", false),
-        ("boPetUseFixExp", "使用固定经验", false),
-        ("nPetBaseExp", "宠物基础经验", 0),
-        ("nPetAddExp", "宠物额外经验", 0),
-        ("nPetHighLevel", "宠物最高等级", 0),
-        ("nPetHighLevelGetExp", "最高等级获取经验", 0),
+        ("boPetUseFixExp", "使用引擎内部固定经验", true),
+        ("nPetBaseExp", "宠物基础经验", 100_000_000),
+        ("nPetAddExp", "宠物额外经验", 1_000_000),
+        ("nPetHighLevel", "宠物最高等级", 100),
+        ("nPetHighLevelGetExp", "最高等级获取经验", 1),
+    };
+
+    private static readonly HashSet<string> FixedExperienceFields = new(StringComparer.Ordinal)
+    {
+        "boPetUseFixExp", "nPetBaseExp", "nPetAddExp", "nPetHighLevel", "nPetHighLevelGetExp"
     };
 
     private static readonly string[] PetIntegerFields =
@@ -97,11 +102,12 @@ public sealed class GamePetEditorForm : Form
     private readonly Dictionary<string, Control> fields = new(StringComparer.Ordinal);
     private readonly ListBox monsterList = new() { IntegralHeight = false };
     private readonly ListBox petList = new() { IntegralHeight = false };
+    private readonly TabControl mainTabs = new() { Dock = DockStyle.Fill };
     private readonly DataGridView experienceGrid = new();
     private readonly ComboBox experienceScheme = new() { DropDownStyle = ComboBoxStyle.DropDownList };
-    private readonly Button savePetsButton = new() { Text = "保存宠物" };
-    private readonly Button saveSettingsButton = new() { Text = "保存参数" };
-    private readonly Button saveExperienceButton = new() { Text = "保存经验" };
+    private readonly Button savePetsButton = new() { Text = "保存" };
+    private readonly Button saveSettingsButton = new() { Text = "保存" };
+    private readonly Button saveExperienceButton = new() { Text = "保存" };
     private readonly Button deletePetButton = new() { Text = "删除", Enabled = false };
     private readonly Button editPetButton = new() { Text = "修改", Enabled = false };
     private GamePetConfig? selectedPet;
@@ -156,22 +162,30 @@ public sealed class GamePetEditorForm : Form
         ((CheckBox)fields["boPetPickupFullToMaster"]).Enabled = !ReadSetting<bool>("boPetPickupToMaster", false);
         if (!host.ClientPickItemsKeyEnabled)
             fields["boEnablePetUseClientPickItems"].Visible = false;
+        mainTabs.SelectedIndex = 0;
         savePetsButton.Enabled = false;
         saveSettingsButton.Enabled = false;
+        saveExperienceButton.Enabled = true;
         experienceScheme.SelectedIndex = -1;
         loading = false;
         opened = true;
-        return owner is null ? ShowDialog() : ShowDialog(owner);
+        try
+        {
+            return owner is null ? ShowDialog() : ShowDialog(owner);
+        }
+        finally
+        {
+            opened = false;
+        }
     }
 
     private void BuildUi()
     {
-        var tabs = new TabControl { Dock = DockStyle.Fill };
         var petsTab = new TabPage("基本设置");
-        var settingsTab = new TabPage("宠物参数");
         var expTab = new TabPage("升级经验");
-        tabs.TabPages.AddRange(new[] { petsTab, settingsTab, expTab });
-        Controls.Add(tabs);
+        var settingsTab = new TabPage("参数设置");
+        mainTabs.TabPages.AddRange(new[] { petsTab, expTab, settingsTab });
+        Controls.Add(mainTabs);
 
         var petsLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Padding = new Padding(6) };
         petsLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 180));
@@ -185,8 +199,8 @@ public sealed class GamePetEditorForm : Form
         AddField(petPanel, "Name", "怪物名称");
         AddField(petPanel, "CaptureRate", "捕捉几率（0 表示不支持）");
         AddCheck(petPanel, "EnabledLevelDifference", "判断等级差");
-        AddField(petPanel, "LevelDifference", "允许等级差");
-        AddField(petPanel, "HPScale", "不可捕捉血量百分比");
+        AddField(petPanel, "LevelDifference", "允许等级差", 2);
+        AddField(petPanel, "HPScale", "不可捕捉血量百分比", 50);
         AddSection(petPanel, "宠物动画展示");
         foreach (string name in AnimationFields)
             AddField(petPanel, name, name);
@@ -203,17 +217,6 @@ public sealed class GamePetEditorForm : Form
         editPetButton.Click += (_, _) => EditPet();
         savePetsButton.Click += (_, _) => SavePets();
 
-        var settingsPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoScroll = true, Padding = new Padding(12) };
-        settingsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        settingsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        settingsTab.Controls.Add(settingsPanel);
-        foreach (var field in SettingFields)
-            AddField(settingsPanel, field.Name, field.Caption, field.DefaultValue);
-        var settingsButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
-        settingsButtons.Controls.Add(saveSettingsButton);
-        settingsTab.Controls.Add(settingsButtons);
-        saveSettingsButton.Click += (_, _) => SaveSettings();
-
         experienceGrid.Dock = DockStyle.Fill;
         experienceGrid.AllowUserToAddRows = false;
         experienceGrid.AllowUserToDeleteRows = false;
@@ -222,11 +225,16 @@ public sealed class GamePetEditorForm : Form
         experienceGrid.Columns.Add("level", "等级");
         experienceGrid.Columns.Add("experience", "经验值");
         experienceGrid.Columns[0].ReadOnly = true;
-        var expLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(8) };
-        expLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
-        expLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        expLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+        var expLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(8) };
+        expLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64));
+        expLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
         expTab.Controls.Add(expLayout);
+        var expGridLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        expGridLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        expGridLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        expLayout.Controls.Add(expGridLayout, 0, 0);
+        var expSide = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, AutoScroll = true, Padding = new Padding(10) };
+        expLayout.Controls.Add(expSide, 1, 0);
         experienceScheme.Items.AddRange(new object[]
         {
             "原始经验值", "标准经验值", "当前1/2倍经验", "当前1/5倍经验", "当前1/8倍经验", "当前1/10倍经验",
@@ -234,18 +242,33 @@ public sealed class GamePetEditorForm : Form
             "当前1/70倍经验", "当前1/80倍经验", "当前1/90倍经验", "当前1/100倍经验", "当前1/150倍经验",
             "当前1/200倍经验", "当前1/250倍经验", "当前1/300倍经验",
         });
-        expLayout.Controls.Add(experienceScheme, 0, 0);
-        expLayout.Controls.Add(experienceGrid, 0, 1);
-        var expButtons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
+        expGridLayout.Controls.Add(experienceScheme, 0, 0);
+        expGridLayout.Controls.Add(experienceGrid, 0, 1);
+        foreach (var field in SettingFields)
+            if (FixedExperienceFields.Contains(field.Name))
+                AddField(expSide, field.Name, field.Caption, field.DefaultValue);
+        var expButtons = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
         expButtons.Controls.Add(saveExperienceButton);
-        expLayout.Controls.Add(expButtons, 0, 2);
-        experienceScheme.SelectedIndexChanged += (_, _) => ApplyExperienceScheme();
+        expSide.Controls.Add(expButtons);
+        experienceScheme.Click += (_, _) => ApplyExperienceScheme();
         experienceGrid.CellValueChanged += (_, _) => MarkModified();
         experienceGrid.CurrentCellDirtyStateChanged += (_, _) =>
         {
             if (experienceGrid.IsCurrentCellDirty) experienceGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
         };
         saveExperienceButton.Click += (_, _) => SaveExperience();
+
+        var settingsPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoScroll = true, Padding = new Padding(12) };
+        settingsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        settingsPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        settingsTab.Controls.Add(settingsPanel);
+        foreach (var field in SettingFields)
+            if (!FixedExperienceFields.Contains(field.Name))
+                AddField(settingsPanel, field.Name, field.Caption, field.DefaultValue);
+        var settingsButtons = new FlowLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, FlowDirection = FlowDirection.RightToLeft };
+        settingsButtons.Controls.Add(saveSettingsButton);
+        settingsTab.Controls.Add(settingsButtons);
+        saveSettingsButton.Click += (_, _) => SaveSettings();
     }
 
     private static GroupBox WrapList(string caption, Control list)
@@ -297,8 +320,18 @@ public sealed class GamePetEditorForm : Form
 
     private static NumericUpDown MakeNumber(string name, int initial)
     {
-        var min = name == "LevelDifference" ? -2_000_000_000m : 0m;
-        var max = name == "btPetNameColor" ? 255m : 2_000_000_000m;
+        decimal min = int.MinValue;
+        decimal max = int.MaxValue;
+        if (name == "btPetNameColor")
+        {
+            min = 0m;
+            max = 255m;
+        }
+        else if (name is "nPetHighLevel" or "nPetHighLevelGetExp" or "nPetBaseExp" or "nPetAddExp")
+        {
+            min = 0m;
+            max = 2_100_000_000m;
+        }
         return new NumericUpDown { Minimum = min, Maximum = max, Value = Math.Clamp((decimal)initial, min, max), ThousandsSeparator = true };
     }
 
@@ -349,7 +382,7 @@ public sealed class GamePetEditorForm : Form
             object value = host.Settings.TryGetValue(field.Name, out object? configured) ? configured : field.DefaultValue;
             SetControlValue(fields[field.Name], value);
         }
-        SetValue(fields["btPetNameColor"], ReadSetting<int>("btPetNameColor", 100));
+        SetValue(fields["btPetNameColor"], ReadSetting<int>("btPetNameColor", 250));
     }
 
     private void PopulatePetList()
@@ -388,7 +421,12 @@ public sealed class GamePetEditorForm : Form
         SetPetButtonsEnabled(true);
         SetValue(fields["Name"], selectedPet.Name);
         foreach (string name in PetIntegerFields.Concat(PetBooleanFields))
-            SetValue(fields[name], selectedPet.Values.TryGetValue(name, out object? value) ? value : (PetBooleanFields.Contains(name) ? false : 0));
+        {
+            object fallback = PetBooleanFields.Contains(name)
+                ? false
+                : name == "LevelDifference" ? 2 : name == "HPScale" ? 50 : 0;
+            SetValue(fields[name], selectedPet.Values.TryGetValue(name, out object? value) ? value : fallback);
+        }
     }
 
     private void SetPetButtonsEnabled(bool enabled)
@@ -410,7 +448,7 @@ public sealed class GamePetEditorForm : Form
             ComboBox combo => combo.SelectedIndex,
             _ => string.Empty,
         };
-        if (name == "sPetSuffixName") value = ((string)value).Trim();
+        if (name == "sPetSuffixName") value = DelphiTrim((string)value);
         host.Settings[name] = value;
         if (name == "boPetPickupToMaster") fields["boPetPickupFullToMaster"].Enabled = !Convert.ToBoolean(value, CultureInfo.InvariantCulture);
         MarkModified();
@@ -425,16 +463,21 @@ public sealed class GamePetEditorForm : Form
 
     private void AddPet()
     {
-        string name = ((TextBox)fields["Name"]).Text.Trim();
+        string name = DelphiTrim(((TextBox)fields["Name"]).Text);
         if (name.Length == 0) { ShowError("请输入怪物名称！"); fields["Name"].Focus(); return; }
-        if (host.GamePetConfigs.Any(pet => pet.Name == name)) { ShowError($"怪物 {name} 已经存在！"); fields["Name"].Focus(); return; }
+        if (petList.Items.Cast<object>().Any(item => string.Equals(item as string, name, StringComparison.OrdinalIgnoreCase)))
+        {
+            ShowError($"怪物 {name} 已经存在！");
+            fields["Name"].Focus();
+            return;
+        }
         var pet = new GamePetConfig { Name = ((TextBox)fields["Name"]).Text };
         CopyControlsToPet(pet);
         host.GamePetConfigs.Add(pet);
         PopulatePetList();
         petList.SelectedIndex = petList.Items.Count - 1;
         selectedPet = pet;
-        MarkModified();
+        savePetsButton.Enabled = true;
     }
 
     private void EditPet()
@@ -444,7 +487,7 @@ public sealed class GamePetEditorForm : Form
         int index = host.GamePetConfigs.IndexOf(selectedPet);
         PopulatePetList();
         if (index >= 0) petList.SelectedIndex = index;
-        MarkModified();
+        savePetsButton.Enabled = true;
     }
 
     private void DeletePet()
@@ -453,7 +496,6 @@ public sealed class GamePetEditorForm : Form
         if (!host.GamePetConfigs.Remove(selectedPet)) { ShowError("删除失败！"); return; }
         selectedPet = null;
         PopulatePetList();
-        MarkModified();
     }
 
     private void CopyControlsToPet(GamePetConfig pet)
@@ -499,36 +541,39 @@ public sealed class GamePetEditorForm : Form
     {
         if (!opened || experienceScheme.SelectedIndex < 0) return;
         if (MessageBox.Show(this, "升级经验计划设置的经验将立即生效，是否确认使用此经验计划？", "确认信息", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
-        {
-            loading = true;
-            experienceScheme.SelectedIndex = -1;
-            loading = false;
             return;
-        }
+
         int scheme = experienceScheme.SelectedIndex;
+        var next = new uint[MaxChangeLevel + 1];
         if (scheme == 0)
         {
-            Array.Copy(host.OldPetNeedExps, host.PetNeedExps, Math.Min(host.OldPetNeedExps.Length, host.PetNeedExps.Length));
+            Array.Copy(host.OldPetNeedExps, next, Math.Min(host.OldPetNeedExps.Length, next.Length));
         }
         else if (scheme == 1)
         {
-            Array.Copy(host.OldPetNeedExps, host.PetNeedExps, Math.Min(host.OldPetNeedExps.Length, host.PetNeedExps.Length));
+            Array.Copy(host.OldPetNeedExps, next, Math.Min(host.OldPetNeedExps.Length, next.Length));
             uint oneLevel = (uint)(4_000_000_000L / MaxChangeLevel);
             bool high = false;
             for (int i = 1; i <= MaxChangeLevel && 26 + i <= MaxChangeLevel; i++)
             {
                 ulong exp = high ? HighValue : (ulong)oneLevel * (uint)i;
                 if (exp >= HighValue) { high = true; exp = HighValue; }
-                host.PetNeedExps[26 + i] = exp == 0 ? 1 : (uint)exp;
+                next[26 + i] = exp == 0 ? 1 : (uint)exp;
             }
         }
         else
         {
+            Array.Copy(host.PetNeedExps, next, Math.Min(host.PetNeedExps.Length, next.Length));
             int divisor = new[] { 2, 5, 8, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300 }[scheme - 2];
-            for (int i = 1; i <= MaxChangeLevel && i < host.PetNeedExps.Length; i++)
-                host.PetNeedExps[i] = Math.Max(1u, host.PetNeedExps[i] / (uint)divisor);
+            for (int i = 1; i <= MaxChangeLevel; i++)
+                next[i] = Math.Max(1u, next[i] / (uint)divisor);
         }
-        for (int i = 1; i <= MaxChangeLevel; i++) experienceGrid.Rows[i - 1].Cells[1].Value = host.PetNeedExps[i].ToString(CultureInfo.InvariantCulture);
+        Array.Copy(next, host.PetNeedExps, Math.Min(next.Length, host.PetNeedExps.Length));
+        for (int i = 1; i <= MaxChangeLevel; i++)
+        {
+            uint experience = i < host.PetNeedExps.Length ? host.PetNeedExps[i] : 0;
+            experienceGrid.Rows[i - 1].Cells[1].Value = experience.ToString(CultureInfo.InvariantCulture);
+        }
         MarkModified();
     }
 
@@ -538,7 +583,7 @@ public sealed class GamePetEditorForm : Form
         for (int level = 1; level <= MaxChangeLevel; level++)
         {
             string text = Convert.ToString(experienceGrid.Rows[level - 1].Cells[1].Value, CultureInfo.InvariantCulture) ?? string.Empty;
-            long value = long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsed) ? parsed : 0;
+            long value = TryParseDelphiInt64(text, out long parsed) ? parsed : 0;
             if (value > uint.MaxValue)
             {
                 ShowError($"等级 {level} 升级经验设置错误！");
@@ -550,15 +595,96 @@ public sealed class GamePetEditorForm : Form
         }
         Array.Copy(edited, host.PetNeedExps, Math.Min(edited.Length, host.PetNeedExps.Length));
         for (int i = 0; i < SettingFields.Length; i++)
-            if (SettingFields[i].Name is "boPetUseFixExp" or "nPetBaseExp" or "nPetAddExp" or "nPetHighLevel" or "nPetHighLevelGetExp")
+            if (FixedExperienceFields.Contains(SettingFields[i].Name))
                 host.WriteSetupValue(SettingFields[i].Name switch
                 {
                     "boPetUseFixExp" => "PetUseFixExp", "nPetBaseExp" => "PetBaseExp", "nPetAddExp" => "PetAddExp",
                     "nPetHighLevel" => "PetHighLevel", _ => "PetHighLevelGetExp",
                 }, host.Settings.TryGetValue(SettingFields[i].Name, out object? value) ? value : SettingFields[i].DefaultValue);
-        for (int level = 1; level < host.PetNeedExps.Length; level++)
-            host.WritePetExperience($"Level{level}", host.PetNeedExps[level]);
+        for (int level = 1; level <= MaxChangeLevel; level++)
+            host.WritePetExperience($"Level{level}", edited[level]);
         saveExperienceButton.Enabled = false;
+    }
+
+    private static bool TryParseDelphiInt64(string text, out long value)
+    {
+        value = 0;
+        int index = 0;
+        while (index < text.Length && text[index] == ' ') index++;
+        if (index >= text.Length) return false;
+
+        int sign = 1;
+        if (text[index] is '+' or '-')
+        {
+            if (text[index] == '-') sign = -1;
+            index++;
+        }
+        if (index >= text.Length) return false;
+
+        bool hexadecimal = false;
+        if (text[index] == '$')
+        {
+            hexadecimal = true;
+            index++;
+        }
+        else if (text[index] is 'x' or 'X')
+        {
+            hexadecimal = true;
+            index++;
+        }
+        else if (text[index] == '0' && index + 1 < text.Length && text[index + 1] is 'x' or 'X')
+        {
+            hexadecimal = true;
+            index += 2;
+        }
+        if (index >= text.Length) return false;
+
+        if (hexadecimal)
+        {
+            ulong bits = 0;
+            for (; index < text.Length; index++)
+            {
+                char ch = text[index];
+                int digit = ch is >= '0' and <= '9' ? ch - '0'
+                    : ch is >= 'a' and <= 'f' ? ch - 'a' + 10
+                    : ch is >= 'A' and <= 'F' ? ch - 'A' + 10 : -1;
+                if (digit < 0) return false;
+                if (bits > (ulong.MaxValue - (uint)digit) / 16UL) return false;
+                bits = bits * 16UL + (uint)digit;
+            }
+            value = sign < 0 ? unchecked(-(long)bits) : unchecked((long)bits);
+            return true;
+        }
+
+        ulong decimalValue = 0;
+        for (; index < text.Length; index++)
+        {
+            char ch = text[index];
+            if (ch is < '0' or > '9') return false;
+            uint digit = (uint)(ch - '0');
+            if (decimalValue > (ulong.MaxValue - digit) / 10UL) return false;
+            decimalValue = decimalValue * 10UL + digit;
+        }
+        if (sign > 0)
+        {
+            if (decimalValue > long.MaxValue) return false;
+            value = (long)decimalValue;
+        }
+        else
+        {
+            if (decimalValue > 9223372036854775808UL) return false;
+            value = decimalValue == 9223372036854775808UL ? long.MinValue : -(long)decimalValue;
+        }
+        return true;
+    }
+
+    private static string DelphiTrim(string value)
+    {
+        int first = 0;
+        int last = value.Length - 1;
+        while (first <= last && value[first] <= ' ') first++;
+        while (last >= first && value[last] <= ' ') last--;
+        return first > last ? string.Empty : value.Substring(first, last - first + 1);
     }
 
     private T ReadSetting<T>(string name, T fallback)

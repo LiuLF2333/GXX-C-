@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Numerics;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -12,9 +13,9 @@ public interface IGameEventEnvironment
 {
     void AddToMap(int x, int y, TGameEvent gameEvent);
     void DeleteFromMap(int x, int y, TGameEvent gameEvent);
-    IReadOnlyList<IGameEventActor> GetBaseObjects(int x, int y, bool includeAll);
-    IGameEventActor? GetMovingObject(int x, int y, bool includeAll);
-    IReadOnlyList<IGameEventActor> GetRangeBaseObjects(int x, int y, int range, bool includeAll);
+    IReadOnlyList<IGameEventActor> GetBaseObjects(int x, int y, bool excludeDead);
+    IGameEventActor? GetMovingObject(int x, int y, bool excludeDead);
+    IReadOnlyList<IGameEventActor> GetRangeBaseObjects(int x, int y, int range, bool excludeDead);
 }
 
 public sealed class GameEventAbilities
@@ -41,7 +42,7 @@ public interface IGameEventActor
     bool UnFrozen { get; }
     bool UnCobwebWinding { get; }
     bool UnForeverFrozen { get; }
-    int UnForeverFrozenRate { get; }
+    uint UnForeverFrozenRate { get; }
     bool CobwebWindingStatus { get; }
     GameEventAbilities Abilities { get; }
 
@@ -195,7 +196,7 @@ public class TGameEvent : IDisposable
     public virtual void Run()
     {
         var now = GameEventRuntime.Current.TickCount;
-        if (m_boAllowClose && TickDiff(m_dwOpenStartTick, now) > m_dwContinueTime)
+        if (m_boAllowClose && Elapsed(m_dwOpenStartTick, now) > m_dwContinueTime)
         {
             m_boClosed = true;
             Close();
@@ -226,6 +227,14 @@ public class TGameEvent : IDisposable
 
     internal static uint TickDiff(uint start, uint end) =>
         end >= start ? end - start : unchecked(uint.MaxValue - start + end);
+
+    internal static uint Elapsed(uint start, uint end) => unchecked(end - start);
+
+    internal static bool ElapsedAtLeast(uint start, uint end, int seconds) =>
+        unchecked((long)Elapsed(start, end)) >= unchecked(seconds * 1000);
+
+    internal static bool ElapsedGreater(uint start, uint end, int seconds) =>
+        unchecked((long)Elapsed(start, end)) > unchecked(seconds * 1000);
 }
 
 public sealed class TStoneMineEvent : TGameEvent
@@ -304,7 +313,7 @@ public sealed class TSafeEventEx : TSafeEvent
 
     public override void Run()
     {
-        if (!m_boClosed && m_boAllowClose && TickDiff(_createTick, GameEventRuntime.Current.TickCount) >= unchecked((uint)(_showTime * 1000)))
+        if (!m_boClosed && m_boAllowClose && ElapsedAtLeast(_createTick, GameEventRuntime.Current.TickCount, _showTime))
         {
             m_boClosed = true;
             Close();
@@ -337,6 +346,7 @@ public sealed class TIcePeakEvent : TGameEvent
 public sealed class TFireBurnEvent : TGameEvent
 {
     private readonly bool _cobwebAttack;
+    private new uint m_dwRunTick;
 
     public TFireBurnEvent(IGameEventActor creator, int x, int y, int type, int time, int damage, bool cobwebAttack = false)
         : base(creator.Environment, x, y, type, time, true)
@@ -349,14 +359,14 @@ public sealed class TFireBurnEvent : TGameEvent
     public override void Run()
     {
         var runtime = GameEventRuntime.Current;
-        if (TickDiff(m_dwRunTick, runtime.TickCount) > 3000)
+        if (Elapsed(m_dwRunTick, runtime.TickCount) > 3000)
         {
             m_dwRunTick = runtime.TickCount;
             if (m_Envir is not null)
             {
                 foreach (var target in m_Envir.GetBaseObjects(m_nX, m_nY, true))
                 {
-                    if (m_OwnBaseObject is not { } owner || !owner.IsProperTarget(target))
+                    if (target is null || m_OwnBaseObject is not { } owner || !owner.IsProperTarget(target))
                         continue;
 
                     var power = owner.RaceServer is GameEventConstants.RC_PLAYOBJECT or GameEventConstants.RC_HEROOBJECT or GameEventConstants.RC_PLAYMOSTER
@@ -465,7 +475,7 @@ public sealed class TCustomEffectEvent : TGameEvent
     public override void Run()
     {
         var runtime = GameEventRuntime.Current;
-        if (TickDiff(m_dwRunTick, runtime.TickCount) > unchecked((uint)(_attackInterval * 1000)))
+        if (ElapsedGreater(m_dwRunTick, runtime.TickCount, _attackInterval))
         {
             m_dwRunTick = runtime.TickCount;
             if (m_Envir is not null)
@@ -479,7 +489,7 @@ public sealed class TCustomEffectEvent : TGameEvent
 
                 foreach (var target in targets)
                 {
-                    if (m_OwnBaseObject is not { } owner || !owner.IsProperTarget(target))
+                    if (target is null || m_OwnBaseObject is not { } owner || !owner.IsProperTarget(target))
                         continue;
 
                     var damage = _attackIgnoreDefence ? target.GetMagStruckDamage(owner, m_nDamage) : m_nDamage;
@@ -489,20 +499,24 @@ public sealed class TCustomEffectEvent : TGameEvent
                     {
                         if (RollZero(_additionalDamages[5], runtime))
                         {
-                            var heal = (int)Math.Round(damage / 100.0 * _additionalDamages[5].Time, MidpointRounding.ToEven);
+                            int heal = RoundExtendedSteal(damage, _additionalDamages[5].Time);
                             if (heal > 0)
                                 owner.Abilities.HP = Math.Min((long)owner.Abilities.HP + heal, owner.Abilities.MaxHP);
                         }
 
                         if (RollZero(_additionalDamages[6], runtime))
                         {
-                            var mana = (int)Math.Round(damage / 100.0 * _additionalDamages[6].Time, MidpointRounding.ToEven);
-                            mana = Math.Min((int)target.Abilities.MP, mana);
-                            if (mana > 0)
+                            int mana = RoundExtendedSteal(damage, _additionalDamages[6].Time);
+                            if (mana > 0 && target.Abilities.MP > 0)
                             {
-                                owner.Abilities.MP = Math.Min(owner.Abilities.MP + mana, owner.Abilities.MaxMP);
-                                target.Abilities.MP = Math.Max(target.Abilities.MP - mana, 0);
-                                target.HealthSpellChanged(50);
+                                if (target.Abilities.MP < mana)
+                                    mana = (int)target.Abilities.MP;
+                                if (mana > 0)
+                                {
+                                    owner.Abilities.MP = Math.Min(owner.Abilities.MP + mana, owner.Abilities.MaxMP);
+                                    target.Abilities.MP = Math.Max(target.Abilities.MP - mana, 0);
+                                    target.HealthSpellChanged(50);
+                                }
                             }
                         }
                     }
@@ -541,6 +555,97 @@ public sealed class TCustomEffectEvent : TGameEvent
 
     private static bool RollZero(AdditionalDamage damage, IGameEventRuntime runtime) =>
         damage.Checked && runtime.Random(damage.Rate) == 0 && damage.Time > 0;
+
+    internal static int RoundExtendedSteal(int damage, ushort time)
+    {
+        // Delphi evaluates damage / 100 and the following * time as separate
+        // Win32 Extended operations. Round each to a 64-bit significand before
+        // Delphi's nearest-even Round, then preserve the unchecked Integer cast.
+        Binary80Value divided = Binary80Value.FromRational(damage, 100);
+        Binary80Value scaled = divided.Multiply(time);
+        return unchecked((int)scaled.RoundToInt64());
+    }
+
+    private readonly record struct Binary80Value(bool Negative, ulong Significand, int Exponent)
+    {
+        public static Binary80Value FromRational(BigInteger numerator, BigInteger denominator)
+        {
+            if (denominator <= BigInteger.Zero)
+                throw new ArgumentOutOfRangeException(nameof(denominator));
+            if (numerator.IsZero)
+                return new Binary80Value(false, 0, 0);
+
+            bool negative = numerator.Sign < 0;
+            BigInteger magnitude = BigInteger.Abs(numerator);
+            int binaryExponent = checked((int)(magnitude.GetBitLength() - denominator.GetBitLength()));
+            if (CompareRatioToPowerOfTwo(magnitude, denominator, binaryExponent) < 0)
+                binaryExponent--;
+
+            int unitExponent = binaryExponent - 63;
+            BigInteger scaledNumerator = magnitude;
+            BigInteger scaledDenominator = denominator;
+            if (unitExponent >= 0)
+                scaledDenominator <<= unitExponent;
+            else
+                scaledNumerator <<= -unitExponent;
+
+            BigInteger significand = RoundPositiveRatioToEven(scaledNumerator, scaledDenominator);
+            if (significand == (BigInteger.One << 64))
+            {
+                significand >>= 1;
+                unitExponent++;
+            }
+
+            return new Binary80Value(negative, checked((ulong)significand), unitExponent);
+        }
+
+        public Binary80Value Multiply(int integer)
+        {
+            if (Significand == 0 || integer == 0)
+                return new Binary80Value(false, 0, 0);
+
+            BigInteger numerator = (BigInteger)Significand * BigInteger.Abs((long)integer);
+            BigInteger denominator = BigInteger.One;
+            if (Exponent >= 0)
+                numerator <<= Exponent;
+            else
+                denominator <<= -Exponent;
+
+            Binary80Value product = FromRational(numerator, denominator);
+            return product with { Negative = Negative ^ (integer < 0) };
+        }
+
+        public long RoundToInt64()
+        {
+            if (Significand == 0)
+                return 0;
+
+            BigInteger magnitude = Significand;
+            if (Exponent >= 0)
+                magnitude <<= Exponent;
+            else
+                magnitude = RoundPositiveRatioToEven(magnitude, BigInteger.One << -Exponent);
+
+            BigInteger rounded = Negative ? -magnitude : magnitude;
+            if (rounded < long.MinValue || rounded > long.MaxValue)
+                throw new OverflowException("Rounded steal is outside Delphi Int64 range.");
+            return (long)rounded;
+        }
+    }
+
+    private static int CompareRatioToPowerOfTwo(BigInteger numerator, BigInteger denominator, int exponent)
+        => exponent >= 0
+            ? numerator.CompareTo(denominator << exponent)
+            : (numerator << -exponent).CompareTo(denominator);
+
+    private static BigInteger RoundPositiveRatioToEven(BigInteger numerator, BigInteger denominator)
+    {
+        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        int midpointComparison = (remainder * 2).CompareTo(denominator);
+        if (midpointComparison > 0 || (midpointComparison == 0 && !quotient.IsEven))
+            quotient++;
+        return quotient;
+    }
 
     internal static IReadOnlyList<IGameEventActor> SingleTarget(IGameEventActor? target) =>
         target is null ? Array.Empty<IGameEventActor>() : new[] { target };
@@ -586,7 +691,7 @@ public sealed class TCustomMagicEffectEvent : TGameEvent
     public override void Run()
     {
         var runtime = GameEventRuntime.Current;
-        if (TickDiff(m_dwRunTick, runtime.TickCount) > unchecked((uint)(_attackInterval * 1000)))
+        if (ElapsedGreater(m_dwRunTick, runtime.TickCount, _attackInterval))
         {
             m_dwRunTick = runtime.TickCount;
             if (m_Envir is not null)
@@ -597,7 +702,7 @@ public sealed class TCustomMagicEffectEvent : TGameEvent
 
                 foreach (var target in targets)
                 {
-                    if (m_OwnBaseObject is not { } owner || !owner.IsProperTarget(target))
+                    if (target is null || m_OwnBaseObject is not { } owner || !owner.IsProperTarget(target))
                         continue;
 
                     // Delphi's active implementation sends the unmodified damage; its
@@ -649,12 +754,16 @@ public sealed class TMapMagicGameEvent : TGameEvent
     public override void Run()
     {
         var runtime = GameEventRuntime.Current;
-        if (m_Envir is not null && TickDiff(m_dwRunTick, runtime.TickCount) >= unchecked((uint)(_attackTime * 1000)))
+        if (m_Envir is not null && ElapsedAtLeast(m_dwRunTick, runtime.TickCount, _attackTime))
         {
             m_dwRunTick = runtime.TickCount;
-            foreach (var target in m_Envir.GetBaseObjects(m_nX, m_nY, true))
+            var baseObjects = m_Envir.GetBaseObjects(m_nX, m_nY, true);
+            var targets = new IGameEventActor[baseObjects.Count];
+            for (var i = 0; i < targets.Length; i++)
+                targets[i] = baseObjects[i];
+            foreach (var target in targets)
             {
-                if (target.RaceServer != GameEventConstants.RC_PLAYOBJECT)
+                if (target is null || target.RaceServer != GameEventConstants.RC_PLAYOBJECT)
                     continue;
 
                 _visibleTick = runtime.TickCount;
@@ -705,7 +814,7 @@ public sealed class TEventManager : IDisposable
     {
         foreach (var gameEvent in m_EventList)
         {
-            if (gameEvent.m_Envir == environment && gameEvent.m_nX == x && gameEvent.m_nY == y && gameEvent.m_nEventType == type)
+            if (gameEvent is not null && gameEvent.m_Envir == environment && gameEvent.m_nX == x && gameEvent.m_nY == y && gameEvent.m_nEventType == type)
                 return gameEvent;
         }
         return null;
@@ -791,7 +900,7 @@ public sealed class TEventManager : IDisposable
         for (var i = m_ClosedEventList.Count - 1; i >= 0; i--)
         {
             var gameEvent = m_ClosedEventList[i];
-            if (TGameEvent.TickDiff(gameEvent.m_dwCloseTick, runtime.TickCount) > 5u * 60u * 1000u)
+            if (TGameEvent.Elapsed(gameEvent.m_dwCloseTick, runtime.TickCount) > 5u * 60u * 1000u)
             {
                 m_ClosedEventList.RemoveAt(i);
                 gameEvent.Dispose();

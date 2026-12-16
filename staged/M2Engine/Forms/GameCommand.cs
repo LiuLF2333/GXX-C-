@@ -3,16 +3,298 @@
 // persists the same Command/Permission INI keys. Host adapters keep that table and INI store external.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 
 namespace GameOfGeeM2.CSharp.M2Engine.Forms;
 
 public sealed class GameCommandSetting
 {
-    public string Command { get; set; } = string.Empty;
+    private string _command = string.Empty;
+
+    public string Command
+    {
+        get => _command;
+        set => _command = GameCommandTextPolicy.FitShortString(value);
+    }
+
     public int PermissionMin { get; set; }
     public int PermissionMax { get; set; } = 10;
+}
+
+internal static class GameCommandTextPolicy
+{
+    internal const int CommandCapacityBytes = 25;
+
+    internal static Encoding DefaultAnsiEncoding { get; } = CreateDefaultAnsiEncoding();
+
+    internal static string Trim(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= '\u0020') start++;
+        while (end > start && value[end - 1] <= '\u0020') end--;
+        return start == 0 && end == value.Length ? value : value.Substring(start, end - start);
+    }
+
+    internal static string FitShortString(string? value, Encoding? ansiEncoding = null)
+    {
+        string text = value ?? string.Empty;
+        // Delphi _UStrToString limits SourceLen to MaxLen UTF-16 units before conversion.
+        ReadOnlySpan<char> source = text.AsSpan(0, Math.Min(text.Length, CommandCapacityBytes));
+        if (source.IsEmpty) return string.Empty;
+
+        Encoding encoding = ansiEncoding ?? DefaultAnsiEncoding;
+        byte[] bytes;
+        int byteCount;
+        if (ansiEncoding is null && OperatingSystem.IsWindows() && encoding.CodePage > 0 &&
+            TryEncodeWindowsAnsi(source.ToString(), encoding.CodePage, out byte[] nativeBytes))
+        {
+            bytes = nativeBytes;
+            byteCount = bytes.Length;
+        }
+        else
+        {
+            bytes = new byte[encoding.GetMaxByteCount(source.Length)];
+            byteCount = encoding.GetBytes(source, bytes);
+        }
+        int length = Math.Min(byteCount, CommandCapacityBytes);
+        return encoding.GetString(bytes, 0, length);
+    }
+
+    private static bool TryEncodeWindowsAnsi(string text, int codePage, out byte[] bytes)
+    {
+        uint nativeCodePage = checked((uint)codePage);
+        int required = WideCharToMultiByte(nativeCodePage, 0, text, text.Length, null, 0, IntPtr.Zero, IntPtr.Zero);
+        if (required <= 0)
+        {
+            bytes = Array.Empty<byte>();
+            return false;
+        }
+
+        bytes = new byte[required];
+        int written = WideCharToMultiByte(nativeCodePage, 0, text, text.Length, bytes, bytes.Length, IntPtr.Zero, IntPtr.Zero);
+        return written == required;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int WideCharToMultiByte(
+        uint codePage,
+        uint flags,
+        string wideChars,
+        int wideCharCount,
+        [Out] byte[]? multiBytes,
+        int multiByteCount,
+        IntPtr defaultChar,
+        IntPtr usedDefaultChar);
+
+    // Delphi SysUtils.StrToIntDef -> Val -> _ValLong.
+    internal static int StrToIntDef(string? value, int defaultValue)
+    {
+        ReadOnlySpan<char> numeric = (value ?? string.Empty).AsSpan();
+        while (!numeric.IsEmpty && numeric[0] == ' ') numeric = numeric[1..];
+        if (numeric.IsEmpty) return defaultValue;
+
+        bool negative = false;
+        if (numeric[0] is '+' or '-')
+        {
+            negative = numeric[0] == '-';
+            numeric = numeric[1..];
+            if (numeric.IsEmpty) return defaultValue;
+        }
+
+        bool hexadecimal;
+        if (numeric[0] == '$')
+        {
+            numeric = numeric[1..];
+            hexadecimal = true;
+        }
+        else if (numeric.Length >= 2 && numeric[0] == '0' && numeric[1] is 'x' or 'X')
+        {
+            numeric = numeric[2..];
+            hexadecimal = true;
+        }
+        else if (numeric[0] is 'x' or 'X')
+        {
+            numeric = numeric[1..];
+            hexadecimal = true;
+        }
+        else
+        {
+            hexadecimal = false;
+        }
+
+        if (hexadecimal)
+        {
+            if (!TryParseDelphiHex(numeric, out uint bits))
+                return defaultValue;
+            int signedBits = unchecked((int)bits);
+            return negative ? unchecked(-signedBits) : signedBits;
+        }
+
+        if (!TryParseDelphiDecimal(numeric, negative, out int decimalValue))
+            return defaultValue;
+        return decimalValue;
+    }
+
+    private static bool TryParseDelphiHex(ReadOnlySpan<char> digits, out uint bits)
+    {
+        bits = 0;
+        if (digits.IsEmpty) return false;
+
+        foreach (char ch in digits)
+        {
+            int digit;
+            if (ch is >= '0' and <= '9') digit = ch - '0';
+            else if (ch is >= 'A' and <= 'F') digit = ch - 'A' + 10;
+            else if (ch is >= 'a' and <= 'f') digit = ch - 'a' + 10;
+            else return false;
+
+            if (bits > 0x0FFFFFFFu) return false;
+            bits = unchecked((bits << 4) + (uint)digit);
+        }
+        return true;
+    }
+
+    private static bool TryParseDelphiDecimal(ReadOnlySpan<char> digits, bool negative, out int value)
+    {
+        value = 0;
+        if (digits.IsEmpty) return false;
+
+        ulong limit = negative ? 0x80000000UL : int.MaxValue;
+        ulong magnitude = 0;
+        foreach (char ch in digits)
+        {
+            if (ch is < '0' or > '9') return false;
+            uint digit = (uint)(ch - '0');
+            if (magnitude > (limit - digit) / 10) return false;
+            magnitude = magnitude * 10 + digit;
+        }
+
+        value = negative ? unchecked((int)-(long)magnitude) : (int)magnitude;
+        return true;
+    }
+
+    private static Encoding CreateDefaultAnsiEncoding()
+    {
+        if (!OperatingSystem.IsWindows())
+            return Encoding.Latin1;
+
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return Encoding.GetEncoding(0,
+            EncoderFallback.ReplacementFallback,
+            DecoderFallback.ReplacementFallback);
+    }
+}
+
+internal sealed class GameCommandSpinEdit : NumericUpDown
+{
+    internal GameCommandSpinEdit()
+    {
+        Minimum = 0;
+        Maximum = 10;
+        SetIntegerValue(10);
+    }
+
+    [AllowNull]
+    public override string Text
+    {
+        get => base.Text;
+        set
+        {
+            ChangingText = true;
+            base.Text = value;
+        }
+    }
+
+    public override void UpButton()
+    {
+        if (ReadOnly) return;
+        SetIntegerValue(unchecked(GetDelphiValue() + 1));
+    }
+
+    public override void DownButton()
+    {
+        if (ReadOnly) return;
+        SetIntegerValue(unchecked(GetDelphiValue() - 1));
+    }
+
+    internal int GetDelphiValue() => GameCommandTextPolicy.StrToIntDef(Text, 0);
+
+    internal void SetIntegerValue(int value)
+    {
+        int checkedValue = CheckValue(value);
+        base.Value = checkedValue;
+        Text = checkedValue.ToString(CultureInfo.InvariantCulture);
+    }
+
+    internal void CommitEditText()
+    {
+        if (Text.Length == 0)
+        {
+            SetIntegerValue((int)Minimum);
+            return;
+        }
+
+        int value = GetDelphiValue();
+        int checkedValue = CheckValue(value);
+        if (checkedValue != value)
+            Text = checkedValue.ToString(CultureInfo.InvariantCulture);
+    }
+
+    protected override void OnTextBoxTextChanged(object? source, EventArgs e)
+    {
+        base.OnTextBoxTextChanged(source, e);
+        // TSpinEditEx keeps raw edit text until Value is read or the control exits.
+        UserEdit = false;
+    }
+
+    protected override void OnTextBoxLostFocus(object? source, EventArgs e)
+    {
+        CommitEditText();
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        CommitEditText();
+        base.OnLostFocus(e);
+    }
+
+    protected override void OnTextBoxKeyPress(object? source, KeyPressEventArgs e)
+    {
+        OnKeyPress(e);
+        if (e.Handled) return;
+
+        char key = e.KeyChar;
+        string decimalSeparator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        bool valid = (key is >= '0' and <= '9')
+            || key is '+' or '-'
+            || (key < '\u0020' && key != '\r')
+            || (decimalSeparator.Length == 1 && key == decimalSeparator[0]);
+        if (!valid) e.Handled = true;
+    }
+
+    protected override void ValidateEditText()
+    {
+        CommitEditText();
+    }
+
+    private int CheckValue(int value)
+    {
+        if (Maximum != Minimum)
+        {
+            if (value < Minimum) return (int)Minimum;
+            if (value > Maximum) return (int)Maximum;
+        }
+        return value;
+    }
 }
 
 public interface IGameCommandSettingsStore
@@ -35,7 +317,7 @@ public sealed class GameCommandForm : Form
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill };
     private readonly Dictionary<string, DataGridView> _grids = new();
     private readonly Dictionary<string, TextBox> _names = new();
-    private readonly Dictionary<string, NumericUpDown> _permissions = new();
+    private readonly Dictionary<string, GameCommandSpinEdit> _permissions = new();
     private readonly Dictionary<string, Label> _descriptions = new();
     private readonly Dictionary<string, Label> _formats = new();
     private readonly Dictionary<string, Button> _applyButtons = new();
@@ -295,7 +577,7 @@ public sealed class GameCommandForm : Form
         var nameCaption = new Label { Text = "命令名称:", Left = 8, Top = 11, Width = 56 };
         var name = new TextBox { Left = 64, Top = 8, Width = 178 };
         var permissionCaption = new Label { Text = "所需权限:", Left = 270, Top = 11, Width = 64 };
-        var permission = new NumericUpDown { Left = 340, Top = 8, Width = 55, Minimum = 0, Maximum = 10, Value = 10 };
+        var permission = new GameCommandSpinEdit { Left = 340, Top = 8, Width = 55 };
         var descCaption = new Label { Text = "命令功能:", Left = 8, Top = 36, Width = 56 };
         var desc = new Label { Left = 64, Top = 34, Width = 510, Height = 20, ForeColor = Color.Blue, AutoEllipsis = true };
         var formatCaption = new Label { Text = "命令格式:", Left = 8, Top = 59, Width = 56 };
@@ -303,7 +585,7 @@ public sealed class GameCommandForm : Form
         var apply = new Button { Text = "确定(&O)", Left = 620, Top = 7, Width = 68, Enabled = false, Anchor = AnchorStyles.Top | AnchorStyles.Right };
         var save = new Button { Text = "保存(&S)", Left = 620, Top = 43, Width = 68, Enabled = false, Anchor = AnchorStyles.Top | AnchorStyles.Right };
         name.TextChanged += (_, _) => Changed(key);
-        permission.ValueChanged += (_, _) => Changed(key);
+        permission.TextChanged += (_, _) => Changed(key);
         apply.Click += (_, _) => Apply(key, rows);
         save.Click += (_, _) => Save(key);
         panel.Controls.AddRange([nameCaption, name, permissionCaption, permission, descCaption, desc, formatCaption, format, apply, save]);
@@ -364,9 +646,9 @@ public sealed class GameCommandForm : Form
         try
         {
             _names[key].Text = row is null ? "" : (command?.Command ?? row.Field);
-            _permissions[key].Value = Math.Clamp(command?.PermissionMin ?? 0, (int)_permissions[key].Minimum, (int)_permissions[key].Maximum);
+            _permissions[key].SetIntegerValue(command?.PermissionMin ?? 0);
             _descriptions[key].Text = row?.Description ?? "";
-            _formats[key].Text = row is null ? "" : $"{(command?.Command ?? row.Field)} {row.Parameters}".TrimEnd();
+            _formats[key].Text = row is null ? "" : $"{(command?.Command ?? row.Field)} {row.Parameters}";
             _applyButtons[key].Enabled = false;
             _saveButtons[key].Enabled = false;
         }
@@ -384,7 +666,7 @@ public sealed class GameCommandForm : Form
     {
         var grid = _grids[key];
         if (grid.CurrentRow?.Tag is not GameCommandRow row) return;
-        var name = _names[key].Text.Trim();
+        var name = GameCommandTextPolicy.Trim(_names[key].Text);
         if (name.Length == 0)
         {
             MessageBox.Show(this, "命令名称不能为空！", "提示信息", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -397,11 +679,12 @@ public sealed class GameCommandForm : Form
             return;
         }
         command.Command = name;
-        command.PermissionMin = (int)_permissions[key].Value;
+        _permissions[key].CommitEditText();
+        command.PermissionMin = _permissions[key].GetDelphiValue();
         var i = grid.CurrentRow.Index;
         grid.Rows[i].Cells["Command"].Value = command.Command;
         grid.Rows[i].Cells["Range"].Value = $"{command.PermissionMin}/{command.PermissionMax}";
-        grid.Rows[i].Cells["Format"].Value = $"@{command.Command} {row.Parameters}".TrimEnd();
+        grid.Rows[i].Cells["Format"].Value = $"@{command.Command} {row.Parameters}";
         _applyButtons[key].Enabled = false;
     }
 
@@ -471,6 +754,7 @@ public sealed class GameCommandForm : Form
         WriteCommand("ObServer", "OBSERVER");
         WriteCommand("GameMaster", "GAMEMASTER");
         WriteCommand("SuperMan", "SUEPRMAN");
+        WriteCommand("StorageClearPassword", "CLRPASSWORD");
         WriteCommand("Who", "WHO");
         WriteCommand("Total", "TOTAL");
         WriteCommand("Make", "MAKE");
@@ -584,6 +868,7 @@ public sealed class GameCommandForm : Form
         WritePermission("PositionMoveMin", "POSITIONMOVE");
         WritePermission("PositionMoveMax", "POSITIONMOVE", maximum: true);
         WritePermission("MoveMin", "Move");
+        WritePermission("MoveMax", "Move", maximum: true);
         WritePermission("Recall", "RECALL");
         WritePermission("ReGoto", "REGOTO");
         WritePermission("Ting", "TING");

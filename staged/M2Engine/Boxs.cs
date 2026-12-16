@@ -32,15 +32,43 @@ internal static class BoxShortString
 
     internal static string Truncate(string? value, Encoding encoding, int maximumBytes)
     {
+        ArgumentNullException.ThrowIfNull(encoding);
         string text = value ?? string.Empty;
-        byte[] bytes = encoding.GetBytes(text);
-        if (bytes.Length <= maximumBytes)
-            return text;
+        if (text.Length == 0 || maximumBytes <= 0)
+            return string.Empty;
 
-        // Delphi ShortString capacity counts encoded ANSI bytes, then decodes the
-        // stored payload with replacement if the limit splits a multibyte character.
-        return encoding.GetString(bytes, 0, maximumBytes);
+        byte[] bytes = EncodeLegacyAnsi(text, encoding);
+        // TBoxItem.ItemName is ShortString[50]: assignment stores at most 50 ANSI
+        // bytes and reading the field decodes those bytes again. Always decoding
+        // canonicalizes unrepresentable Unicode even when no truncation occurs.
+        return encoding.GetString(bytes, 0, Math.Min(bytes.Length, maximumBytes));
     }
+
+    private static byte[] EncodeLegacyAnsi(string text, Encoding encoding)
+    {
+        if (!OperatingSystem.IsWindows() || encoding.CodePage <= 0)
+            return encoding.GetBytes(text);
+
+        uint codePage = checked((uint)encoding.CodePage);
+        int required = WideCharToMultiByte(codePage, 0, text, text.Length, null, 0, IntPtr.Zero, IntPtr.Zero);
+        if (required <= 0)
+            return encoding.GetBytes(text);
+
+        byte[] buffer = new byte[required];
+        int written = WideCharToMultiByte(codePage, 0, text, text.Length, buffer, buffer.Length, IntPtr.Zero, IntPtr.Zero);
+        return written == required ? buffer : encoding.GetBytes(text);
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int WideCharToMultiByte(
+        uint codePage,
+        uint flags,
+        string wideChars,
+        int wideCharCount,
+        [Out] byte[]? multiBytes,
+        int multiByteCount,
+        IntPtr defaultChar,
+        IntPtr usedDefaultChar);
 
 }
 
@@ -423,24 +451,145 @@ public sealed class BoxList : IReadOnlyList<TreasureBox>
         }
     }
 
-    private static bool TryParseCountedSpecial(string value, string expectedName, out string normalizedName, out int count)
+    internal static bool TryParseCountedSpecial(string value, string expectedName, out string normalizedName, out int count)
     {
         normalizedName = value;
         count = 0;
-        if (string.IsNullOrEmpty(expectedName) || !value.StartsWith(expectedName + "(", StringComparison.OrdinalIgnoreCase))
-            return false;
-        int close = value.IndexOf(')', expectedName.Length + 1);
-        if (close < 0)
+        expectedName ??= string.Empty;
+        int compareLength = expectedName.Length + 1;
+        if (!StartsWithCompareLStr(value, expectedName + "(", compareLength))
             return false;
 
-        count = ParseInt(value.Substring(expectedName.Length + 1, close - expectedName.Length - 1), 0);
+        int open = value.IndexOf('(');
+        int close = open >= 0 ? value.IndexOf(')', open + 1) : -1;
+        if (close >= 0)
+            count = ParseInt(value.Substring(open + 1, close - open - 1), 0);
+
+        // Delphi recognizes the special-item prefix before extracting the count.
+        // If the closing parenthesis is missing, ArrestStringEx leaves its output
+        // empty and Str_ToInt therefore stores zero while retaining the special item.
         normalizedName = expectedName;
         return true;
     }
 
+    private static bool StartsWithCompareLStr(string source, string target, int compareLength)
+    {
+        if (compareLength <= 0 || source.Length < compareLength || target.Length < compareLength)
+            return false;
+        for (int i = 0; i < compareLength; i++)
+        {
+            if (DelphiAsciiUpper(source[i]) != DelphiAsciiUpper(target[i]))
+                return false;
+        }
+        return true;
+    }
+
+    private static char DelphiAsciiUpper(char value) =>
+        value is >= 'a' and <= 'z' ? (char)(value - ('a' - 'A')) : value;
+
     private static string[] SplitTokens(string value) => value.Split(Delimiters, StringSplitOptions.RemoveEmptyEntries);
     private static string Token(string[] tokens, int index) => index < tokens.Length ? tokens[index] : string.Empty;
 
-    private static int ParseInt(string value, int fallback) =>
-        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed) ? parsed : fallback;
+    // Boxs.pas routes every numeric field through HUtil32.Str_ToInt. Its first
+    // character gate admits only an ASCII digit, '+' or '-' before calling
+    // StrToInt64; the Int64 result then narrows to LongInt without checks.
+    private static int ParseInt(string value, int fallback)
+    {
+        if (value.Length == 0 ||
+            !(char.IsAsciiDigit(value[0]) || value[0] == '+' || value[0] == '-'))
+            return fallback;
+        return TryParseDelphiInt64(value, out long parsed) ? unchecked((int)parsed) : fallback;
+    }
+
+    private static bool TryParseDelphiInt64(string value, out long parsed)
+    {
+        parsed = 0;
+        int index = 0;
+
+        bool negative = false;
+        if (value[index] is '+' or '-')
+        {
+            negative = value[index] == '-';
+            index++;
+        }
+
+        if (index >= value.Length)
+            return false;
+
+        bool hexPrefix = value[index] == '0' && index + 1 < value.Length && value[index + 1] is 'x' or 'X';
+        if (hexPrefix || value[index] is '$' or 'x' or 'X')
+        {
+            index += hexPrefix ? 2 : 1;
+            return TryParseDelphiHex(value, index, negative, out parsed);
+        }
+
+        int digitsStart = index;
+        while (index < value.Length && char.IsAsciiDigit(value[index]))
+            index++;
+        if (index == digitsStart || !IsDelphiStringTerminator(value, index))
+            return false;
+
+        if (!ulong.TryParse(value.AsSpan(digitsStart, index - digitsStart), NumberStyles.None,
+                CultureInfo.InvariantCulture, out ulong magnitude))
+            return false;
+
+        if (negative)
+        {
+            if (magnitude > 0x8000000000000000UL)
+                return false;
+            parsed = magnitude == 0x8000000000000000UL ? long.MinValue : -(long)magnitude;
+        }
+        else
+        {
+            if (magnitude > long.MaxValue)
+                return false;
+            parsed = (long)magnitude;
+        }
+        return true;
+    }
+
+    private static bool TryParseDelphiHex(string value, int index, bool negative, out long parsed)
+    {
+        parsed = 0;
+        long result = 0;
+        int start = index;
+        while (index < value.Length && TryGetHexDigit(value[index], out int digit))
+        {
+            if (result < 0 || result > (long.MaxValue >> 3))
+                return false;
+            result = unchecked((result << 4) + digit);
+            index++;
+        }
+
+        if (index == start || !IsDelphiStringTerminator(value, index))
+            return false;
+
+        parsed = negative ? unchecked(-result) : result;
+        return true;
+    }
+
+    private static bool TryGetHexDigit(char value, out int digit)
+    {
+        if (value is >= '0' and <= '9')
+        {
+            digit = value - '0';
+            return true;
+        }
+        if (value is >= 'A' and <= 'F')
+        {
+            digit = value - 'A' + 10;
+            return true;
+        }
+        if (value is >= 'a' and <= 'f')
+        {
+            digit = value - 'a' + 10;
+            return true;
+        }
+
+        digit = 0;
+        return false;
+    }
+
+    private static bool IsDelphiStringTerminator(string value, int index) =>
+        index == value.Length || value[index] == '\0';
 }

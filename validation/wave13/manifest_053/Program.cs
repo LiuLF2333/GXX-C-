@@ -194,13 +194,10 @@ static void ValidateGameEventWraparound()
         var gameEvent = new TGameEvent(null, 0, 0, 1, 100, false);
         runtime.TickCount = 0x54u;
         gameEvent.Run();
-        Check(!gameEvent.m_boClosed, "event remains open below Delphi's strict duration boundary across DWORD wrap");
+        Check(!gameEvent.m_boClosed, "raw cardinal subtraction reaches the strict duration boundary across DWORD wrap");
         runtime.TickCount = 0x55u;
         gameEvent.Run();
-        Check(!gameEvent.m_boClosed, "Delphi rollover formula reaches the strict duration boundary one tick later");
-        runtime.TickCount = 0x56u;
-        gameEvent.Run();
-        Check(gameEvent.m_boClosed, "event expires after its strict duration across DWORD wrap");
+        Check(gameEvent.m_boClosed, "event expires one tick after the strict boundary across DWORD wrap");
         gameEvent.Dispose();
     }
     finally
@@ -430,7 +427,7 @@ sealed class EventActor : IGameEventActor
     public bool UnFrozen => false;
     public bool UnCobwebWinding => false;
     public bool UnForeverFrozen => false;
-    public int UnForeverFrozenRate => 0;
+    public uint UnForeverFrozenRate => 0;
     public bool CobwebWindingStatus => false;
     public GameEventAbilities Abilities { get; } = new();
     public int DamageCount { get; private set; }

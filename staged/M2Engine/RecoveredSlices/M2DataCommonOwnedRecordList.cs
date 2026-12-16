@@ -8,9 +8,11 @@ namespace GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
 /// </summary>
 public sealed class M2OwnedRecordCell<T> where T : struct
 {
-    public M2OwnedRecordCell(T value) => Value = value;
+    private T value;
 
-    public T Value { get; set; }
+    public M2OwnedRecordCell(T value) => this.value = value;
+
+    public ref T Value => ref value;
 }
 
 /// <summary>

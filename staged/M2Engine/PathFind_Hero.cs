@@ -113,11 +113,15 @@ public class TPathMap
         }
 
         PathMapArray = null;
+        if (!StartFind)
+            return null;
+
         result[0] = new Point(localX, localY);
         for (var i = 0; i < result.Length; i++)
             result[i] = new Point(MapX(result[i].X), MapY(result[i].Y));
 
-        return run ? WalkToRun(result) : result;
+        var path = run ? WalkToRun(result) : result;
+        return StartFind ? path : null;
     }
 
     /// <summary>Removes intermediate walk cells that can be covered by one run step.</summary>
@@ -309,8 +313,15 @@ public sealed class TFindPath : TPathMap, IDisposable
 
     public void Stop()
     {
+        // The current Delphi M2Share build defines MULTI_THREAD = 0, so the
+        // conditional critical-section calls around FindPath and Stop are absent.
+        // Publish cancellation before waiting for the state lock, which serializes
+        // cleanup with route reconstruction without delaying the search signal.
+        StartFind = false;
         lock (_gate)
         {
+            // A search that raced the first cancellation store may have acquired
+            // the gate and set StartFind=true before Stop entered it.
             StartFind = false;
             BeginX = BeginY = EndX = EndY = -1;
             PathMapArray = null;

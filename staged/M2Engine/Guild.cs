@@ -329,7 +329,7 @@ public sealed class Guild
     }
 
     public string ChiefName => Ranks.FirstOrDefault()?.Members.FirstOrDefault()?.Name ?? string.Empty;
-    public int GuildMasterCount => Ranks.Where(r => r.RankNumber == 1).Sum(r => r.Members.Count);
+    public int GuildMasterCount => Ranks.LastOrDefault(r => r.RankNumber == 1)?.Members.Count ?? 0;
     public (IGuildPlayer? First, IGuildPlayer? Second) GetGuildMasters()
     {
         var masters = Ranks.FirstOrDefault(r => r.RankNumber == 1 && r.Members.Count > 0)?.Members;
@@ -466,19 +466,29 @@ public sealed class Guild
     public bool LoadWantAddMembers(string fileName)
     {
         if (!File.Exists(fileName)) return false;
-        _joinRequests.Clear();
         foreach (var line in File.ReadAllLines(fileName, _runtime.LegacyEncoding))
         {
             if (line.Length == 0) continue;
-            var fields = line.Split('\t');
-            if (fields.Length == 0 || fields[0].Length == 0) continue;
-            _ = byte.TryParse(fields.ElementAtOrDefault(1), out var sex);
-            _ = byte.TryParse(fields.ElementAtOrDefault(2), out var job);
-            _ = uint.TryParse(fields.ElementAtOrDefault(3), out var level);
-            var dateText = fields.ElementAtOrDefault(4) ?? string.Empty;
-            var added = DateTime.TryParseExact(dateText, ["yyyy/MM/dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss"],
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed) ? parsed : DateTime.MinValue;
-            _joinRequests.Add(new GuildJoinRequest(fields[0], sex, job, level, added));
+            var remainder = TakeDelphiField(line, out var userName);
+            if (userName.Length == 0) continue;
+            remainder = TakeDelphiField(remainder, out var sexText);
+            remainder = TakeDelphiField(remainder, out var jobText);
+            remainder = TakeDelphiField(remainder, out var levelText);
+            TakeDelphiField(remainder, out var dateText);
+            var sex = unchecked((byte)ParseDelphiStrToIntDef(sexText, 0));
+            var job = unchecked((byte)ParseDelphiStrToIntDef(jobText, 0));
+            var level = unchecked((uint)ParseDelphiStrToIntDef(levelText, 0));
+            var request = new GuildJoinRequest(userName, sex, job, level, DateTime.MinValue);
+            _joinRequests.Add(request);
+            if (!DateTime.TryParseExact(dateText, ["yyyy/MM/dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss"],
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+            {
+                // Delphi adds the record before StrToDateTime; its enclosing try
+                // catches the conversion exception and stops processing the file.
+                _runtime.Log($"打开文件出错 文件:{fileName}");
+                break;
+            }
+            _joinRequests[^1] = request with { AddTime = parsed };
         }
         return true;
     }
@@ -503,11 +513,16 @@ public sealed class Guild
                 else if (raw == _runtime.RequestAllHeader) section = 6;
                 if (raw[0] == '#')
                 {
-                    var tokens = raw[1..].Split([' ', ','], 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                    if (section == 4 && tokens.Length == 2 && int.TryParse(tokens[0], out var rankNo) && rankNo > 0)
+                    var remainder = TakeDelphiToken(raw[1..], out var numberText, ' ', ',');
+                    if (section == 4)
                     {
-                        var rankName = TrimToLength(tokens[1], _runtime.RankNameLengthLimit);
-                        if (rankName.Length > 0) { currentRank = new GuildRank(rankNo, rankName); Ranks.Add(currentRank); }
+                        var rankNo = ParseGuildRankNumber(numberText, 0);
+                        var rankName = TrimToLength(DelphiTrim(remainder), _runtime.RankNameLengthLimit);
+                        if (rankNo > 0 && rankName.Length > 0)
+                        {
+                            currentRank = new GuildRank(rankNo, rankName);
+                            Ranks.Add(currentRank);
+                        }
                     }
                 }
                 continue;
@@ -517,26 +532,33 @@ public sealed class Guild
             {
                 case 1: Notices.Add(value); break;
                 case 2:
-                    var warTokens = value.Split([' ', ','], 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                    if (warTokens.Length > 0)
+                    // Delphi never assigns s20 in the war branch. It usually stays empty, so
+                    // Str_ToInt defaults reloaded durations to zero, and every token is looked
+                    // up as a guild name (including self) rather than as remaining milliseconds.
+                    var warRemainder = value;
+                    while (warRemainder.Length != 0)
                     {
-                        var other = _runtimeGuildLookup?.Invoke(warTokens[0]);
-                        if (other is not null && other != this)
-                        {
-                            var duration = warTokens.Length > 1 && uint.TryParse(warTokens[1], out var ms) ? ms : 0;
-                            Wars.Add(new GuildWar(other, _runtime.TickCount, duration));
-                        }
+                        warRemainder = TakeDelphiToken(warRemainder, out var guildName, ' ', ',');
+                        if (guildName.Length == 0) break;
+                        var other = _runtimeGuildLookup?.Invoke(guildName);
+                        if (other is not null)
+                            Wars.Add(new GuildWar(other, _runtime.TickCount, 0));
                     }
                     break;
                 case 3: AddLoadedGuild(value, Allies); break;
                 case 4:
                     if (currentRank is not null)
-                        foreach (var memberName in value.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        var memberRemainder = value;
+                        while (memberRemainder.Length != 0)
                         {
+                            memberRemainder = TakeDelphiToken(memberRemainder, out var memberName, ' ', ',');
+                            if (memberName.Length == 0) break;
                             var player = _runtime.FindPlayer(memberName);
                             currentRank.Members.Add(new GuildMember(memberName,
                                 player is not null && ReferenceEquals(player.CurrentGuild, this) ? player : null));
                         }
+                    }
                     break;
                 case 5: AddLoadedGuild(value, AttentionGuilds); break;
                 case 6: AddLoadedGuild(value, RequestAllGuilds); break;
@@ -551,10 +573,14 @@ public sealed class Guild
 
     private void AddLoadedGuild(string name, List<Guild> target)
     {
-        foreach (var guildName in name.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        var remainder = name;
+        while (remainder.Length != 0)
         {
+            remainder = TakeDelphiToken(remainder, out var guildName, ' ', ',');
+            remainder = TakeDelphiToken(remainder, out _, ' ', ',');
+            if (guildName.Length == 0) break;
             var other = _runtimeGuildLookup?.Invoke(guildName);
-            if (other is not null && !target.Contains(other)) target.Add(other);
+            if (other is not null) target.Add(other);
         }
     }
 
@@ -623,27 +649,26 @@ public sealed class Guild
         GuildRank? current = null;
         foreach (var line in data.Replace("\r\n", "\n").Split('\n'))
         {
-            var value = line.Trim();
+            var value = DelphiTrim(line);
             if (value.Length == 0) continue;
             if (value[0] == '#')
             {
                 if (current is not null) ranks.Add(current);
                 var header = value[1..];
-                int numberEnd = header.IndexOfAny([' ', '<']);
-                if (numberEnd < 0) numberEnd = header.Length;
-                string numberText = header[..numberEnd];
-                int nameStart = numberEnd;
-                while (nameStart < header.Length && header[nameStart] is ' ' or '<' or '>') nameStart++;
-                int nameEnd = nameStart;
-                while (nameEnd < header.Length && header[nameEnd] is not ('<' or '>')) nameEnd++;
-                int rankNumber = int.TryParse(numberText, out int parsed) ? parsed : 99;
-                string rankName = TrimToLength(header[nameStart..nameEnd].Trim(), _runtime.RankNameLengthLimit);
+                var remainder = TakeDelphiToken(header, out var numberText, ' ', '<');
+                TakeDelphiToken(remainder, out var rawRankName, '<', '>');
+                int rankNumber = ParseGuildRankNumber(numberText, 99);
+                // Delphi UpdateRank truncates sRankName first, then assigns Trim(sRankName).
+                string rankName = DelphiTrim(TrimToLength(rawRankName, _runtime.RankNameLengthLimit));
                 current = new GuildRank(rankNumber, rankName);
             }
             else if (current is not null)
             {
-                foreach (var member in value.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                var memberRemainder = value;
+                while (memberRemainder.Length != 0)
                 {
+                    memberRemainder = TakeDelphiToken(memberRemainder, out var member, ' ', ',');
+                    if (member.Length == 0) break;
                     if (ranks.Sum(r => r.Members.Count) + current.Members.Count > Configuration.MemberLimit) break;
                     current.Members.Add(new GuildMember(member));
                 }
@@ -670,6 +695,201 @@ public sealed class Guild
     private static bool RanksEquivalent(IReadOnlyList<GuildRank> left, IReadOnlyList<GuildRank> right) => RankSignature(left) == RankSignature(right);
     private static string RankSignature(IEnumerable<GuildRank> ranks) => string.Join("\n", ranks.Select(r => $"{r.RankNumber}|{r.RankName}|{string.Join(',', r.Members.Select(m => m.Name))}"));
     private static string TrimToLength(string text, int maximum) => maximum > 0 && text.Length > maximum ? text[..maximum] : text;
+
+    private static int ParseGuildRankNumber(string value, int defaultValue)
+    {
+        // HUtil32.Str_ToInt only invokes StrToInt64 when the first code unit is a
+        // digit or sign, then assigns that Int64 to Delphi LongInt with range checks off.
+        if (value.Length == 0 || !(char.IsAsciiDigit(value[0]) || value[0] is '+' or '-'))
+            return defaultValue;
+        return TryParseDelphiInt64(value, out long parsed) ? unchecked((int)parsed) : defaultValue;
+    }
+
+    private static bool TryParseDelphiInt64(string value, out long parsed)
+    {
+        parsed = 0;
+        if (value.Length == 0) return false;
+        int index = 0;
+        bool negative = false;
+        if (value[index] is '+' or '-')
+        {
+            negative = value[index] == '-';
+            index++;
+        }
+        if (index >= value.Length) return false;
+
+        bool hexPrefix = value[index] == '0' && index + 1 < value.Length && value[index + 1] is 'x' or 'X';
+        if (hexPrefix || value[index] is '$' or 'x' or 'X')
+        {
+            index += hexPrefix ? 2 : 1;
+            return TryParseDelphiHex64(value, index, negative, out parsed);
+        }
+
+        int digitsStart = index;
+        while (index < value.Length && char.IsAsciiDigit(value[index])) index++;
+        if (index == digitsStart || !IsDelphiStringTerminator(value, index)) return false;
+        if (!ulong.TryParse(value.AsSpan(digitsStart, index - digitsStart), NumberStyles.None,
+                CultureInfo.InvariantCulture, out ulong magnitude))
+            return false;
+
+        if (negative)
+        {
+            if (magnitude > 0x8000000000000000UL) return false;
+            parsed = magnitude == 0x8000000000000000UL ? long.MinValue : -(long)magnitude;
+        }
+        else
+        {
+            if (magnitude > long.MaxValue) return false;
+            parsed = (long)magnitude;
+        }
+        return true;
+    }
+
+    private static bool TryParseDelphiHex64(string value, int index, bool negative, out long parsed)
+    {
+        parsed = 0;
+        long result = 0;
+        int start = index;
+        while (index < value.Length && TryGetHexDigit(value[index], out int digit))
+        {
+            if (result < 0 || result > (long.MaxValue >> 3)) return false;
+            result = unchecked((result << 4) + digit);
+            index++;
+        }
+        if (index == start || !IsDelphiStringTerminator(value, index)) return false;
+        parsed = negative ? unchecked(-result) : result;
+        return true;
+    }
+
+    private static bool TryGetHexDigit(char value, out int digit)
+    {
+        if (value is >= '0' and <= '9')
+        {
+            digit = value - '0';
+            return true;
+        }
+        if (value is >= 'A' and <= 'F')
+        {
+            digit = value - 'A' + 10;
+            return true;
+        }
+        if (value is >= 'a' and <= 'f')
+        {
+            digit = value - 'a' + 10;
+            return true;
+        }
+        digit = 0;
+        return false;
+    }
+
+    private static bool IsDelphiStringTerminator(string value, int index) =>
+        index == value.Length || value[index] == '\0';
+
+    private static string DelphiTrim(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= '\u0020') start++;
+        while (end > start && value[end - 1] <= '\u0020') end--;
+        return value[start..end];
+    }
+
+    // Matches HUtil32.GetValidStr3's array-divider overload used by rank parsing.
+    private static string TakeDelphiToken(string input, out string token, char firstDivider, char secondDivider)
+    {
+        token = input;
+        int start = 0;
+        bool started = false;
+        for (int index = 0; index < input.Length; index++)
+        {
+            char current = input[index];
+            if (current == firstDivider || current == secondDivider)
+            {
+                if (started)
+                {
+                    token = input[start..index];
+                    return index + 1 < input.Length ? input[(index + 1)..] : string.Empty;
+                }
+            }
+            else if (!started)
+            {
+                started = true;
+                start = index;
+            }
+        }
+        if (start > 0) token = input[start..];
+        return string.Empty;
+    }
+
+    // Matches HUtil32.GetValidStr3_Ex for the tab-delimited join-request format.
+    private static string TakeDelphiField(string input, out string field)
+    {
+        int start = 0;
+        while (start < input.Length && input[start] == '\t') start++;
+        if (start == input.Length)
+        {
+            field = string.Empty;
+            return string.Empty;
+        }
+        int end = input.IndexOf('\t', start);
+        if (end < 0)
+        {
+            field = input[start..];
+            return string.Empty;
+        }
+        field = input[start..end];
+        return input[(end + 1)..];
+    }
+
+    private static int ParseDelphiStrToIntDef(string? value, int defaultValue)
+    {
+        ReadOnlySpan<char> text = (value ?? string.Empty).AsSpan();
+        int terminator = text.IndexOf('\0');
+        if (terminator >= 0) text = text[..terminator];
+        while (!text.IsEmpty && text[0] == ' ') text = text[1..];
+        if (text.IsEmpty) return defaultValue;
+
+        bool negative = false;
+        if (text[0] is '+' or '-')
+        {
+            negative = text[0] == '-';
+            text = text[1..];
+            if (text.IsEmpty || text[0] is '+' or '-') return defaultValue;
+        }
+
+        bool hexadecimal = false;
+        if (text[0] == '$')
+        {
+            hexadecimal = true;
+            text = text[1..];
+        }
+        else if (text.Length >= 2 && text[0] == '0' && (text[1] is 'x' or 'X'))
+        {
+            hexadecimal = true;
+            text = text[2..];
+        }
+        else if (text[0] is 'x' or 'X')
+        {
+            hexadecimal = true;
+            text = text[1..];
+        }
+
+        if (!hexadecimal)
+        {
+            string decimalText = (negative ? "-" : string.Empty) + text.ToString();
+            return int.TryParse(decimalText, NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture, out int decimalValue)
+                ? decimalValue
+                : defaultValue;
+        }
+
+        if (text.IsEmpty || !uint.TryParse(text, NumberStyles.AllowHexSpecifier,
+                CultureInfo.InvariantCulture, out uint raw))
+            return defaultValue;
+
+        int signedValue = unchecked((int)raw);
+        return negative ? unchecked(-signedValue) : signedValue;
+    }
 
     public void SaveGuildInfoFile()
     {

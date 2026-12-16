@@ -54,13 +54,19 @@ internal static class Program
         ]), "save persists the selected command and permission under their Delphi INI keys");
         Check(!save.Enabled, "save clears the pending-save state");
 
+        host.Commands["CLRPASSWORD"] = new GameCommandSetting { Command = "StorageClearPassword", PermissionMin = 5 };
+        host.Commands["Move"] = new GameCommandSetting { Command = "Move", PermissionMin = 2, PermissionMax = 6 };
         host.Commands["MAKE"] = new GameCommandSetting { Command = "Make", PermissionMin = 2, PermissionMax = 6 };
         host.Commands["POSITIONMOVE"] = new GameCommandSetting { Command = "PositionMove", PermissionMin = 3, PermissionMax = 8 };
         name.Text = "BanUser2";
         save.PerformClick();
-        Check(host.Configuration.Writes.Contains(new Write("integer", "Permission", "MakeMax", "6")) &&
+        Check(host.Configuration.Writes.Contains(new Write("string", "Command", "StorageClearPassword", "StorageClearPassword")) &&
+              host.Configuration.Writes.Contains(new Write("integer", "Permission", "StorageClearPassword", "5")),
+            "admin save persists the Delphi storage clear-password alias and permission key");
+        Check(host.Configuration.Writes.Contains(new Write("integer", "Permission", "MoveMax", "6")) &&
+              host.Configuration.Writes.Contains(new Write("integer", "Permission", "MakeMax", "6")) &&
               host.Configuration.Writes.Contains(new Write("integer", "Permission", "PositionMoveMax", "8")),
-            "admin save persists both maximum permission keys retained by Delphi for MAKE and POSITIONMOVE");
+            "admin save persists all three maximum permission keys retained by Delphi");
 
         form.Close();
         Console.WriteLine("GameCommand public form and persistence checks passed.");

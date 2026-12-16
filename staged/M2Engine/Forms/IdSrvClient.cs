@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace GameOfGeeM2.CSharp.M2Engine.Forms;
@@ -92,9 +93,10 @@ public sealed record AccountInfo2
 /// C# port of the session and wire-protocol responsibilities in Delphi
 /// TFrmIDSoc. UI controls/timer are replaced with an async reconnect loop;
 /// VCL form lifecycle, globals, engine object lookup, and WinSock thread state
-/// are exposed through IIdSrvClientHost. Text is byte-oriented Latin-1 by
-/// default to match the Delphi AnsiString protocol; pass the server code page
-/// explicitly when the original build used a different ANSI code page.
+/// are exposed through IIdSrvClientHost. Text uses the host Windows ANSI code
+/// page (GetACP) by default, falling back to Latin-1 when it is unavailable, to
+/// match the Delphi AnsiString and short-string protocol; pass an explicit
+/// encoding to override it.
 /// The LOG_SESSION file logger and NEED_KEY anti-tamper memory mutation branch
 /// are omitted: the logger is disabled in this source build, while the other
 /// branch deliberately corrupts process state after a timer expires.
@@ -117,22 +119,38 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
 
     private readonly IIdSrvClientHost _host;
     private readonly Encoding _ansiEncoding;
+    private readonly Decoder _receiveDecoder;
+    private readonly Func<string, int, CancellationToken, Task<Socket>> _connectAsync;
     private readonly object _sessionsLock = new();
     private readonly object _receiveLock = new();
+    private readonly object _connectionLock = new();
     private readonly SemaphoreSlim _sendGate = new(1, 1);
     private readonly List<IdSessionInfo> _sessions = new();
     private readonly CancellationTokenSource _stop = new();
     private Socket? _socket;
+    private Socket? _decoderSocket;
     private Task? _reconnectTask;
     private string _address = string.Empty;
     private int _port;
     private string _receiveText = string.Empty;
     private int _disposed;
+    private bool _hostConnected;
+    private bool _closed;
 
     public IdSrvClient(IIdSrvClientHost host, Encoding? ansiEncoding = null)
+        : this(host, ansiEncoding, ConnectSocketAsync)
+    {
+    }
+
+    internal IdSrvClient(
+        IIdSrvClientHost host,
+        Encoding? ansiEncoding,
+        Func<string, int, CancellationToken, Task<Socket>> connectAsync)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
-        _ansiEncoding = ansiEncoding ?? Encoding.Latin1;
+        _ansiEncoding = ansiEncoding ?? CreateDefaultAnsiEncoding();
+        _receiveDecoder = _ansiEncoding.GetDecoder();
+        _connectAsync = connectAsync ?? throw new ArgumentNullException(nameof(connectAsync));
     }
 
     public IReadOnlyList<IdSessionInfo> SnapshotSessions()
@@ -173,35 +191,18 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
 
     public async Task RunAsync(CancellationToken cancellationToken = default)
     {
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _stop.Token);
-        var token = linked.Token;
-        while (!token.IsCancellationRequested)
+        while (!cancellationToken.IsCancellationRequested)
         {
-            var socket = Volatile.Read(ref _socket);
-            if (socket is null || !socket.Connected)
+            var reconnectTask = Volatile.Read(ref _reconnectTask);
+            if (reconnectTask is not null)
             {
-                await Task.Delay(100, token).ConfigureAwait(false);
-                continue;
+                try { await reconnectTask.WaitAsync(cancellationToken).ConfigureAwait(false); }
+                catch (OperationCanceledException) { }
+                return;
             }
 
-            var buffer = new byte[8192];
-            int count;
-            try { count = await socket.ReceiveAsync(buffer, SocketFlags.None, token).ConfigureAwait(false); }
-            catch (OperationCanceledException) { break; }
-            catch (SocketException) { await HandleDisconnectAsync(socket).ConfigureAwait(false); continue; }
-            catch (ObjectDisposedException) { continue; }
-            if (count == 0)
-            {
-                await HandleDisconnectAsync(socket).ConfigureAwait(false);
-                continue;
-            }
-
-            lock (_receiveLock)
-            {
-                _receiveText += _ansiEncoding.GetString(buffer, 0, count);
-                try { ProcessAvailableFramesLocked(); }
-                catch (Exception) { _host.WriteLog("[Exception] TFrmIdSoc.DecodeSocStr"); }
-            }
+            try { await Task.Delay(50, cancellationToken).ConfigureAwait(false); }
+            catch (OperationCanceledException) { return; }
         }
     }
 
@@ -214,14 +215,16 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
                 Socket? candidate = null;
                 try
                 {
-                    candidate = new Socket(SocketType.Stream, ProtocolType.Tcp);
-                    await candidate.ConnectAsync(_address, _port, cancellationToken).ConfigureAwait(false);
-                    var old = Interlocked.Exchange(ref _socket, candidate);
-                    old?.Dispose();
+                    candidate = await _connectAsync(_address, _port, cancellationToken).ConfigureAwait(false);
+                    if (!TryPublishConnectedSocket(candidate, out var connectedSocket, out var oldSocket))
+                    {
+                        oldSocket?.Dispose();
+                        candidate.Dispose();
+                        candidate = null;
+                        break;
+                    }
                     candidate = null;
-                    SetConnected(true);
-                    _host.WriteLog($"登录服务器({_address}:{_port})连接成功.");
-                    var connectedSocket = Volatile.Read(ref _socket)!;
+                    oldSocket?.Dispose();
                     await ReceiveSocketAsync(connectedSocket, cancellationToken).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) { candidate?.Dispose(); break; }
@@ -233,6 +236,38 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
 
             try { await Task.Delay(1000, cancellationToken).ConfigureAwait(false); }
             catch (OperationCanceledException) { break; }
+        }
+    }
+
+    private static async Task<Socket> ConnectSocketAsync(string address, int port, CancellationToken cancellationToken)
+    {
+        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp);
+        try
+        {
+            await socket.ConnectAsync(address, port, cancellationToken).ConfigureAwait(false);
+            return socket;
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
+    private bool TryPublishConnectedSocket(Socket candidate, out Socket connectedSocket, out Socket? oldSocket)
+    {
+        connectedSocket = candidate;
+        oldSocket = null;
+        lock (_connectionLock)
+        {
+            if (_closed) return false;
+            oldSocket = _socket;
+            _socket = candidate;
+            _hostConnected = true;
+            _host.SetConnected(true);
+            if (_closed || !ReferenceEquals(_socket, candidate)) return false;
+            _host.WriteLog($"登录服务器({_address}:{_port})连接成功.");
+            return true;
         }
     }
 
@@ -254,31 +289,60 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
 
             lock (_receiveLock)
             {
-                _receiveText += _ansiEncoding.GetString(buffer, 0, count);
-                ProcessAvailableFramesLocked();
+                AppendDecodedLocked(socket, buffer, count);
+                try { ProcessAvailableFramesLocked(); }
+                catch (Exception) { _host.WriteLog("[Exception] TFrmIdSoc.DecodeSocStr"); }
             }
         }
     }
 
-    private async Task HandleDisconnectAsync(Socket socket)
+    private void AppendDecodedLocked(Socket socket, byte[] buffer, int count)
     {
-        if (!ReferenceEquals(Interlocked.CompareExchange(ref _socket, null, socket), socket)) return;
-        socket.Dispose();
-        if (_hostConnected)
+        if (!ReferenceEquals(_decoderSocket, socket))
         {
-            ClearSession();
-            SetConnected(false);
-            _host.WriteLog($"登录服务器({_address}:{_port})断开连接.");
+            _receiveDecoder.Reset();
+            _decoderSocket = socket;
+            _receiveText = string.Empty;
         }
-        await Task.CompletedTask.ConfigureAwait(false);
+
+        var chars = new char[_ansiEncoding.GetMaxCharCount(count)];
+        int written = _receiveDecoder.GetChars(buffer, 0, count, chars, 0, flush: false);
+        if (written > 0)
+            _receiveText += new string(chars, 0, written);
     }
 
-    private bool _hostConnected;
-
-    private void SetConnected(bool connected)
+    private async Task HandleDisconnectAsync(Socket socket)
     {
-        _hostConnected = connected;
-        _host.SetConnected(connected);
+        bool logDisconnect = false;
+        bool currentConnection = false;
+        lock (_connectionLock)
+        {
+            if (!ReferenceEquals(_socket, socket)) return;
+            _socket = null;
+            currentConnection = true;
+            if (_hostConnected)
+            {
+                ClearSession();
+                _hostConnected = false;
+                _host.SetConnected(false);
+                logDisconnect = true;
+            }
+        }
+        socket.Dispose();
+        if (currentConnection)
+        {
+            lock (_receiveLock)
+            {
+                if (ReferenceEquals(_decoderSocket, socket))
+                {
+                    _receiveDecoder.Reset();
+                    _decoderSocket = null;
+                    _receiveText = string.Empty;
+                }
+            }
+        }
+        if (logDisconnect) _host.WriteLog($"登录服务器({_address}:{_port})断开连接.");
+        await Task.CompletedTask.ConfigureAwait(false);
     }
 
     public void SendOnlineHumCountMsg(int count) =>
@@ -385,12 +449,26 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
 
     public void Close()
     {
+        Socket? socket;
+        lock (_connectionLock)
+        {
+            _closed = true;
+            socket = _socket;
+            _socket = null;
+            if (_hostConnected) ClearSession();
+            _hostConnected = false;
+            _host.SetConnected(false);
+        }
         _stop.Cancel();
-        var socket = Interlocked.Exchange(ref _socket, null);
-        try { socket?.Shutdown(SocketShutdown.Both); } catch (SocketException) { }
+        try { socket?.Shutdown(SocketShutdown.Both); }
+        catch (Exception ex) when (ex is SocketException or ObjectDisposedException) { }
         socket?.Dispose();
-        if (_hostConnected) ClearSession();
-        SetConnected(false);
+        lock (_receiveLock)
+        {
+            _receiveDecoder.Reset();
+            _decoderSocket = null;
+            _receiveText = string.Empty;
+        }
     }
 
     public void ClearSession()
@@ -400,18 +478,15 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
 
     private void ProcessAvailableFramesLocked()
     {
+        if (_receiveText.IndexOf(')') < 0) return;
         var pending = _receiveText;
-        var processed = false;
-        while (true)
+        // Snapshot and clear before dispatch so same-thread Run() reentry
+        // cannot replay this batch, matching Delphi Run's shared-buffer copy.
+        _receiveText = string.Empty;
+        while (TryArrestFrame(pending, out var frame, out var remainder))
         {
-            var beforeExtract = pending;
-            pending = ArrestFrame(pending, out var frame);
-            if (frame.Length == 0)
-            {
-                processed |= pending != beforeExtract;
-                break;
-            }
-            processed = true;
+            pending = remainder;
+            if (frame.Length == 0) continue;
             var code = ParseInt(Take(ref frame, '/'));
             switch (code)
             {
@@ -423,9 +498,8 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
                 case SsGetAccountInfoRet: SetPlayerAccountInfo(frame); break;
                 case SsChangeAccountInfoRet: SetPlayerChangeAccountInfoRet(frame); break;
             }
-            if (pending.IndexOf(')') < 0) break;
         }
-        if (processed) _receiveText = pending;
+        _receiveText = pending + _receiveText;
     }
 
     private void GetPasswdSuccess(string data)
@@ -546,8 +620,8 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
                 session = new IdSessionInfo();
                 _sessions.Add(session);
             }
-            session.Account = Truncate(account, 10);
-            session.IpAddress = Truncate(ip, 15);
+            session.Account = TruncateAnsi(account, 10);
+            session.IpAddress = TruncateAnsi(ip, 15);
             session.SessionId = sessionId;
             session.Payment = payment;
             session.PayMode = payMode;
@@ -579,7 +653,33 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
     private static uint TickCount => unchecked((uint)Environment.TickCount64);
     private static int ParseInt(string value, int fallback = 0) => int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : fallback;
     private static string DropLast(string value) => value.Length == 0 ? value : value[..^1];
-    private static string Truncate(string value, int maxLength) => value.Length <= maxLength ? value : value[..maxLength];
+
+    private string TruncateAnsi(string value, int maxBytes)
+    {
+        if (maxBytes <= 0) return string.Empty;
+        var bytes = _ansiEncoding.GetBytes(value);
+        return _ansiEncoding.GetString(bytes, 0, Math.Min(bytes.Length, maxBytes));
+    }
+
+    private static Encoding CreateDefaultAnsiEncoding()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            try
+            {
+                return Encoding.GetEncoding(
+                    checked((int)GetACP()),
+                    EncoderFallback.ReplacementFallback,
+                    DecoderFallback.ReplacementFallback);
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException) { }
+        }
+        return Encoding.Latin1;
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
 
     // HUtil32.GetValidStr3_Ex skips any leading delimiters, then takes one field.
     private static string Take(ref string source, char divider)
@@ -599,15 +699,17 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
         return field;
     }
 
-    private static string ArrestFrame(string source, out string frame)
+    private static bool TryArrestFrame(string source, out string frame, out string remainder)
     {
         frame = string.Empty;
+        remainder = source;
         var start = source.IndexOf('(');
-        if (start < 0) return source;
+        if (start < 0) return false;
         var end = source.IndexOf(')', start + 1);
-        if (end < 0) return source;
+        if (end < 0) return false;
         frame = source[(start + 1)..end];
-        return source[(end + 1)..];
+        remainder = source[(end + 1)..];
+        return true;
     }
 
     private static int GetEncodeSize(int size) => checked((size * 4 + 2) / 3);
@@ -723,11 +825,11 @@ public sealed class IdSrvClient : IAsyncDisposable, IDisposable
         return value;
     }
 
-    private static Dictionary<string, string> ReadIniSection(string path, string section)
+    private Dictionary<string, string> ReadIniSection(string path, string section)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var inSection = false;
-        foreach (var raw in File.ReadLines(path))
+        foreach (var raw in File.ReadLines(path, _ansiEncoding))
         {
             var line = raw.Trim();
             if (line.Length == 0 || line.StartsWith(';') || line.StartsWith('#')) continue;

@@ -187,9 +187,11 @@ public static class SqliteAuctionDB
         new AuctionSqlParameter[] { new("@human", humanName), new("@auctionId", auctionId) });
 
     public static AuctionSqlQuery BuildBidQuery(string humanName, int price, int auctionId, bool buyNow) => new(
-        buyNow
+        "INSERT INTO AuctionAttention(HumanName, AuctionID) SELECT @human, @auctionId " +
+        "WHERE NOT EXISTS (SELECT 1 FROM AuctionAttention WHERE HumanName = @human AND AuctionID = @auctionId);" +
+        (buyNow
             ? "UPDATE AuctionData SET LastBidder = @human, LastBidPrice = @price, LastBidTime = CAST(strftime('%s','now') AS INTEGER), TradingStatus = 2 WHERE AuctionID = @auctionId;"
-            : "UPDATE AuctionData SET LastBidder = @human, LastBidPrice = @price, LastBidTime = CAST(strftime('%s','now') AS INTEGER) WHERE AuctionID = @auctionId;",
+            : "UPDATE AuctionData SET LastBidder = @human, LastBidPrice = @price, LastBidTime = CAST(strftime('%s','now') AS INTEGER) WHERE AuctionID = @auctionId;"),
         new AuctionSqlParameter[]
         {
             new("@human", humanName), new("@price", price), new("@auctionId", auctionId)
