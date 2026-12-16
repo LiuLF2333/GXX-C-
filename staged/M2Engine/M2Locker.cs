@@ -13,13 +13,18 @@ public abstract class TM2ReadWriteLock : IDisposable
     private static readonly TimeSpan DiagnosticInterval = TimeSpan.FromSeconds(1);
     private readonly ReaderWriterLockSlim _lock = new(LockRecursionPolicy.SupportsRecursion);
     private readonly Action<string>? _diagnostic;
+    private readonly bool _clearLockIdOnReadUnlock;
+    private readonly bool _diagnoseReadTimeout;
     private int _lastLockId;
     private int _disposed;
 
-    protected TM2ReadWriteLock(string name, Action<string>? diagnostic = null)
+    protected TM2ReadWriteLock(string name, Action<string>? diagnostic = null,
+        bool clearLockIdOnReadUnlock = true, bool diagnoseReadTimeout = true)
     {
         Name = name ?? string.Empty;
         _diagnostic = diagnostic;
+        _clearLockIdOnReadUnlock = clearLockIdOnReadUnlock;
+        _diagnoseReadTimeout = diagnoseReadTimeout;
     }
 
     public string Name { get; }
@@ -40,7 +45,7 @@ public abstract class TM2ReadWriteLock : IDisposable
         if (!_lock.IsReadLockHeld)
             return;
         _lock.ExitReadLock();
-        if (!_lock.IsReadLockHeld && !_lock.IsWriteLockHeld)
+        if (_clearLockIdOnReadUnlock && !_lock.IsReadLockHeld && !_lock.IsWriteLockHeld)
             Volatile.Write(ref _lastLockId, 0);
     }
 
@@ -68,7 +73,8 @@ public abstract class TM2ReadWriteLock : IDisposable
 
         // BeginRead/BeginWrite in M2Locker.pas make one one-second attempt and
         // return false on timeout; their wrappers then continue fail-open.
-        _diagnostic?.Invoke($"发现死锁:{Name}; {LastLockId}, {lockId}");
+        if (!read || _diagnoseReadTimeout)
+            _diagnostic?.Invoke($"发现死锁:{Name}; {LastLockId}, {lockId}");
     }
 
     private void ThrowIfDisposed()
@@ -105,7 +111,8 @@ public sealed class TSafeList : ArrayList, IDisposable
         base.Clear();
     }
 
-    private sealed class NamedM2Lock(string name, Action<string>? diagnostic) : TM2ReadWriteLock(name, diagnostic);
+    private sealed class NamedM2Lock(string name, Action<string>? diagnostic)
+        : TM2ReadWriteLock(name, diagnostic, clearLockIdOnReadUnlock: false, diagnoseReadTimeout: false);
 }
 
 /// <summary>

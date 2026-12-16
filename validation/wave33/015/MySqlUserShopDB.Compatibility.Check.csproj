@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../staged/M2Engine/MySqlUserShopDB.cs" Link="MySqlUserShopDB.cs" />
+    <Content Include="../../../../M2Engine/MySqlUserShopDB.pas" Link="MySqlUserShopDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../../../Component/MySqlWrap/MySqlDataBase.pas" Link="MySqlDataBase.pas" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.4" />
+  </ItemGroup>
+</Project>

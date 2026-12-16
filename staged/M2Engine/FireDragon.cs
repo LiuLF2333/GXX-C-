@@ -419,7 +419,6 @@ public sealed class FireDragonGuard : FireDragonActor
         catch
         {
             Host.LogException("{异常} TFireDragonGuard:Run");
-            Host.RunBase(this);
         }
     }
 

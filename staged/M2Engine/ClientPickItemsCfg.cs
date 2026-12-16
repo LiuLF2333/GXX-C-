@@ -96,7 +96,10 @@ public sealed class ClientPickItemsCfg
         {
             var middle = low + ((high - low) >> 1);
             var currentItem = _items[middle] & ItemIndexMask;
-            var comparison = currentItem - itemIndex;
+            // M2Engine's Delphi build uses unchecked Integer arithmetic. In
+            // particular, an out-of-range negative lookup key must compare as a
+            // wrapped value even when this C# slice is built with checked math.
+            var comparison = unchecked(currentItem - itemIndex);
             if (comparison < 0)
             {
                 low = middle + 1;

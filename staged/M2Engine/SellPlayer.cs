@@ -74,7 +74,8 @@ public interface ISellPlayerHost
     uint GetTickCount32();
     void SetStartAutoLoadSellPlayer(bool value);
     int PendingAutoLoadSellPlayerCount { get; }
-    void LockAutoLoadSellPlayerWrite(int timeoutMilliseconds);
+    /// <summary>Acquires the sale-login queue write lock using Delphi's diagnostic LockID.</summary>
+    void LockAutoLoadSellPlayerWrite(int lockId);
     void UnlockAutoLoadSellPlayerWrite();
     void AddOfflineSaleLogin(SellPlayerOfflineLoadRequest request);
     void MainOutMessage(string message);

@@ -194,7 +194,7 @@ public class PathMap
         FindPath(startX, startY, endX, endY, pathWidth);
     }, cancellationToken);
 
-    public void Stop()
+    public virtual void Stop()
     {
         _path = null;
         _runPath = null;
@@ -520,7 +520,7 @@ public sealed class LegendMap : PathMap
         StartFind = false;
     }
 
-    public new void Stop()
+    public override void Stop()
     {
         base.Stop();
         BeginX = BeginY = EndX = EndY = FindX = FindY = -1;

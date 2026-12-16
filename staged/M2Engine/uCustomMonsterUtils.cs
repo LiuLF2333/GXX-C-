@@ -265,12 +265,14 @@ public sealed class MonsterClientConfigCodec : IMonsterClientConfigCodec
 
     private static void WriteBool(BinaryWriter writer, MonsterIniDocument data, string section, string key) =>
         writer.Write((byte)(data.ReadBoolean(section, key) ? 1 : 0));
+    // The Delphi project compiles with range checking disabled. Assigning the INI
+    // Int32 value into the packed Byte/SmallInt/Word record field keeps its low bits.
     private static void WriteByte(BinaryWriter writer, MonsterIniDocument data, string section, string key) =>
-        writer.Write(checked((byte)data.ReadInt32(section, key)));
+        writer.Write(unchecked((byte)data.ReadInt32(section, key)));
     private static void WriteInt16(BinaryWriter writer, MonsterIniDocument data, string section, string key) =>
-        writer.Write(checked((short)data.ReadInt32(section, key)));
+        writer.Write(unchecked((short)data.ReadInt32(section, key)));
     private static void WriteUInt16(BinaryWriter writer, MonsterIniDocument data, string section, string key) =>
-        writer.Write(checked((ushort)data.ReadInt32(section, key)));
+        writer.Write(unchecked((ushort)data.ReadInt32(section, key)));
     private static void WriteEnum(BinaryWriter writer, MonsterIniDocument data, string section, string key, int min, int max)
     {
         var value = data.ReadInt32(section, key);

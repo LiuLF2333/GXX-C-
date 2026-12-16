@@ -86,7 +86,17 @@ public sealed class SqliteStorageDB
                 storageId = ResolveStorageId(db, humanName);
                 if (storageId != 0)
                 {
-                    foreach (var item in items.LoadItems(db, storageId, 0, sortByDbIndex: true)) destination.Add(item);
+                    try
+                    {
+                        foreach (var item in items.LoadItems(db, storageId, 0, sortByDbIndex: true)) destination.Add(item);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The Delphi call crosses TM2DataDB.LoadItemsFromDB, which
+                        // catches and logs item-load failures before returning here.
+                        // Keep items already appended and the resolved StorageID intact.
+                        diagnostics.Report("TM2DataDB:LoadItemsFromDB", ex);
+                    }
                 }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:LoadStorageItems", ex); }

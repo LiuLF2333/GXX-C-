@@ -64,7 +64,7 @@ host.AutoLoadStarted = true;
 list.AutoLoadSellPlayer();
 Check(host.StateChanges.SequenceEqual([false, true]), "autosell loading clears then restores running flag");
 Check(host.AutoLoadStarted, "autosell worker enabled after enqueue");
-Check(host.LockCalls == 1 && host.UnlockCalls == 1 && host.LockTimeout == 2, "conditional write lock and timeout");
+Check(host.LockCalls == 1 && host.UnlockCalls == 1 && host.LockId == 2, "conditional write lock ID");
 Check(host.Pending.Count == 2, "autosell entries appended to existing worker queue");
 Check(host.Pending[0] == new SellPlayerOfflineLoadRequest("acc", "BoundUser", false, 123, null), "offline login fields");
 Check(host.Pending[1].StartLoginTick == 124, "tick sampled per queued player");
@@ -119,7 +119,7 @@ sealed class FakeHost : ISellPlayerHost, ISellPlayerDiagnosticHost
     public uint NextTick { get; set; }
     public int LockCalls { get; private set; }
     public int UnlockCalls { get; private set; }
-    public int LockTimeout { get; private set; }
+    public int LockId { get; private set; }
     public List<string> Messages { get; } = [];
     public List<string> Logs { get; } = [];
     public List<SellPlayerOfflineLoadRequest> Pending { get; } = [];
@@ -130,7 +130,7 @@ sealed class FakeHost : ISellPlayerHost, ISellPlayerDiagnosticHost
     public int ComparePlayerNames(string left, string right) => CultureInfo.InvariantCulture.CompareInfo.Compare(left, right, CompareOptions.IgnoreCase);
     public uint GetTickCount32() => NextTick++;
     public void SetStartAutoLoadSellPlayer(bool value) { AutoLoadStarted = value; StateChanges.Add(value); }
-    public void LockAutoLoadSellPlayerWrite(int timeoutMilliseconds) { LockCalls++; LockTimeout = timeoutMilliseconds; }
+    public void LockAutoLoadSellPlayerWrite(int lockId) { LockCalls++; LockId = lockId; }
     public void UnlockAutoLoadSellPlayerWrite() => UnlockCalls++;
     public void AddOfflineSaleLogin(SellPlayerOfflineLoadRequest request) => Pending.Add(request);
     public void MainOutMessage(string message) => Messages.Add(message);

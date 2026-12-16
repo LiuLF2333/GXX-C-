@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
@@ -39,6 +40,37 @@ public static class CustomMagicMetadata
     public const int MaxCustomMagicLevel = 9;
     public static readonly Guid ClientCustomMagicConfigFlag =
         Guid.Parse("196BE159-E170-41DB-B2F0-35A1D2EBFA8B");
+
+    /// <summary>Returns the active Windows ANSI code page used by Delphi's default text-file I/O.</summary>
+    public static Encoding GetDefaultLegacyEncoding()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        int codePage;
+        try
+        {
+            codePage = OperatingSystem.IsWindows()
+                ? checked((int)GetACP())
+                : CultureInfo.CurrentCulture.TextInfo.ANSICodePage;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or
+                                  DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or OverflowException)
+        {
+            return Encoding.Default;
+        }
+
+        try
+        {
+            return Encoding.GetEncoding(codePage, EncoderFallback.ReplacementFallback,
+                DecoderFallback.ReplacementFallback);
+        }
+        catch (ArgumentException)
+        {
+            return Encoding.Default;
+        }
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
 
     public static readonly string[] MagicWarrNGOptionNames =
     ["无", "半月弯弓", "烈火剑法", "逐日剑法", "龙影剑法", "刺杀剑术", "开天斩", "双龙斩", "断空斩",
@@ -262,9 +294,11 @@ public static class CustomMagicMetadata
             doc.SetInteger(section, prefix + "_StartIndex", 0);
             doc.SetInteger(section, prefix + "_PlayCount", 0);
             doc.SetInteger(section, prefix + "_EmptyCount", 0);
-            doc.SetInteger(section, prefix + "_PlayTime", prefix is "SelfKeep" ? 0 : 100);
+            if (prefix is not "TargetStatus1" and not "TargetStatus2")
+                doc.SetInteger(section, prefix + "_PlayTime", prefix == "SelfKeep" ? 0 : 100);
             doc.SetInteger(section, prefix + "_DrawMode", 0);
-            doc.SetInteger(section, prefix + "_LightRange", 0);
+            if (prefix is not "TargetStatus1" and not "TargetStatus2")
+                doc.SetInteger(section, prefix + "_LightRange", 0);
         }
         doc.SetBoolean(section, "Self_SyncHumAction", false);
         doc.SetInteger(section, "Self_DrawOrder", 0);
@@ -349,7 +383,7 @@ public sealed class MagicIniDocument
     {
         var doc = new MagicIniDocument();
         if (!File.Exists(fileName)) return doc;
-        encoding ??= Encoding.Default;
+        encoding ??= CustomMagicMetadata.GetDefaultLegacyEncoding();
         string currentSection = string.Empty;
         foreach (string raw in File.ReadAllLines(fileName, encoding))
         {
@@ -362,14 +396,18 @@ public sealed class MagicIniDocument
                 continue;
             }
             int split = raw.IndexOf('=');
-            if (split <= 0 || trimmed.StartsWith(";", StringComparison.Ordinal) || trimmed.StartsWith("#", StringComparison.Ordinal))
+            if (split <= 0 || trimmed.StartsWith(";", StringComparison.Ordinal))
             {
                 doc._lines.Add(new Line(raw));
                 continue;
             }
             string key = raw[..split].Trim();
             string value = raw[(split + 1)..].Trim();
-            doc.SetRaw(currentSection, key, value);
+            // TMemIniFileEx.ReadString uses TStringList.IndexOfName, which returns
+            // the first duplicate key. Retain that value while preserving later
+            // duplicate lines in the document for round-trip saves.
+            if (!doc.Contains(currentSection, key))
+                doc.SetRaw(currentSection, key, value);
             doc._lines.Add(new Line(raw, currentSection, key, value));
         }
         return doc;
@@ -405,7 +443,7 @@ public sealed class MagicIniDocument
 
     public void Save(string fileName, Encoding? encoding = null)
     {
-        encoding ??= Encoding.Default;
+        encoding ??= CustomMagicMetadata.GetDefaultLegacyEncoding();
         string? directory = Path.GetDirectoryName(Path.GetFullPath(fileName));
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
 
@@ -424,9 +462,15 @@ public sealed class MagicIniDocument
             if (line.Key is not null)
             {
                 currentSection = line.Section ?? currentSection;
-                string value = GetString(currentSection, line.Key, line.Value ?? string.Empty);
-                output.Add(line.Key + "=" + value);
-                written.Add((currentSection, line.Key));
+                if (written.Add((currentSection, line.Key)))
+                {
+                    string value = GetString(currentSection, line.Key, line.Value ?? string.Empty);
+                    output.Add(line.Key + "=" + value);
+                }
+                else
+                {
+                    output.Add(line.Text);
+                }
             }
             else output.Add(line.Text);
         }
@@ -479,7 +523,7 @@ public sealed class CustomMagicConfig
         MagicId = magicId;
         IsMagicWarrior = isMagicWarrior;
         _directory = customMagicDirectory ?? throw new ArgumentNullException(nameof(customMagicDirectory));
-        _legacyEncoding = legacyEncoding ?? Encoding.Default;
+        _legacyEncoding = legacyEncoding ?? CustomMagicMetadata.GetDefaultLegacyEncoding();
         Ini = CustomMagicMetadata.CreateDefaults();
         Ini.SetInteger("ClientConfig", "MagicActionType", isMagicWarrior ? 1 : 0);
         Ini.SetString("Additionals", "AttackSubACHintText", "防御降低%AC1-%AC2，%Time秒");

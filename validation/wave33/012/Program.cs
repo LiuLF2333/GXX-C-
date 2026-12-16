@@ -1,0 +1,77 @@
+using GameOfGeeM2.CSharp.M2Engine;
+
+static void Check(bool condition, string message)
+{
+    if (!condition) throw new InvalidOperationException(message);
+}
+
+static void Bytes(ReadOnlySpan<byte> expected, ReadOnlySpan<byte> actual, string message)
+{
+    if (!expected.SequenceEqual(actual))
+        throw new InvalidOperationException($"{message}: expected {Convert.ToHexString(expected)}, got {Convert.ToHexString(actual)}");
+}
+
+static void Throws<TException>(Action action, string message) where TException : Exception
+{
+    try { action(); }
+    catch (TException) { return; }
+    throw new InvalidOperationException(message);
+}
+
+string source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "DesUtils.pas"));
+Check(source.Contains("Move(KeyA, Key64[0], SizeOf(KeyA));", StringComparison.Ordinal) &&
+      source.Contains("Move(KeyB, Key64[4], SizeOf(KeyB));", StringComparison.Ordinal) &&
+      source.Contains("DoInit(@KeyB, @KeyData);", StringComparison.Ordinal),
+    "Pascal source keeps the explicit eight-byte key buffer and the four-byte-local address passed to DoInit");
+
+byte[] input = Convert.FromHexString(
+    "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F");
+const string key = "KnownAnswerKey";
+byte[] encrypted = new byte[input.Length];
+DesUtils.EncryptDesNew(input, encrypted, input.Length, key);
+Bytes(Convert.FromHexString(
+    "15F5A4B0EA51FEB687868584838281809F9E9D9C0A29D74C0255570A9B9B9B9BA3A3A3A3BBBBBBBBAC2D387B5877761E"),
+    encrypted, "deterministic C# candidate KeyA||KeyB ciphertext");
+
+byte[] decrypted = new byte[input.Length];
+DesUtils.DecryptDesNew(encrypted, decrypted, encrypted.Length, key);
+Bytes(input, decrypted, "candidate decrypt restores the two-block-plus-tail payload");
+
+int[] payloadLengths = [0, 1, 7, 8, 19, 20, 21, 39, 40, 41];
+int[] keyLengths = [0, 1, 7, 8, 11, 12, 13, 23, 24, 25];
+foreach (int keyLength in keyLengths)
+{
+    byte[] keyBytes = Enumerable.Range(0, keyLength).Select(i => (byte)(i * 29 + 7)).ToArray();
+    foreach (int length in payloadLengths)
+    {
+        byte[] plain = Enumerable.Range(0, length).Select(i => (byte)(i * 31 + keyLength)).ToArray();
+        byte[] cipher = Enumerable.Repeat((byte)0xA5, length + 3).ToArray();
+        DesUtils.EncryptDesNew(plain, cipher, length, keyBytes);
+        Check(cipher.Skip(length).All(value => value == 0xA5), $"encrypt leaves output beyond size untouched for key={keyLength}, size={length}");
+        byte[] restored = Enumerable.Repeat((byte)0x5A, length + 3).ToArray();
+        DesUtils.DecryptDesNew(cipher, restored, length, keyBytes);
+        Bytes(plain, restored.AsSpan(0, length), $"round trip key={keyLength}, size={length}");
+        Check(restored.Skip(length).All(value => value == 0x5A), $"decrypt leaves output beyond size untouched for key={keyLength}, size={length}");
+
+        byte[] inPlace = plain.ToArray();
+        DesUtils.EncryptDesNew(inPlace, inPlace, length, keyBytes);
+        DesUtils.DecryptDesNew(inPlace, inPlace, length, keyBytes);
+        Bytes(plain, inPlace, $"in-place round trip key={keyLength}, size={length}");
+    }
+}
+
+byte[] asciiKey = "ASCII-key"u8.ToArray();
+byte[] viaBytes = new byte[input.Length];
+byte[] viaString = new byte[input.Length];
+DesUtils.EncryptDesNew(input, viaBytes, input.Length, asciiKey);
+DesUtils.EncryptDesNew(input, viaString, input.Length, "ASCII-key");
+Bytes(viaBytes, viaString, "ASCII string-key overload matches byte-key overload");
+
+Throws<ArgumentOutOfRangeException>(() => DesUtils.EncryptDesNew(input, new byte[input.Length], -1, key),
+    "negative size is rejected");
+Throws<ArgumentException>(() => DesUtils.EncryptDesNew(input.AsSpan(0, 1), new byte[2], 2, key),
+    "short input is rejected");
+Throws<ArgumentException>(() => DesUtils.DecryptDesNew(input, new byte[1], 2, key),
+    "short output is rejected");
+
+Console.WriteLine("M2Engine DesUtils deterministic-format and boundary checks passed.");

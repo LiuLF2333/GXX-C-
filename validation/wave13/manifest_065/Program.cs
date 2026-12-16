@@ -228,10 +228,12 @@ static void CheckAuctionRules()
           query.Parameters.Single(parameter => parameter.Name == "@itemName").Value.Equals("%blade%' OR 1=1 --%") &&
           !query.CommandText.Contains("blade%' OR 1=1", StringComparison.Ordinal),
         "auction values remain parameters and UI currency maps to zero-based storage");
-    Check(SqliteAuctionDB.SellerProceeds(101, 50) == 51 && SqliteAuctionDB.SellerProceeds(99, 50) == 49 &&
-          SqliteAuctionDB.AddCurrencyWithCap(uint.MaxValue - 2, 30) == uint.MaxValue &&
-          SqliteAuctionDB.AddCurrencyWithCap(10, -30) == 0,
+    Check(SqliteAuctionDB.SellerProceeds(101, 50) == 51 && SqliteAuctionDB.SellerProceeds(99, 50) == 49,
         "auction settlement preserves Delphi banker rounding and currency bounds");
+    Check(SqliteAuctionDB.AddCurrencyWithCap(uint.MaxValue - 2, 30) == uint.MaxValue,
+        "auction currency additions retain the Delphi upper-bound cap");
+    Check(SqliteAuctionDB.AddCurrencyWithCap(10, -30) == 4_294_967_276,
+        "auction currency assignment preserves the low 32 bits when a negative Int64 is narrowed to LongWord");
 }
 
 static void CheckAlternateSndaCandidate(string root)
@@ -277,7 +279,7 @@ sealed class SellHost : ISellPlayerHost
         StringComparer.InvariantCultureIgnoreCase.Compare(left, right);
     public uint GetTickCount32() => 0;
     public void SetStartAutoLoadSellPlayer(bool value) { }
-    public void LockAutoLoadSellPlayerWrite(int timeoutMilliseconds) { }
+    public void LockAutoLoadSellPlayerWrite(int lockId) { }
     public void UnlockAutoLoadSellPlayerWrite() { }
     public void AddOfflineSaleLogin(SellPlayerOfflineLoadRequest request) { }
     public void MainOutMessage(string message) { }

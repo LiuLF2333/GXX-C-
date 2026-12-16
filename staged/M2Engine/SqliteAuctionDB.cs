@@ -4,6 +4,7 @@
 // item-category, expiry and settlement rules; item payload persistence and online
 // player/script integration remain host boundaries.
 using System.Data.Common;
+using System.Numerics;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -247,8 +248,99 @@ public static class SqliteAuctionDB
     public static long SellerProceeds(int lastBidPrice, int taxRatePercent)
     {
         if (taxRatePercent < 0) throw new ArgumentOutOfRangeException(nameof(taxRatePercent));
-        double tax = lastBidPrice / 100.0 * taxRatePercent;
-        return lastBidPrice - checked((long)Math.Round(tax, MidpointRounding.ToEven));
+        long tax = RoundWin32ExtendedRate(lastBidPrice, taxRatePercent);
+        return lastBidPrice - tax;
+    }
+
+    // M2Server is a Win32 Delphi program. `LastBidPrice / 100 * rate` is evaluated
+    // as two separately rounded 80-bit Extended operations before Round converts
+    // to Int64. Using a C# double can cross an exact half-way value (59/100*50 is
+    // 29.499999999999996 in Win32 Extended, while binary64 produces 29.5).
+    private static long RoundWin32ExtendedRate(int value, int rate)
+    {
+        Binary80Value divided = Binary80Value.FromRational(value, 100);
+        return divided.Multiply(rate).RoundToInt64();
+    }
+
+    private readonly record struct Binary80Value(bool Negative, ulong Significand, int Exponent)
+    {
+        public static Binary80Value FromRational(BigInteger numerator, BigInteger denominator)
+        {
+            if (denominator <= BigInteger.Zero)
+                throw new ArgumentOutOfRangeException(nameof(denominator));
+            if (numerator.IsZero)
+                return new Binary80Value(false, 0, 0);
+
+            bool negative = numerator.Sign < 0;
+            BigInteger magnitude = BigInteger.Abs(numerator);
+            int binaryExponent = checked((int)(magnitude.GetBitLength() - denominator.GetBitLength()));
+            if (CompareRatioToPowerOfTwo(magnitude, denominator, binaryExponent) < 0)
+                binaryExponent--;
+
+            int unitExponent = binaryExponent - 63;
+            BigInteger scaledNumerator = magnitude;
+            BigInteger scaledDenominator = denominator;
+            if (unitExponent >= 0)
+                scaledDenominator <<= unitExponent;
+            else
+                scaledNumerator <<= -unitExponent;
+
+            BigInteger significand = RoundPositiveRatioToEven(scaledNumerator, scaledDenominator);
+            if (significand == (BigInteger.One << 64))
+            {
+                significand >>= 1;
+                unitExponent++;
+            }
+
+            return new Binary80Value(negative, checked((ulong)significand), unitExponent);
+        }
+
+        public Binary80Value Multiply(int integer)
+        {
+            if (Significand == 0 || integer == 0)
+                return new Binary80Value(false, 0, 0);
+
+            BigInteger numerator = (BigInteger)Significand * BigInteger.Abs((long)integer);
+            BigInteger denominator = BigInteger.One;
+            if (Exponent >= 0)
+                numerator <<= Exponent;
+            else
+                denominator <<= -Exponent;
+
+            Binary80Value product = FromRational(numerator, denominator);
+            return product with { Negative = Negative ^ (integer < 0) };
+        }
+
+        public long RoundToInt64()
+        {
+            if (Significand == 0)
+                return 0;
+
+            BigInteger magnitude = Significand;
+            if (Exponent >= 0)
+                magnitude <<= Exponent;
+            else
+                magnitude = RoundPositiveRatioToEven(magnitude, BigInteger.One << -Exponent);
+
+            BigInteger rounded = Negative ? -magnitude : magnitude;
+            if (rounded < long.MinValue || rounded > long.MaxValue)
+                throw new OverflowException("Auction tax exceeds Delphi Round's Int64 result range.");
+            return (long)rounded;
+        }
+    }
+
+    private static int CompareRatioToPowerOfTwo(BigInteger numerator, BigInteger denominator, int exponent)
+        => exponent >= 0
+            ? numerator.CompareTo(denominator << exponent)
+            : (numerator << -exponent).CompareTo(denominator);
+
+    private static BigInteger RoundPositiveRatioToEven(BigInteger numerator, BigInteger denominator)
+    {
+        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        int midpointComparison = (remainder * 2).CompareTo(denominator);
+        if (midpointComparison > 0 || (midpointComparison == 0 && !quotient.IsEven))
+            quotient++;
+        return quotient;
     }
 
     /// <summary>Replicates the in-memory currency caps used when settling a live character.</summary>

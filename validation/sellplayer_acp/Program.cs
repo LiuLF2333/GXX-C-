@@ -33,7 +33,7 @@ sealed class Host : ISellPlayerHost
     public uint GetTickCount32() => 0;
     public void SetStartAutoLoadSellPlayer(bool value) { }
     public int PendingAutoLoadSellPlayerCount => 0;
-    public void LockAutoLoadSellPlayerWrite(int timeoutMilliseconds) { }
+    public void LockAutoLoadSellPlayerWrite(int lockId) { }
     public void UnlockAutoLoadSellPlayerWrite() { }
     public void AddOfflineSaleLogin(SellPlayerOfflineLoadRequest request) { }
     public void MainOutMessage(string message) { }

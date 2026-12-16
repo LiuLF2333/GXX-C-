@@ -6,6 +6,8 @@ using System.Data;
 using System.Data.Common;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -17,7 +19,42 @@ public sealed class MySqlM2DataHost
     public Action<string>? Log { get; init; }
     /// <summary>Delphi GetTickCount seam used by the ten-minute idle-connection keepalive.</summary>
     public Func<uint> TickCount { get; init; } = static () => unchecked((uint)Environment.TickCount);
+    /// <summary>Windows ANSI encoding used by the source TUserItem ShortString fields.</summary>
+    public Encoding LegacyShortStringEncoding { get; init; } = MySqlM2ShortString.DefaultEncoding;
     public string CurrentVersion { get; init; } = MySqlM2SchemaMigrator.CurrentVersion;
+}
+
+internal static class MySqlM2ShortString
+{
+    internal static Encoding DefaultEncoding { get; } = CreateDefaultEncoding();
+
+    internal static string Truncate(string? value, Encoding encoding, int maximumBytes)
+    {
+        string text = value ?? string.Empty;
+        byte[] bytes = encoding.GetBytes(text);
+        // Delphi ShortString capacity counts ANSI bytes. Decode with replacement
+        // after every conversion, both to canonicalize unrepresentable Unicode and
+        // to handle a capacity cut through a multibyte character.
+        return encoding.GetString(bytes, 0, Math.Min(bytes.Length, maximumBytes));
+    }
+
+    private static Encoding CreateDefaultEncoding()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            try
+            {
+                return Encoding.GetEncoding(checked((int)GetACP()),
+                    EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+            }
+            catch (Exception error) when (error is ArgumentException or NotSupportedException) { }
+        }
+        return Encoding.Default;
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
 }
 
 public sealed class MySqlM2Item
@@ -289,24 +326,28 @@ public sealed class MySqlM2DataDB : IDisposable
         EnsureOpen();
         ArgumentNullException.ThrowIfNull(item);
         Execute($"INSERT INTO Items(ParentID,ItemType,ItemIndex,{ItemColumns}) VALUES({Params(30)})",
-            parentId, itemType, itemIndex, item.MakeIndex, NarrowWord(item.DbIndex), item.Name, NarrowWord(item.Dura), NarrowWord(item.DuraMax),
+            parentId, itemType, itemIndex, item.MakeIndex, NarrowWord(item.DbIndex), ShortString(item.Name, 60), NarrowWord(item.Dura), NarrowWord(item.DuraMax),
             item.HeroDressEffect, NarrowByte(item.UpgradeCount), item.StartTime, item.LimitTime, NarrowByte(item.HeroLight), NarrowByte(item.Color),
             item.IsBind, NarrowByte(item.BindOption), NarrowWord(item.Effect), NarrowWord(item.NewLooks), NarrowWord(item.NewShape), NarrowByte(item.FluteCount),
-            item.PropertyText, NarrowByte(item.PropertyTextColor), NarrowByte(item.ItemFromType), item.ItemFromMap, item.ItemFromMonster,
-            item.ItemFromMaker, item.ItemFromDateTime, NarrowWord(item.InsuranceCount), NarrowWord(item.NewExpand3), NarrowWord(item.NewExpand4));
+            ShortString(item.PropertyText, 128), NarrowByte(item.PropertyTextColor), NarrowByte(item.ItemFromType), ShortString(item.ItemFromMap, 30), ShortString(item.ItemFromMonster, 40),
+            ShortString(item.ItemFromMaker, 14), item.ItemFromDateTime, NarrowWord(item.InsuranceCount), NarrowWord(item.NewExpand3), NarrowWord(item.NewExpand4));
 
         for (int i = 0; i < item.ValueAdd.Length; i++) if (item.ValueAdd[i] != 0) InsertIndexed("ItemValueAdd", parentId, itemType, itemIndex, i, item.ValueAdd[i]);
         for (int i = 0; i < item.ElementAdd.Length; i++) if (NarrowWord(item.ElementAdd[i]) != 0) InsertIndexed("ItemElementAdd", parentId, itemType, itemIndex, i, NarrowWord(item.ElementAdd[i]));
         for (int i = 0; i < item.AddDataByte.Length; i++) if (NarrowByte(item.AddDataByte[i]) != 0) InsertIndexed("ItemAddDataByte", parentId, itemType, itemIndex, i, NarrowByte(item.AddDataByte[i]));
         for (int i = 0; i < item.AddDataInt.Length; i++) if (item.AddDataInt[i] != 0) InsertIndexed("ItemAddDataInt", parentId, itemType, itemIndex, i, item.AddDataInt[i]);
-        for (int i = 0; i < item.AddDataText.Length; i++) if (!string.IsNullOrEmpty(item.AddDataText[i])) InsertIndexed("ItemAddDataText", parentId, itemType, itemIndex, i, item.AddDataText[i]);
+        for (int i = 0; i < item.AddDataText.Length; i++)
+        {
+            string value = ShortString(item.AddDataText[i], 20);
+            if (value.Length > 0) InsertIndexed("ItemAddDataText", parentId, itemType, itemIndex, i, value);
+        }
         for (int i = 0; i < item.Flutes.Length; i++)
             if (NarrowWord(item.Flutes[i].GemIndex) != 0) Execute("INSERT INTO ItemFlute(ParentID,ItemType,ItemIndex,ValueIndex,Value,OverlapCount) VALUES(@p0,@p1,@p2,@p3,@p4,@p5)", parentId, itemType, itemIndex, i, NarrowWord(item.Flutes[i].GemIndex), NarrowWord(item.Flutes[i].GemCount));
         for (int i = 0; i < item.Progress.Length; i++)
         {
             var progress = item.Progress[i];
             if (progress.Open) Execute("INSERT INTO ItemProgress(ParentID,ItemType,ItemIndex,ValueIndex,IsOpen,NameColor,Count,ShowType,Max,Value,Level,Name) VALUES(" + Params(12) + ")",
-                parentId, itemType, itemIndex, i, progress.Open, NarrowByte(progress.NameColor), NarrowByte(progress.Count), NarrowByte(progress.ShowType), NarrowWord(progress.Max), NarrowWord(progress.Value), NarrowWord(progress.Level), progress.Name);
+                parentId, itemType, itemIndex, i, progress.Open, NarrowByte(progress.NameColor), NarrowByte(progress.Count), NarrowByte(progress.ShowType), NarrowWord(progress.Max), NarrowWord(progress.Value), NarrowWord(progress.Level), ShortString(progress.Name, 31));
         }
         for (int i = 0; i < item.Properties.Length; i++)
         {
@@ -328,7 +369,7 @@ public sealed class MySqlM2DataDB : IDisposable
         ReadIndexed("ItemElementAdd", parent, type, index, item.ElementAdd, NarrowWord);
         ReadIndexed("ItemAddDataByte", parent, type, index, item.AddDataByte, NarrowByte);
         ReadIndexed("ItemAddDataInt", parent, type, index, item.AddDataInt);
-        ReadTextIndexed("ItemAddDataText", parent, type, index, item.AddDataText);
+        ReadTextIndexed("ItemAddDataText", parent, type, index, item.AddDataText, 20);
         using (var command = Command("SELECT ValueIndex,Value,OverlapCount FROM ItemFlute WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, fluteType, index))
         using (var reader = command.ExecuteReader()) while (reader.Read())
         {
@@ -341,7 +382,7 @@ public sealed class MySqlM2DataDB : IDisposable
         {
             int n = I(reader, 0); if (!Valid(n, item.Progress.Length)) continue;
             var p = item.Progress[n]; p.Open = B(reader, 1); p.NameColor = NarrowByte(I(reader, 2)); p.Count = NarrowByte(I(reader, 3)); p.ShowType = NarrowByte(I(reader, 4));
-            p.Max = NarrowWord(I(reader, 5)); p.Value = NarrowWord(I(reader, 6)); p.Level = NarrowWord(I(reader, 7)); p.Name = S(reader, 8);
+            p.Max = NarrowWord(I(reader, 5)); p.Value = NarrowWord(I(reader, 6)); p.Level = NarrowWord(I(reader, 7)); p.Name = ShortString(S(reader, 8), 31);
         }
         using (var command = Command("SELECT ValueIndex,Color,BindType,ShowFlag,IsPercent,HintModule,Value,Value2,Value3 FROM ItemProperty WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, type, index))
         using (var reader = command.ExecuteReader()) while (reader.Read())
@@ -357,21 +398,21 @@ public sealed class MySqlM2DataDB : IDisposable
         using var command = Command($"SELECT ValueIndex,Value FROM `{table}` WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, type, index);
         using var reader = command.ExecuteReader(); while (reader.Read()) { int n = I(reader, 0); if (Valid(n, values.Length)) { int value = I(reader, 1); values[n] = narrow is null ? value : narrow(value); } }
     }
-    private void ReadTextIndexed(string table, int parent, int type, int index, string[] values)
+    private void ReadTextIndexed(string table, int parent, int type, int index, string[] values, int maximumBytes)
     {
         using var command = Command($"SELECT ValueIndex,Value FROM `{table}` WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, type, index);
-        using var reader = command.ExecuteReader(); while (reader.Read()) { int n = I(reader, 0); if (Valid(n, values.Length)) values[n] = S(reader, 1); }
+        using var reader = command.ExecuteReader(); while (reader.Read()) { int n = I(reader, 0); if (Valid(n, values.Length)) values[n] = ShortString(S(reader, 1), maximumBytes); }
     }
     private void InsertIndexed(string table, int parent, int type, int itemIndex, int valueIndex, object value) =>
         Execute($"INSERT INTO `{table}`(ParentID,ItemType,ItemIndex,ValueIndex,Value) VALUES(@p0,@p1,@p2,@p3,@p4)", parent, type, itemIndex, valueIndex, value);
 
-    private static MySqlM2Item ReadItem(DbDataReader r, int start) => new()
+    private MySqlM2Item ReadItem(DbDataReader r, int start) => new()
     {
-        MakeIndex = I(r, start), DbIndex = NarrowWord(I(r, start + 1)), Name = S(r, start + 2), Dura = NarrowWord(I(r, start + 3)), DuraMax = NarrowWord(I(r, start + 4)),
+        MakeIndex = I(r, start), DbIndex = NarrowWord(I(r, start + 1)), Name = ShortString(S(r, start + 2), 60), Dura = NarrowWord(I(r, start + 3)), DuraMax = NarrowWord(I(r, start + 4)),
         HeroDressEffect = unchecked((uint)I(r, start + 5)), UpgradeCount = NarrowByte(I(r, start + 6)), StartTime = B(r, start + 7), LimitTime = I(r, start + 8),
         HeroLight = NarrowByte(I(r, start + 9)), Color = NarrowByte(I(r, start + 10)), IsBind = B(r, start + 11), BindOption = NarrowByte(I(r, start + 12)), Effect = NarrowWord(I(r, start + 13)),
-        NewLooks = NarrowWord(I(r, start + 14)), NewShape = NarrowWord(I(r, start + 15)), FluteCount = NarrowByte(I(r, start + 16)), PropertyText = S(r, start + 17), PropertyTextColor = NarrowByte(I(r, start + 18)),
-        ItemFromType = NarrowByte(I(r, start + 19)), ItemFromMap = S(r, start + 20), ItemFromMonster = S(r, start + 21), ItemFromMaker = S(r, start + 22),
+        NewLooks = NarrowWord(I(r, start + 14)), NewShape = NarrowWord(I(r, start + 15)), FluteCount = NarrowByte(I(r, start + 16)), PropertyText = ShortString(S(r, start + 17), 128), PropertyTextColor = NarrowByte(I(r, start + 18)),
+        ItemFromType = NarrowByte(I(r, start + 19)), ItemFromMap = ShortString(S(r, start + 20), 30), ItemFromMonster = ShortString(S(r, start + 21), 40), ItemFromMaker = ShortString(S(r, start + 22), 14),
         ItemFromDateTime = D(r, start + 23), InsuranceCount = NarrowWord(I(r, start + 24)), NewExpand3 = NarrowWord(I(r, start + 25)), NewExpand4 = NarrowWord(I(r, start + 26))
     };
 
@@ -388,6 +429,8 @@ public sealed class MySqlM2DataDB : IDisposable
     }
     private static string Params(int count) => string.Join(",", Enumerable.Range(0, count).Select(i => "@p" + i.ToString(CultureInfo.InvariantCulture)));
     private static bool Valid(int index, int length) => (uint)index < (uint)length;
+    private string ShortString(string? value, int maximumBytes) =>
+        MySqlM2ShortString.Truncate(value, host.LegacyShortStringEncoding, maximumBytes);
     // The public storage DTO keeps Delphi Byte/Word fields as Int32 values; preserve their low bits
     // at the database boundary, matching assignment into the packed Pascal TUserItem records.
     private static int NarrowByte(int value) => unchecked((byte)value);

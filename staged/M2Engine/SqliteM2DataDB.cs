@@ -148,7 +148,19 @@ public sealed class SqliteM2DataDB : IDisposable
         }
         else if (!TableExists("Items"))
         {
-            ExecuteScript(host.CreateSchemaSql);
+            using var transaction = connection!.BeginTransaction();
+            try
+            {
+                ExecuteScript(host.CreateSchemaSql, transaction);
+                transaction.Commit();
+            }
+            catch (Exception e)
+            {
+                try { transaction.Rollback(); } catch { }
+                // Delphi reports schema-creation errors and continues initialization.
+                // A later statement preparation/backfill can still surface a missing-schema error.
+                host.Log(e.Message);
+            }
         }
         BackfillNames();
     }
@@ -423,13 +435,19 @@ public sealed class SqliteM2DataDB : IDisposable
         if (tx is not null) cmd.Transaction = tx;
         return cmd.ExecuteScalar() is not null;
     }
-    private void ExecuteScript(string script)
+    private void ExecuteScript(string script, DbTransaction transaction)
     {
         // SQLite providers differ on multi-statement ExecuteNonQuery support. Split only at semicolons;
-        // the canonical schema script contains no semicolon inside literals.
+        // the canonical schema script contains no semicolon inside literals. Keep every statement
+        // in the same transaction, as Delphi wraps first-time schema creation in BeginTransaction.
         foreach (string statement in script.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            if (!statement.StartsWith("--", StringComparison.Ordinal) || statement.Contains('\n')) Execute(statement);
+            if (!statement.StartsWith("--", StringComparison.Ordinal) || statement.Contains('\n'))
+                Execute(NormalizeVersionLiteral(statement), transaction);
     }
+    private static string NormalizeVersionLiteral(string statement)
+        // Delphi's bundled SQLite accepts this historical DQS string-literal form. Some modern
+        // providers disable DQS, so express this one source literal portably without changing identifiers.
+        => statement.Replace("values (\"version\",", "values ('version',", StringComparison.OrdinalIgnoreCase);
     private void TryExecute(string sql) { try { Execute(sql); } catch { /* SQLite-compatible pragmas may vary by provider. */ } }
     private static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch { } }
     private int Execute(string sql, params object?[] values) { using var cmd = Command(sql, values); return cmd.ExecuteNonQuery(); }

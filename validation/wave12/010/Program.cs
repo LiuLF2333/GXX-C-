@@ -64,11 +64,14 @@ static void TestSellItemQueryAndMapping()
         item.AllowSell == 2 && item.Price == 450 && item.BuyerName == "" && item.ShopName == "shop" &&
         item.MasterName == "owner" && ReferenceEquals(item.UserItem, host.LoadedItem),
         "item result maps all projected columns and loads opaque item payload");
+    // The fake records generated SQL and returns canned rows independent of LIMIT/OFFSET.
+    // Assert the source's signed parameter directly; a real MySQL provider handles the
+    // negative offset as a statement error, while SQLite behavior is tested separately.
     RecordedCommand query = database.Commands[^1];
     Check(query.CommandText.Contains("(A.IsAllowSell>=1 AND A.IsAllowSell<=2)", StringComparison.Ordinal) &&
         query.CommandText.Contains("B.IsBusiness=1", StringComparison.Ordinal) &&
-        query.CommandText.Contains("ORDER BY A.ItemPrice DESC LIMIT 5 OFFSET 0", StringComparison.Ordinal),
-        "my-shop selling query applies source status, offline-shop, sort, and page rules");
+        query.CommandText.Contains("ORDER BY A.ItemPrice DESC LIMIT 5 OFFSET -4", StringComparison.Ordinal),
+        "my-shop selling query applies source status, offline-shop and sort rules while passing its signed offset through");
     Check(!query.CommandText.Contains(hostile, StringComparison.Ordinal) &&
         query.Parameters.SequenceEqual([3, 2, 100, 900, $"%{hostile}%", "owner"]),
         "item filters remain bound parameters in source order");

@@ -165,6 +165,17 @@ public sealed class MySqlUserShopDB : IDisposable
         return command.ExecuteNonQuery();
     }
 
+    /// <summary>
+    /// Mirrors TMySqlStatement.Step, whose result means execution succeeded rather than
+    /// that MySQL reported one or more affected rows.
+    /// </summary>
+    private static bool ExecuteStep(DbConnection c, DbTransaction? tx, string sql,
+        params object?[] args)
+    {
+        _ = Execute(c, tx, sql, args);
+        return true;
+    }
+
     private static object? Scalar(DbConnection c, DbTransaction? tx, string sql,
         params object?[] args)
     {
@@ -175,11 +186,17 @@ public sealed class MySqlUserShopDB : IDisposable
     private static List<T> Query<T>(DbConnection c, DbTransaction? tx, string sql,
         Func<DbDataReader, T> map, params object?[] args)
     {
+        var rows = new List<T>();
+        QueryInto(c, tx, sql, map, rows, args);
+        return rows;
+    }
+
+    private static void QueryInto<T>(DbConnection c, DbTransaction? tx, string sql,
+        Func<DbDataReader, T> map, ICollection<T> rows, params object?[] args)
+    {
         using var command = Command(c, tx, sql, args);
         using var reader = command.ExecuteReader();
-        var rows = new List<T>();
         while (reader.Read()) rows.Add(map(reader));
-        return rows;
     }
 
     private static int Int(DbDataReader r, int index) => r.IsDBNull(index) ? 0 : Convert.ToInt32(r.GetValue(index));
@@ -221,13 +238,13 @@ public sealed class MySqlUserShopDB : IDisposable
         if (Scalar(c, null, "SELECT 1 FROM UserShop WHERE HumanName=@p0 LIMIT 1", humanName) is not null ||
             Scalar(c, null, "SELECT 1 FROM UserShop WHERE ShopName=@p0 LIMIT 1", shopName) is not null)
             return false;
-        return Execute(c, null, "INSERT INTO UserShop(HumanName,ShopName,IsBusiness) VALUES(@p0,@p1,1)", humanName, shopName) > 0;
+        return ExecuteStep(c, null, "INSERT INTO UserShop(HumanName,ShopName,IsBusiness) VALUES(@p0,@p1,1)", humanName, shopName);
     }
 
     public bool RenameShop(int shopId, string newShopName)
     {
         EnsureInitialized(); using var c = OpenConnection();
-        return Execute(c, null, "UPDATE UserShop SET ShopName=@p0 WHERE ShopID=@p1", newShopName, shopId) > 0;
+        return ExecuteStep(c, null, "UPDATE UserShop SET ShopName=@p0 WHERE ShopID=@p1", newShopName, shopId);
     }
 
     public bool RenameHuman(string oldName, string newName)
@@ -245,7 +262,7 @@ public sealed class MySqlUserShopDB : IDisposable
     public bool SetHumanBusiness(string humanName, bool isBusiness)
     {
         EnsureInitialized(); using var c = OpenConnection();
-        return Execute(c, null, "UPDATE UserShop SET IsBusiness=@p0 WHERE HumanName=@p1", isBusiness, humanName) > 0;
+        return ExecuteStep(c, null, "UPDATE UserShop SET IsBusiness=@p0 WHERE HumanName=@p1", isBusiness, humanName);
     }
 
     public void IncrementCareValue(string humanName)
@@ -264,45 +281,81 @@ public sealed class MySqlUserShopDB : IDisposable
     public IReadOnlyList<UserShopRecord> GetAllShops(int startIndex, string keyword = "",
         bool searchHumanName = false, int sortType = 0)
     {
-        EnsureInitialized(); using var c = OpenConnection();
-        var sql = "SELECT " + ShopProjection + " FROM UserShop A WHERE 1=1";
-        var args = new List<object?>();
-        if (!string.IsNullOrEmpty(keyword))
+        EnsureInitialized();
+        // The no-keyword Delphi path selects a pre-prepared statement by sort type and
+        // returns immediately when no statement exists. The keyword path is dynamic SQL
+        // and permits an unrecognized sort value without adding ORDER BY.
+        if (string.IsNullOrEmpty(keyword) && (sortType < 0 || sortType > 5))
+            return Array.Empty<UserShopRecord>();
+
+        var rows = new List<UserShopRecord>();
+        try
         {
-            sql += searchHumanName ? " AND A.HumanName LIKE @p0" : " AND A.ShopName LIKE @p0";
-            args.Add("%" + keyword + "%");
+            using var c = OpenConnection();
+            var sql = "SELECT " + ShopProjection + " FROM UserShop A WHERE 1=1";
+            var args = new List<object?>();
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                sql += searchHumanName ? " AND A.HumanName LIKE @p0" : " AND A.ShopName LIKE @p0";
+                args.Add("%" + keyword + "%");
+            }
+            if (_host.OfflineCloseMyShop) sql += " AND A.IsBusiness=1";
+            sql += sortType switch
+            {
+                0 => " ORDER BY SellItemCount DESC", 1 => " ORDER BY SellItemCount",
+                2 => " ORDER BY SelledItemCount DESC", 3 => " ORDER BY SelledItemCount",
+                4 => " ORDER BY CareValue DESC", 5 => " ORDER BY CareValue", _ => ""
+            };
+            // Preserve the signed source offset. The underlying MySQL statement decides whether an
+            // invalid negative offset fails, after which this source path returns its empty default.
+            sql += " LIMIT 8 OFFSET " + startIndex.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            QueryInto(c, null, sql, r => MapShop(r), rows, args.ToArray());
         }
-        if (_host.OfflineCloseMyShop) sql += " AND A.IsBusiness=1";
-        sql += sortType switch
+        catch (Exception ex)
         {
-            0 => " ORDER BY SellItemCount DESC", 1 => " ORDER BY SellItemCount",
-            2 => " ORDER BY SelledItemCount DESC", 3 => " ORDER BY SelledItemCount",
-            4 => " ORDER BY CareValue DESC", 5 => " ORDER BY CareValue", _ => ""
-        };
-        // Source selects a page of eight shops; negative offsets are treated as zero by MySQL.
-        sql += " LIMIT 8 OFFSET " + Math.Max(0, startIndex).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return Query(c, null, sql, r => MapShop(r), args.ToArray());
+            _host.ReportDatabaseError(ex.Message);
+        }
+        return rows;
     }
 
     public int GetAllShopCount(string keyword = "", bool searchHumanName = false)
     {
-        EnsureInitialized(); using var c = OpenConnection();
-        var sql = "SELECT COUNT(*) FROM UserShop WHERE 1=1";
-        var args = new List<object?>();
-        if (!string.IsNullOrEmpty(keyword))
+        EnsureInitialized();
+        try
         {
-            sql += searchHumanName ? " AND HumanName LIKE @p0" : " AND ShopName LIKE @p0";
-            args.Add("%" + keyword + "%");
+            using var c = OpenConnection();
+            var sql = "SELECT COUNT(*) FROM UserShop WHERE 1=1";
+            var args = new List<object?>();
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                sql += searchHumanName ? " AND HumanName LIKE @p0" : " AND ShopName LIKE @p0";
+                args.Add("%" + keyword + "%");
+            }
+            if (_host.OfflineCloseMyShop) sql += " AND IsBusiness=1";
+            return Convert.ToInt32(Scalar(c, null, sql, args.ToArray()) ?? 0);
         }
-        if (_host.OfflineCloseMyShop) sql += " AND IsBusiness=1";
-        return Convert.ToInt32(Scalar(c, null, sql, args.ToArray()) ?? 0);
+        catch (Exception ex)
+        {
+            _host.ReportDatabaseError(ex.Message);
+            return 0;
+        }
     }
 
     public IReadOnlyList<UserShopRecord> GetAllShopsEx()
     {
-        EnsureInitialized(); using var c = OpenConnection();
-        const string sql = "SELECT A.ShopID,A.HumanName,A.ShopName,A.IsBusiness,A.CreateDate,A.CareValue FROM UserShop A";
-        return Query(c, null, sql, r => MapShop(r, false));
+        EnsureInitialized();
+        var rows = new List<UserShopRecord>();
+        try
+        {
+            using var c = OpenConnection();
+            const string sql = "SELECT A.ShopID,A.HumanName,A.ShopName,A.IsBusiness,A.CreateDate,A.CareValue FROM UserShop A";
+            QueryInto(c, null, sql, r => MapShop(r, false), rows);
+        }
+        catch (Exception ex)
+        {
+            _host.ReportDatabaseError(ex.Message);
+        }
+        return rows;
     }
 
     private static string ItemStatusPredicate(ShopItemType type, bool myShop, string alias = "A",
@@ -390,57 +443,94 @@ public sealed class MySqlUserShopDB : IDisposable
         int minPrice = 0, int maxPrice = 0, int sortType = 0,
         ShopItemType shopItemType = ShopItemType.Selling)
     {
-        EnsureInitialized(); using var c = OpenConnection();
-        var filter = BuildItemFilter(myShop, humanName, keyword, itemType, moneyType,
-            minPrice, maxPrice, shopItemType);
-        var sql = "SELECT " + ItemProjection + filter.Sql +
-            (sortType == 0 ? " ORDER BY A.ItemPrice" : " ORDER BY A.ItemPrice DESC") +
-            " LIMIT 5 OFFSET " + Math.Max(0, startIndex).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        return Query(c, null, sql, r => MapItem(r, c, null), filter.Args.ToArray());
+        EnsureInitialized();
+        var rows = new List<UserShopItemRecord>();
+        try
+        {
+            using var c = OpenConnection();
+            var filter = BuildItemFilter(myShop, humanName, keyword, itemType, moneyType,
+                minPrice, maxPrice, shopItemType);
+            string orderBy = string.IsNullOrEmpty(keyword)
+                ? (sortType == 0 ? " ORDER BY A.ItemPrice" : " ORDER BY A.ItemPrice DESC")
+                : sortType switch
+                {
+                    0 => " ORDER BY A.ItemPrice",
+                    1 => " ORDER BY A.ItemPrice DESC",
+                    _ => ""
+                };
+            var sql = "SELECT " + ItemProjection + filter.Sql + orderBy +
+                " LIMIT 5 OFFSET " + startIndex.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            QueryInto(c, null, sql, r => MapItem(r, c, null), rows, filter.Args.ToArray());
+        }
+        catch (Exception ex)
+        {
+            _host.ReportDatabaseError(ex.Message);
+        }
+        return rows;
     }
 
     public int GetSellItemsCount(bool myShop, string humanName = "", string keyword = "",
         int itemType = -1, int moneyType = -1, int minPrice = 0, int maxPrice = 0,
         ShopItemType shopItemType = ShopItemType.Selling)
     {
-        EnsureInitialized(); using var c = OpenConnection();
-        var filter = BuildItemFilter(myShop, humanName, keyword, itemType, moneyType,
-            minPrice, maxPrice, shopItemType, countQuery: true);
-        var sql = "SELECT COUNT(A.ShopID)" + filter.Sql;
-        return Convert.ToInt32(Scalar(c, null, sql, filter.Args.ToArray()) ?? 0);
+        EnsureInitialized();
+        try
+        {
+            using var c = OpenConnection();
+            var filter = BuildItemFilter(myShop, humanName, keyword, itemType, moneyType,
+                minPrice, maxPrice, shopItemType, countQuery: true);
+            var sql = "SELECT COUNT(A.ShopID)" + filter.Sql;
+            return Convert.ToInt32(Scalar(c, null, sql, filter.Args.ToArray()) ?? 0);
+        }
+        catch (Exception ex)
+        {
+            _host.ReportDatabaseError(ex.Message);
+            return 0;
+        }
     }
 
     public bool GetHumanItemWithMakeIndex(bool myShop, string humanName, ShopItemType itemType,
         int makeIndex, out SimpleUserShopItemRecord? result)
     {
-        EnsureInitialized(); using var c = OpenConnection();
-        var sql = "SELECT " + ItemProjection + ",C.MakeIndex,C.DBIndex,C.IsBind,C.BindOption,C.Dura " +
-            "FROM UserShopItem A,UserShop B,Items C WHERE A.ShopID=B.ShopID AND C.ParentID=A.ShopID " +
-            "AND C.ItemType=1 AND C.ItemIndex=A.ItemID AND " + ItemStatusPredicate(itemType, myShop);
-        var args = new List<object?>();
-        if (itemType == ShopItemType.Selling)
+        EnsureInitialized();
+        result = null;
+        try
         {
-            sql += " AND A.IsAllowSell>=@p" + args.Count + " AND A.IsAllowSell<=@p" + (args.Count + 1) +
-                " AND B.IsBusiness>=@p" + (args.Count + 2) + " AND B.IsBusiness<=@p" + (args.Count + 3);
-            args.Add(1); args.Add(myShop ? 2 : 1);
-            args.Add(myShop ? 0 : (_host.OfflineCloseMyShop ? 1 : 0)); args.Add(1);
+            using var c = OpenConnection();
+            var sql = "SELECT " + ItemProjection + ",C.MakeIndex,C.DBIndex,C.IsBind,C.BindOption,C.Dura " +
+                "FROM UserShopItem A,UserShop B,Items C WHERE A.ShopID=B.ShopID AND C.ParentID=A.ShopID " +
+                "AND C.ItemType=1 AND C.ItemIndex=A.ItemID AND " + ItemStatusPredicate(itemType, myShop);
+            var args = new List<object?>();
+            if (itemType == ShopItemType.Selling)
+            {
+                sql += " AND A.IsAllowSell>=@p" + args.Count + " AND A.IsAllowSell<=@p" + (args.Count + 1) +
+                    " AND B.IsBusiness>=@p" + (args.Count + 2) + " AND B.IsBusiness<=@p" + (args.Count + 3);
+                args.Add(1); args.Add(myShop ? 2 : 1);
+                args.Add(myShop ? 0 : (_host.OfflineCloseMyShop ? 1 : 0)); args.Add(1);
+            }
+            if (!string.IsNullOrEmpty(humanName))
+            {
+                sql += " AND B.HumanName=@p" + args.Count; args.Add(humanName);
+            }
+            sql += " AND C.MakeIndex=@p" + args.Count; args.Add(makeIndex);
+            var row = Query(c, null, sql, r => new SimpleUserShopItemRecord
+            {
+                ShopId = Int(r, 0), ItemId = Int(r, 1), MoneyType = (byte)Int(r, 2),
+                ItemType = (byte)Int(r, 3), AllowSell = (byte)Int(r, 4), Price = Int(r, 5),
+                CreateDate = Date(r, 6), GetMoney = Bool(r, 7), BuyerName = Text(r, 8),
+                ShopName = Text(r, 9), MasterName = Text(r, 10), MakeIndex = Int(r, 11),
+                ItemIndex = (ushort)Int(r, 12), IsBind = Bool(r, 13), BindOption = (byte)Int(r, 14),
+                Durability = (ushort)Int(r, 15)
+            }, args.ToArray()).FirstOrDefault();
+            result = row;
+            return row is not null;
         }
-        if (!string.IsNullOrEmpty(humanName))
+        catch (Exception ex)
         {
-            sql += " AND B.HumanName=@p" + args.Count; args.Add(humanName);
+            _host.ReportDatabaseError(ex.Message);
+            result = null;
+            return false;
         }
-        sql += " AND C.MakeIndex=@p" + args.Count; args.Add(makeIndex);
-        var row = Query(c, null, sql, r => new SimpleUserShopItemRecord
-        {
-            ShopId = Int(r, 0), ItemId = Int(r, 1), MoneyType = (byte)Int(r, 2),
-            ItemType = (byte)Int(r, 3), AllowSell = (byte)Int(r, 4), Price = Int(r, 5),
-            CreateDate = Date(r, 6), GetMoney = Bool(r, 7), BuyerName = Text(r, 8),
-            ShopName = Text(r, 9), MasterName = Text(r, 10), MakeIndex = Int(r, 11),
-            ItemIndex = (ushort)Int(r, 12), IsBind = Bool(r, 13), BindOption = (byte)Int(r, 14),
-            Durability = (ushort)Int(r, 15)
-        }, args.ToArray()).FirstOrDefault();
-        result = row;
-        return row is not null;
     }
 
     public IReadOnlyList<SoldAndUnclaimedTotal> GetSoldAndUnclaimedTotals()
@@ -485,27 +575,27 @@ public sealed class MySqlUserShopDB : IDisposable
         int moneyType, int price)
     {
         EnsureInitialized(); using var c = OpenConnection();
-        return Execute(c, null,
+        return ExecuteStep(c, null,
             "UPDATE UserShopItem SET CreateDate=CURRENT_TIMESTAMP,ItemType=@p0,IsAllowSell=@p1,MoneyType=@p2,ItemPrice=@p3 " +
             "WHERE LENGTH(IFNULL(BuyerName,''))=0 AND ShopID=@p4 AND ItemID=@p5",
-            itemType, allowSell, moneyType, price, shopId, itemId) > 0;
+            itemType, allowSell, moneyType, price, shopId, itemId);
     }
 
     public bool BuyItem(int shopId, int itemId, string buyer)
     {
         EnsureInitialized(); using var c = OpenConnection();
-        return Execute(c, null,
+        return ExecuteStep(c, null,
             "UPDATE UserShopItem SET CreateDate=CURRENT_TIMESTAMP,BuyerName=@p0 " +
             "WHERE LENGTH(IFNULL(BuyerName,''))=0 AND ShopID=@p1 AND ItemID=@p2",
-            buyer, shopId, itemId) > 0;
+            buyer, shopId, itemId);
     }
 
     public bool GetMoneyItem(int shopId, int itemId)
     {
         EnsureInitialized(); using var c = OpenConnection();
-        return Execute(c, null,
+        return ExecuteStep(c, null,
             "UPDATE UserShopItem SET IsGetMoney=1 WHERE LENGTH(IFNULL(BuyerName,''))>0 AND ShopID=@p0 AND ItemID=@p1",
-            shopId, itemId) > 0;
+            shopId, itemId);
     }
 
     private void DeleteItemRows(DbConnection c, DbTransaction tx, int shopId, int? itemId)

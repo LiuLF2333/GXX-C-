@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading;
 using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
@@ -202,8 +203,8 @@ public interface ICombatPowerIniStore
 /// <summary>Equivalent fields used by TSmartObject.m_WAbil in the source unit.</summary>
 public sealed class CombatPowerAbility
 {
-    public int MaxHP { get; set; }
-    public int MaxMP { get; set; }
+    public uint MaxHP { get; set; }
+    public uint MaxMP { get; set; }
     public int AC1 { get; set; }
     public int AC2 { get; set; }
     public int MAC1 { get; set; }
@@ -214,7 +215,7 @@ public sealed class CombatPowerAbility
     public int MC2 { get; set; }
     public int SC1 { get; set; }
     public int SC2 { get; set; }
-    public int[] NewValue { get; } = new int[25];
+    public uint[] NewValue { get; } = new uint[25];
 }
 
 /// <summary>Subset of TSmartObject that the combat-power formula consumes.</summary>
@@ -313,38 +314,40 @@ public sealed class CombatPowerRuntime
 
         var coefficients = _jobValues[target.Job == 1 ? 1 : target.Job == 2 ? 2 : 0];
         var ability = target.Ability;
-        long score = (long)Math.Round(ability.MaxHP / 1000.0 * coefficients[(int)CombatPowerAttribute.MaxHP], MidpointRounding.ToEven)
-                   + (long)Math.Round(ability.MaxMP / 1000.0 * coefficients[(int)CombatPowerAttribute.MaxMP], MidpointRounding.ToEven)
-                   + (long)ability.AC1 * coefficients[(int)CombatPowerAttribute.AC1]
-                   + (long)ability.AC2 * coefficients[(int)CombatPowerAttribute.AC2]
-                   + (long)ability.MAC1 * coefficients[(int)CombatPowerAttribute.MAC1]
-                   + (long)ability.MAC2 * coefficients[(int)CombatPowerAttribute.MAC2]
-                   + (long)ability.DC1 * coefficients[(int)CombatPowerAttribute.DC1]
-                   + (long)ability.DC2 * coefficients[(int)CombatPowerAttribute.DC2]
-                   + (long)ability.MC1 * coefficients[(int)CombatPowerAttribute.MC1]
-                   + (long)ability.MC2 * coefficients[(int)CombatPowerAttribute.MC2]
-                   + (long)ability.SC1 * coefficients[(int)CombatPowerAttribute.SC1]
-                   + (long)ability.SC2 * coefficients[(int)CombatPowerAttribute.SC2]
-                   + (long)target.AntiMagic * coefficients[(int)CombatPowerAttribute.AntiMagic]
-                   + (long)target.AntiPoison * coefficients[(int)CombatPowerAttribute.AntiPoison]
-                   + (long)target.PoisonRecover * coefficients[(int)CombatPowerAttribute.PoisonRecover]
-                   + (long)target.HealthRecover * coefficients[(int)CombatPowerAttribute.HPRecover]
-                   + (long)target.SpellRecover * coefficients[(int)CombatPowerAttribute.MPRecover]
-                   + (long)target.AttackSpeed * coefficients[(int)CombatPowerAttribute.HitSpeed]
-                   + (long)target.SpellSpeed * coefficients[(int)CombatPowerAttribute.SpellSpeed]
-                   + (long)target.HitPoint * coefficients[(int)CombatPowerAttribute.HitPoint]
-                   + (long)target.SpeedPoint * coefficients[(int)CombatPowerAttribute.SpeedPoint]
-                   + (long)target.Luck * coefficients[(int)CombatPowerAttribute.LuckOrUnLuck]
-                   + (long)target.ParalysisRate * coefficients[(int)CombatPowerAttribute.ParalysisRate]
-                   + (long)target.MagicDragonParalysisRate * coefficients[(int)CombatPowerAttribute.MDParalysisRate]
-                   + (long)target.FrozenRate * coefficients[(int)CombatPowerAttribute.FrozenRate]
-                   + (long)target.CobwebWindingRate * coefficients[(int)CombatPowerAttribute.CobwebWindingRate]
-                   + (target.Revival ? coefficients[(int)CombatPowerAttribute.Revival] : 0L)
-                   + (target.MagicShield ? coefficients[(int)CombatPowerAttribute.MagicShield] : 0L);
+        long score = unchecked(
+            RoundWin32ExtendedScale(ability.MaxHP, coefficients[(int)CombatPowerAttribute.MaxHP], 1000)
+          + RoundWin32ExtendedScale(ability.MaxMP, coefficients[(int)CombatPowerAttribute.MaxMP], 1000)
+          + DelphiIntegerProduct(ability.AC1, coefficients[(int)CombatPowerAttribute.AC1])
+          + DelphiIntegerProduct(ability.AC2, coefficients[(int)CombatPowerAttribute.AC2])
+          + DelphiIntegerProduct(ability.MAC1, coefficients[(int)CombatPowerAttribute.MAC1])
+          + DelphiIntegerProduct(ability.MAC2, coefficients[(int)CombatPowerAttribute.MAC2])
+          + DelphiIntegerProduct(ability.DC1, coefficients[(int)CombatPowerAttribute.DC1])
+          + DelphiIntegerProduct(ability.DC2, coefficients[(int)CombatPowerAttribute.DC2])
+          + DelphiIntegerProduct(ability.MC1, coefficients[(int)CombatPowerAttribute.MC1])
+          + DelphiIntegerProduct(ability.MC2, coefficients[(int)CombatPowerAttribute.MC2])
+          + DelphiIntegerProduct(ability.SC1, coefficients[(int)CombatPowerAttribute.SC1])
+          + DelphiIntegerProduct(ability.SC2, coefficients[(int)CombatPowerAttribute.SC2])
+          + DelphiIntegerProduct(target.AntiMagic, coefficients[(int)CombatPowerAttribute.AntiMagic])
+          + DelphiIntegerProduct(target.AntiPoison, coefficients[(int)CombatPowerAttribute.AntiPoison])
+          + DelphiIntegerProduct(target.PoisonRecover, coefficients[(int)CombatPowerAttribute.PoisonRecover])
+          + DelphiIntegerProduct(target.HealthRecover, coefficients[(int)CombatPowerAttribute.HPRecover])
+          + DelphiIntegerProduct(target.SpellRecover, coefficients[(int)CombatPowerAttribute.MPRecover])
+          + DelphiIntegerProduct(target.AttackSpeed, coefficients[(int)CombatPowerAttribute.HitSpeed])
+          + DelphiIntegerProduct(target.SpellSpeed, coefficients[(int)CombatPowerAttribute.SpellSpeed])
+          + DelphiIntegerProduct(target.HitPoint, coefficients[(int)CombatPowerAttribute.HitPoint])
+          + DelphiIntegerProduct(target.SpeedPoint, coefficients[(int)CombatPowerAttribute.SpeedPoint])
+          + DelphiIntegerProduct(target.Luck, coefficients[(int)CombatPowerAttribute.LuckOrUnLuck])
+          + (long)target.ParalysisRate * coefficients[(int)CombatPowerAttribute.ParalysisRate]
+          + (long)target.MagicDragonParalysisRate * coefficients[(int)CombatPowerAttribute.MDParalysisRate]
+          + (long)target.FrozenRate * coefficients[(int)CombatPowerAttribute.FrozenRate]
+          + (long)target.CobwebWindingRate * coefficients[(int)CombatPowerAttribute.CobwebWindingRate]
+          + (target.Revival ? coefficients[(int)CombatPowerAttribute.Revival] : 0L)
+          + (target.MagicShield ? coefficients[(int)CombatPowerAttribute.MagicShield] : 0L));
 
         // NewValue[0..24] maps to the extended combat-power attributes in enum order.
         for (var offset = 0; offset < 25; offset++)
-            score += (long)ability.NewValue[offset] * coefficients[(int)CombatPowerAttribute.BlastHit + offset];
+            score = unchecked(score + (long)ability.NewValue[offset] *
+                coefficients[(int)CombatPowerAttribute.BlastHit + offset]);
 
         if (VariableCalculationEnabled && target.RaceServer == PlayObjectRace && target is ICombatPowerPlayer player)
             score = AddVariableContributions(score, player);
@@ -391,7 +394,7 @@ public sealed class CombatPowerRuntime
                     continue;
                 var power = player.Job == 1 ? variable.Value1 : player.Job == 2 ? variable.Value2 : variable.Value0;
                 if (power != 0)
-                    score += (long)value * power;
+                    score = unchecked(score + (long)value * power);
             }
         }
         finally { Variables.Unlock(); }
@@ -408,7 +411,7 @@ public sealed class CombatPowerRuntime
         var suffix = text[1..];
         if ((prefix == 'N' || prefix == 'S') && suffix.StartsWith('$'))
             return -1;
-        if (!int.TryParse(suffix, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
+        if (!TryParseDelphiInt32(suffix, out var number))
             return -1;
         return prefix switch
         {
@@ -426,6 +429,127 @@ public sealed class CombatPowerRuntime
             'Z' when number is >= 0 and < 500 => number + 9500,
             _ => -1
         };
+    }
+
+    private static int DelphiIntegerProduct(int value, int coefficient)
+        => unchecked(value * coefficient);
+
+    private static long RoundWin32ExtendedScale(uint value, int coefficient, int denominator)
+    {
+        Binary80Value divided = Binary80Value.FromRational(value, denominator);
+        return divided.Multiply(coefficient).RoundToInt64();
+    }
+
+    private static bool TryParseDelphiInt32(string value, out int result)
+    {
+        value = value.Trim();
+        if (value.Length == 0)
+        {
+            result = 0;
+            return false;
+        }
+
+        bool negative = false;
+        if (value[0] is '+' or '-')
+        {
+            negative = value[0] == '-';
+            value = value[1..];
+            if (value.Length == 0)
+            {
+                result = 0;
+                return false;
+            }
+        }
+
+        if (value[0] == '$')
+        {
+            string digits = value[1..];
+            if (digits.Length == 0 || !uint.TryParse(digits, NumberStyles.AllowHexSpecifier,
+                    CultureInfo.InvariantCulture, out uint raw) || (negative && raw > 0x80000000U))
+            {
+                result = 0;
+                return false;
+            }
+            result = negative
+                ? raw == 0x80000000U ? int.MinValue : -(int)raw
+                : unchecked((int)raw);
+            return true;
+        }
+
+        return int.TryParse((negative ? "-" : string.Empty) + value,
+            NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out result);
+    }
+
+    // Win32 Delphi evaluates the active calculation in 80-bit Extended precision.
+    // Preserve the divide and multiply as separate rounded operations before Round.
+    private readonly record struct Binary80Value(bool Negative, ulong Significand, int Exponent)
+    {
+        public static Binary80Value FromRational(BigInteger numerator, BigInteger denominator)
+        {
+            if (numerator.IsZero) return new Binary80Value(false, 0, 0);
+            bool negative = numerator.Sign < 0;
+            BigInteger magnitude = BigInteger.Abs(numerator);
+            int binaryExponent = checked((int)(magnitude.GetBitLength() - denominator.GetBitLength()));
+            if (CompareRatioToPowerOfTwo(magnitude, denominator, binaryExponent) < 0)
+                binaryExponent--;
+
+            int unitExponent = binaryExponent - 63;
+            BigInteger scaledNumerator = magnitude;
+            BigInteger scaledDenominator = denominator;
+            if (unitExponent >= 0)
+                scaledDenominator <<= unitExponent;
+            else
+                scaledNumerator <<= -unitExponent;
+
+            BigInteger significand = RoundPositiveRatioToEven(scaledNumerator, scaledDenominator);
+            if (significand == (BigInteger.One << 64))
+            {
+                significand >>= 1;
+                unitExponent++;
+            }
+            return new Binary80Value(negative, checked((ulong)significand), unitExponent);
+        }
+
+        public Binary80Value Multiply(int integer)
+        {
+            if (Significand == 0 || integer == 0) return new Binary80Value(false, 0, 0);
+            BigInteger numerator = (BigInteger)Significand * BigInteger.Abs((long)integer);
+            BigInteger denominator = BigInteger.One;
+            if (Exponent >= 0)
+                numerator <<= Exponent;
+            else
+                denominator <<= -Exponent;
+            Binary80Value product = FromRational(numerator, denominator);
+            return product with { Negative = Negative ^ (integer < 0) };
+        }
+
+        public long RoundToInt64()
+        {
+            if (Significand == 0) return 0;
+            BigInteger magnitude = Significand;
+            if (Exponent >= 0)
+                magnitude <<= Exponent;
+            else
+                magnitude = RoundPositiveRatioToEven(magnitude, BigInteger.One << -Exponent);
+            BigInteger rounded = Negative ? -magnitude : magnitude;
+            if (rounded < long.MinValue || rounded > long.MaxValue)
+                throw new OverflowException("Combat power contribution exceeds Delphi Round's Int64 range.");
+            return (long)rounded;
+        }
+    }
+
+    private static int CompareRatioToPowerOfTwo(BigInteger numerator, BigInteger denominator, int exponent)
+        => exponent >= 0
+            ? numerator.CompareTo(denominator << exponent)
+            : (numerator << -exponent).CompareTo(denominator);
+
+    private static BigInteger RoundPositiveRatioToEven(BigInteger numerator, BigInteger denominator)
+    {
+        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        int midpointComparison = (remainder * 2).CompareTo(denominator);
+        if (midpointComparison > 0 || (midpointComparison == 0 && !quotient.IsEven))
+            quotient++;
+        return quotient;
     }
 
     // RC_PLAYOBJECT in Grobal2. The server adapter can override this value if its protocol enum differs.

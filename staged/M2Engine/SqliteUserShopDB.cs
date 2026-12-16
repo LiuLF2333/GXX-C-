@@ -133,6 +133,10 @@ public sealed class SqliteUserShopDatabase
         bool keywordIsHumanName = false, int sortType = 0)
     {
         var rows = new List<SqliteUserShop>();
+        // Without a keyword Delphi selects one of six pre-prepared sort statements.
+        // An unsupported sort type leaves that statement nil and returns no rows.
+        // The keyword-built SQL path has no such guard and remains unsorted.
+        if (string.IsNullOrEmpty(keyword) && sortType is < 0 or > 5) return rows;
         try
         {
             using var db = Open();
@@ -262,8 +266,18 @@ public sealed class SqliteUserShopDatabase
         {
             using var db = Open();
             var (where, args) = BuildItemFilters(isMyShop, humanName, keyword, itemType, moneyType, minPrice, maxPrice, category);
-            var order = sortType == 0 ? " ASC" : " DESC";
-            var sql = ItemSelect() + where + $" ORDER BY A.ItemPrice{order} LIMIT 5 OFFSET @offset";
+            // Delphi's dynamic keyword query only appends an ORDER BY for sort 0 or 1.
+            // Its prepared no-keyword statements instead select ASC for 0 and DESC for
+            // every other value. Preserve that difference for unsupported sort values.
+            var order = string.IsNullOrEmpty(keyword)
+                ? sortType == 0 ? " ORDER BY A.ItemPrice ASC" : " ORDER BY A.ItemPrice DESC"
+                : sortType switch
+                {
+                    0 => " ORDER BY A.ItemPrice ASC",
+                    1 => " ORDER BY A.ItemPrice DESC",
+                    _ => string.Empty
+                };
+            var sql = ItemSelect() + where + order + " LIMIT 5 OFFSET @offset";
             args.Add(("@offset", Math.Max(0, startIndex)));
             using var cmd = CreateCommand(db, null, sql, args.ToArray());
             using var reader = cmd.ExecuteReader();

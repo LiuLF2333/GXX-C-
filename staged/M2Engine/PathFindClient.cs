@@ -120,7 +120,7 @@ public class TPathMap
         Core.FindPath(startX, startY, stopX, stopY, PathWidth);
     }
 
-    public void Stop() => Core.Stop();
+    public virtual void Stop() => Core.Stop();
 }
 
 /// <summary>
@@ -204,32 +204,34 @@ public sealed class TLegendMap : TPathMap
 
         try
         {
-            using (operationCancellation.Token.Register(_legendCore.Stop))
+            await Task.Run(() =>
             {
-                await Task.Run(() =>
+                operationCancellation.Token.ThrowIfCancellationRequested();
+                lock (_operationGate)
                 {
                     operationCancellation.Token.ThrowIfCancellationRequested();
-                    lock (_operationGate)
+                    SetLiveConfig();
+                    PathWidth = pathSpace;
+                    _excludeMonster = excludeMonster;
+                    _searchState.Set(operationCancellation);
+                    // Only the operation that currently owns the shared LegendMap may
+                    // stop it. Registering before taking _operationGate lets a canceled
+                    // queued request terminate a different request already searching.
+                    using var cancellationRegistration = operationCancellation.Token.Register(_legendCore.Stop);
+                    try
                     {
                         operationCancellation.Token.ThrowIfCancellationRequested();
-                        SetLiveConfig();
-                        PathWidth = pathSpace;
-                        _excludeMonster = excludeMonster;
-                        _searchState.Set(operationCancellation);
-                        try
-                        {
-                            _legendCore.FindPath(startX, startY, stopX, stopY, pathSpace, excludeMonster);
-                            operationCancellation.Token.ThrowIfCancellationRequested();
-                        }
-                        finally
-                        {
-                            _searchState.Clear(operationCancellation);
-                            if (operationCancellation.IsCancellationRequested)
-                                _legendCore.Stop();
-                        }
+                        _legendCore.FindPath(startX, startY, stopX, stopY, pathSpace, excludeMonster);
+                        operationCancellation.Token.ThrowIfCancellationRequested();
                     }
-                }, operationCancellation.Token).ConfigureAwait(false);
-            }
+                    finally
+                    {
+                        _searchState.Clear(operationCancellation);
+                        if (operationCancellation.IsCancellationRequested)
+                            _legendCore.Stop();
+                    }
+                }
+            }, operationCancellation.Token).ConfigureAwait(false);
         }
         finally
         {
@@ -275,7 +277,7 @@ public sealed class TLegendMap : TPathMap
         }
     }
 
-    public new void Stop()
+    public override void Stop()
     {
         // StartFind is the cooperative cancellation flag checked by FillPathMap and
         // route reconstruction. Flip it before waiting for the operation lock, or the
