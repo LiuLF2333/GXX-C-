@@ -116,8 +116,9 @@ public sealed class TDropLimitItem
 
     public void Load()
     {
+        if (!_owner.DropLimitEnabled) return;
         Clear();
-        if (!_owner.DropLimitEnabled || _owner.Ini is null) return;
+        if (_owner.Ini is null) return;
         IsRecordLog = _owner.Ini.ReadBoolean(Name, "RecordLog", false);
         for (int i = 0; i <= 1000; i++)
         {
@@ -193,8 +194,24 @@ public sealed class TDropLimitItem
         return result;
     }
 
-    private static int ParseInt(string value) => int.TryParse(value, NumberStyles.Integer,
-        CultureInfo.CurrentCulture, out int result) ? result : 0;
+    private static int ParseInt(string value)
+    {
+        ReadOnlySpan<char> numeric = value.AsSpan().TrimStart();
+        int sign = 1;
+        int prefixLength = 0;
+        if (numeric.Length > 0 && numeric[0] is '+' or '-')
+        {
+            if (numeric[0] == '-') sign = -1;
+            prefixLength = 1;
+        }
+        if (prefixLength < numeric.Length && numeric[prefixLength] == '$' &&
+            int.TryParse(numeric[(prefixLength + 1)..], NumberStyles.AllowHexSpecifier,
+                CultureInfo.InvariantCulture, out int hex))
+        {
+            return sign < 0 ? unchecked(-hex) : hex;
+        }
+        return int.TryParse(value, NumberStyles.Integer, CultureInfo.CurrentCulture, out int result) ? result : 0;
+    }
 
     private static DateTime DecodeDateTime(int date, int time)
     {
@@ -308,8 +325,9 @@ public sealed class TDropLimitManager : IDisposable
             item.Clear();
             if (_ini is not null)
             {
-                try { _ini.ClearSection(item.Name); _ini.EraseSection(item.Name); _ini.UpdateFile(); }
-                catch (Exception e) { _runtime.WriteLogError($"DropLimit.Remove: {e.Message}"); }
+                _ini.ClearSection(item.Name);
+                _ini.EraseSection(item.Name);
+                _ini.UpdateFile();
             }
             return true;
         }
@@ -385,6 +403,7 @@ public sealed class TDropLimitManager : IDisposable
         lock (_gate)
         {
             _ini?.Dispose();
+            _ini = null;
             _ini = _runtime.OpenIni(Path.Combine(_runtime.ConfigDirectory, "DropLimitConfig.ini"));
             ClearUnsafe();
             foreach (string section in _ini.ReadSections())

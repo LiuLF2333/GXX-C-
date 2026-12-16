@@ -144,13 +144,8 @@ public sealed class SndaShopList : IDisposable
                 item.Memo1 + "|" + memo2, item.ItemCount.ToString(CultureInfo.InvariantCulture),
                 item.BulkBuy ? "1" : "0", item.BulkBuyCount.ToString(CultureInfo.InvariantCulture)));
         }
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
-            File.WriteAllLines(path, lines, _encoding);
-        }
-        catch (IOException) { /* source deliberately swallows save errors */ }
-        catch (UnauthorizedAccessException) { /* source deliberately swallows save errors */ }
+        try { File.WriteAllLines(path, lines, _encoding); }
+        catch (Exception) { /* Delphi's bare except suppresses every save-file exception. */ }
     }
 
     public void LoadFromFile()
@@ -160,9 +155,9 @@ public sealed class SndaShopList : IDisposable
         var path = ShopFilePath();
         if (!File.Exists(path)) return;
 
-        IEnumerable<string> lines;
-        try { lines = File.ReadLines(path, _encoding); }
-        catch (IOException) { return; }
+        // Delphi TStringList.LoadFromFile finishes reading before parsing any rows.
+        // Materialize here so a late read/decode failure cannot leave a partial list.
+        string[] lines = File.ReadAllLines(path, _encoding);
         foreach (var raw in lines)
         {
             if (string.IsNullOrEmpty(raw) || raw[0] == ';') continue;

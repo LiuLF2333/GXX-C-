@@ -331,7 +331,8 @@ public sealed class UserEngine : IDisposable
         SnapshotPlayers().Where(p => Same(p.MapName, mapName) && !p.IsGhost).ToArray();
 
     public int GetMapOfRangeHumanCount(string mapName, int x, int y, int range) =>
-        SnapshotPlayers().Count(p => !p.IsGhost && Same(p.MapName, mapName) && Math.Abs(p.X - x) < range && Math.Abs(p.Y - y) < range);
+        SnapshotPlayers().Count(p => !p.IsGhost && Same(p.MapName, mapName) &&
+            AbsInt32Unchecked(unchecked(p.X - x)) < range && AbsInt32Unchecked(unchecked(p.Y - y)) < range);
 
     public void Dispose()
     {
@@ -364,6 +365,10 @@ public sealed class UserEngine : IDisposable
 
     private static int Compare(string left, string right) =>
         StringComparer.OrdinalIgnoreCase.Compare(left, right);
+
+    // M2Server builds with overflow checking disabled. Delphi Abs(Int32.MinValue)
+    // therefore retains the negative bit pattern instead of raising an exception.
+    private static int AbsInt32Unchecked(int value) => value == int.MinValue ? int.MinValue : Math.Abs(value);
 }
 
 /// <summary>

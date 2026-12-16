@@ -21,6 +21,7 @@ if (unseparated == Path.Combine("Envir", SndaShopFilePathPolicy.FileName))
     throw new InvalidOperationException("The Delphi concatenation behavior must remain distinguishable from Path.Combine.");
 
 var tempRoot = Path.Combine(Path.GetTempPath(), "sndashop-path-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(tempRoot);
 var trailingSeparatorDirectory = tempRoot + Path.DirectorySeparatorChar;
 var unseparatedProductionPath = tempRoot + SndaShopFilePathPolicy.FileName;
 try

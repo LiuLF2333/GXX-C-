@@ -8,6 +8,7 @@ int codePage = checked((int)NativeAcp.GetACP());
 Encoding expectedEncoding = Encoding.GetEncoding(codePage,
     EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
 string root = Path.Combine(Path.GetTempPath(), "snda-acp-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
 string directory = root + Path.DirectorySeparatorChar;
 string path = directory + SndaShopFilePathPolicy.FileName;
 try

@@ -217,7 +217,7 @@ public sealed class TItemUnit
         bool attackDamage = index is 1 or 7 or 8 or 10 or 22;
         int max = _settings.NewAbilityMaxLimit(where, attackDamage);
         int value = GetRandomRange(max, _settings.NewAbilityValueRate(where));
-        item.NewValues[index] = (ushort)Cap(value + 1, max);
+        item.NewValues[index] = unchecked((ushort)Cap(unchecked(value + 1), max));
     }
 
     public void UnknowHelmet(ItemUpgradeData item) => RandomUpgradeMystery(item, "nUnknowHelMet", MysteryKind.Helmet);
@@ -296,11 +296,11 @@ public sealed class TItemUnit
                 int mac2 = standard.Mac2;
                 if (item.Values[6] > 0)
                 {
-                    if (mac2 == 0) mac2 = Math.Min(10 + item.Values[6], maxValue);
+                    if (mac2 == 0) mac2 = AddUnsignedCapped(10, item.Values[6], maxValue);
                     else if (mac2 < 10)
                     {
-                        mac2 -= item.Values[6];
-                        if (mac2 < 0) mac2 = Math.Min(10 + Math.Abs(mac2), maxValue);
+                        mac2 = unchecked(mac2 - item.Values[6]);
+                        if (mac2 < 0) mac2 = AddUnsignedCapped(10, unchecked(-mac2), maxValue);
                     }
                     else mac2 = AddUnsignedCapped(mac2, item.Values[6], maxValue);
                 }

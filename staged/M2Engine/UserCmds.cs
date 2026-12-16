@@ -76,8 +76,6 @@ public sealed class TUserCmds
 
     public void SaveToFile(string fileName)
     {
-        string? directory = Path.GetDirectoryName(Path.GetFullPath(fileName));
-        if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
         using var writer = new StreamWriter(fileName, append: false, _encoding);
         writer.NewLine = "\r\n";
         foreach (UserCommand command in _commands)
