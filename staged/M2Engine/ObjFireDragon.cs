@@ -104,32 +104,36 @@ public sealed class TFireDragon : FireDragonActor
                     hasVisibleTarget: () => CheckAttackTarget(ViewRange), getTickCount: Host.GetTickCount,
                     previousLightTick: LightTick, assignLightTick: tick => LightTick = tick))
             {
-                var selectedGuardOrdinal = Host.NextRandom(6);
-                var guardOrdinal = 0;
-
-                foreach (var candidate in Host.GetMonsterObjects())
+                var guards = Host.GetMonsterObjects();
+                if (guards.Count > 0)
                 {
-                    if (candidate is not TFireDragonGuard guard || !ReferenceEquals(guard.Map, Map))
-                        continue;
+                    var selectedGuardOrdinal = Host.NextRandom(6);
+                    var guardOrdinal = 0;
 
-                    // The source stops if the previous six-guard light sequence was not consumed.
-                    if (guard.IsLight || guard.CanAttack)
-                        break;
-
-                    if (guardOrdinal == selectedGuardOrdinal)
+                    foreach (var candidate in guards)
                     {
-                        guard.CanAttack = true;
-                        guard.LightDuration = 3_000;
-                        guard.SendActorReferenceMessage(FireDragonMessages.FlyAxe, 1, guard.X, guard.Y,
-                            guard, string.Empty);
-                    }
+                        if (candidate is not TFireDragonGuard guard || !ReferenceEquals(guard.Map, Map))
+                            continue;
 
-                    // The original simultaneous-lighting message is commented out.
-                    guard.IsLight = true;
-                    guard.SearchEnemyTick = Host.GetTickCount();
-                    guardOrdinal++;
-                    if (guardOrdinal >= 6)
-                        break;
+                        // The source stops if the previous six-guard light sequence was not consumed.
+                        if (guard.IsLight || guard.CanAttack)
+                            break;
+
+                        if (guardOrdinal == selectedGuardOrdinal)
+                        {
+                            guard.CanAttack = true;
+                            guard.LightDuration = 3_000;
+                            guard.SendActorReferenceMessage(FireDragonMessages.FlyAxe, 1, guard.X, guard.Y,
+                                guard, string.Empty);
+                        }
+
+                        // The original simultaneous-lighting message is commented out.
+                        guard.IsLight = true;
+                        guard.SearchEnemyTick = Host.GetTickCount();
+                        guardOrdinal++;
+                        if (guardOrdinal >= 6)
+                            break;
+                    }
                 }
             }
 

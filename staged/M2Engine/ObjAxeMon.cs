@@ -255,11 +255,16 @@ public static class AxeMonsterBehavior
     /// <summary>Port of M2Share.GetNextDirection(sX,sY,dx,dy).</summary>
     public static byte GetNextDirection(int sourceX, int sourceY, int targetX, int targetY)
     {
-        var flagX = Math.Sign(targetX - sourceX);
-        var flagY = Math.Sign(targetY - sourceY);
-        if (Math.Abs(sourceY - targetY) > 2 && sourceX >= targetX - 1 && sourceX <= targetX + 1)
+        // M2Server.cfg disables Delphi overflow and range checks. Its Integer
+        // arithmetic therefore wraps at 32 bits, including subtraction,
+        // Abs(int.MinValue), and the target +/- 1 bounds below.
+        var flagX = sourceX < targetX ? 1 : sourceX == targetX ? 0 : -1;
+        var flagY = sourceY < targetY ? 1 : sourceY == targetY ? 0 : -1;
+        if (AbsUnchecked(unchecked(sourceY - targetY)) > 2 &&
+            sourceX >= unchecked(targetX - 1) && sourceX <= unchecked(targetX + 1))
             flagX = 0;
-        if (Math.Abs(sourceX - targetX) > 2 && sourceY > targetY - 1 && sourceY <= targetY + 1)
+        if (AbsUnchecked(unchecked(sourceX - targetX)) > 2 &&
+            sourceY > unchecked(targetY - 1) && sourceY <= unchecked(targetY + 1))
             flagY = 0;
 
         return (flagX, flagY) switch
@@ -275,4 +280,7 @@ public static class AxeMonsterBehavior
             _ => 4        // DR_DOWN default
         };
     }
+
+    private static int AbsUnchecked(int value) =>
+        value == int.MinValue ? int.MinValue : Math.Abs(value);
 }

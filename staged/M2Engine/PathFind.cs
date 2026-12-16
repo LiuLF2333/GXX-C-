@@ -355,9 +355,12 @@ public sealed class TFindPath : TPathMap, IDisposable
 
     public void Stop()
     {
-        StartFind = false;
-        BeginX = BeginY = EndX = EndY = -1;
-        PathMapArray = null;
+        lock (this)
+        {
+            StartFind = false;
+            BeginX = BeginY = EndX = EndY = -1;
+            PathMapArray = null;
+        }
     }
 
     public PathPoint[]? FindPath1(IPathEnvironment? environment, int startX, int startY, int stopX, int stopY, bool run, bool flag, bool minRange = true)

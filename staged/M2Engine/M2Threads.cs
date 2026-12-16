@@ -158,21 +158,23 @@ public sealed class TM2RunThread : IDisposable
         {
             int result = 0;
             long timeSpan = 0;
-            long now = Environment.TickCount64;
-            long cpuNow = _runtime.GetThreadCpuTime100Nanoseconds(Volatile.Read(ref _nativeThreadId));
             lock (_stateLock)
             {
                 if (_startByThread > 0 && _cpuPreviousByThread > 0)
                 {
-                    timeSpan = now - _startByThread;
+                    // timeGetTime in the Delphi source returns a 32-bit tick
+                    // value. Widen before subtracting from the Int64 baseline,
+                    // preserving the negative elapsed time at DWORD rollover.
+                    timeSpan = (long)_runtime.GetTickCount32() - _startByThread;
+                    long cpuNow = _runtime.GetThreadCpuTime100Nanoseconds(Volatile.Read(ref _nativeThreadId));
                     long dtThread = cpuNow - _cpuPreviousByThread;
                     if (timeSpan >= 700 && dtThread > 0)
                         result = (int)Math.Round(((dtThread / (double)timeSpan) / 100d) / 2d);
                 }
 
                 if (timeSpan <= 0 || timeSpan >= 700)
-                    _startByThread = now;
-                _cpuPreviousByThread = cpuNow;
+                    _startByThread = _runtime.GetTickCount32();
+                _cpuPreviousByThread = _runtime.GetThreadCpuTime100Nanoseconds(Volatile.Read(ref _nativeThreadId));
             }
             return result;
         }

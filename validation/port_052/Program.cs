@@ -97,6 +97,20 @@ var decodedOddEi = EnvirMapDecoder.Decode(oddEiCells);
 Equal(MapFileFormat.EiMap, decodedOddEi.Format, "odd-cell EI format");
 Equal((byte)1, decodedOddEi.GetCellFlag(1, 0), "odd-cell EI source seek behavior");
 
+// EI maps use a dynamic source buffer, not the fixed one-million-cell arrays.
+const int largeEiWidth = 1001;
+const int largeEiHeight = 1000;
+var largeEiCellCount = largeEiWidth * largeEiHeight;
+var largeEiTileBytes = largeEiCellCount / 4 * 3;
+var largeEi = new byte[28 + largeEiTileBytes + largeEiCellCount * 14];
+BinaryPrimitives.WriteUInt16LittleEndian(largeEi.AsSpan(22), largeEiWidth);
+BinaryPrimitives.WriteUInt16LittleEndian(largeEi.AsSpan(24), largeEiHeight);
+var largeEiPayload = 28 + largeEiTileBytes;
+largeEi[largeEiPayload + (largeEiCellCount - 1) * 14] = 1;
+var decodedLargeEi = EnvirMapDecoder.Decode(largeEi);
+Equal(MapFileFormat.EiMap, decodedLargeEi.Format, "large EI format");
+Equal((byte)0, decodedLargeEi.GetCellFlag(largeEiWidth - 1, largeEiHeight - 1), "large EI final cell");
+
 var truncated = LegacyHeader(1, 1);
 try
 {
@@ -107,11 +121,20 @@ catch (InvalidDataException)
 {
 }
 
-var badDimensions = LegacyHeader(1001, 1);
+var elongated = new byte[52 + 1001 * 2 * 12];
+LegacyHeader(1001, 2).CopyTo(elongated, 0);
+var lastCell = 52 + ((1000 * 2) + 1) * 12;
+BinaryPrimitives.WriteUInt16LittleEndian(elongated.AsSpan(lastCell + 4), 0x8000);
+var decodedElongated = EnvirMapDecoder.Decode(elongated);
+Equal(1001, decodedElongated.Width, "elongated map width");
+Equal(2, decodedElongated.Height, "elongated map height");
+Equal((byte)2, decodedElongated.GetCellFlag(1000, 1), "elongated map final cell");
+
+var badDimensions = LegacyHeader(1001, 1000);
 try
 {
     EnvirMapDecoder.Decode(badDimensions);
-    throw new InvalidOperationException("oversized map should throw");
+    throw new InvalidOperationException("map over one million cells should throw");
 }
 catch (InvalidDataException)
 {

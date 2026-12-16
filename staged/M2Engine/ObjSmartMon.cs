@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -145,9 +146,9 @@ public sealed class TCopyMonAbilityRules
             return baseAbility;
 
         TCopyMonAbilitySlice source = masterEffectiveAbility ?? baseAbility;
-        // Preserve the Delphi expression order: Round(value / 100 * percent).
-        // Precomputing percent / 100 can round a halfway value down in binary
-        // floating point (e.g. 50 / 100 * 203 is exactly 101.5).
+        // Model the Win32 Extended division and multiplication separately before
+        // Delphi's final nearest-even Round. Binary64 can move halfway values across
+        // the tie, and exact rational arithmetic alone would miss x87 intermediate rounding.
         baseAbility.AC1 = ScaleInherited(source.AC1, InheritedPercent);
         baseAbility.AC2 = ScaleInherited(source.AC2, InheritedPercent);
         baseAbility.MAC1 = ScaleInherited(source.MAC1, InheritedPercent);
@@ -164,19 +165,99 @@ public sealed class TCopyMonAbilityRules
     }
 
     private static int ScaleInherited(int value, int percent)
-        => unchecked((int)RoundToInt64(value / 100.0 * percent));
+        => unchecked((int)RoundWin32ExtendedScale(value, percent));
 
     private static long ScaleInherited(uint value, int percent)
-        => RoundToInt64(value / 100.0 * percent);
+        => RoundWin32ExtendedScale(value, percent);
 
-    private static int RoundToInt32(double value)
-        => unchecked((int)RoundToInt64(value));
-
-    private static long RoundToInt64(double value)
+    // Win32 Delphi evaluates these real-valued operations as 80-bit Extended values.
+    // Keep the division and multiplication as separate rounded steps, then perform
+    // Round's final ties-to-even conversion to Int64.
+    private static long RoundWin32ExtendedScale(BigInteger value, int percent)
     {
-        if (double.IsNaN(value) || double.IsInfinity(value) ||
-            value < long.MinValue || value > long.MaxValue)
-            throw new OverflowException("Ability percentage is outside Delphi Int64 Round range.");
-        return checked((long)Math.Round(value, MidpointRounding.ToEven));
+        Binary80Value divided = Binary80Value.FromRational(value, 100);
+        Binary80Value scaled = divided.Multiply(percent);
+        return scaled.RoundToInt64();
+    }
+
+    private readonly record struct Binary80Value(bool Negative, ulong Significand, int Exponent)
+    {
+        public static Binary80Value FromRational(BigInteger numerator, BigInteger denominator)
+        {
+            if (denominator <= BigInteger.Zero)
+                throw new ArgumentOutOfRangeException(nameof(denominator));
+            if (numerator.IsZero)
+                return new Binary80Value(false, 0, 0);
+
+            bool negative = numerator.Sign < 0;
+            BigInteger magnitude = BigInteger.Abs(numerator);
+            int binaryExponent = checked((int)(magnitude.GetBitLength() - denominator.GetBitLength()));
+            if (CompareRatioToPowerOfTwo(magnitude, denominator, binaryExponent) < 0)
+                binaryExponent--;
+
+            int unitExponent = binaryExponent - 63;
+            BigInteger scaledNumerator = magnitude;
+            BigInteger scaledDenominator = denominator;
+            if (unitExponent >= 0)
+                scaledDenominator <<= unitExponent;
+            else
+                scaledNumerator <<= -unitExponent;
+
+            BigInteger significand = RoundPositiveRatioToEven(scaledNumerator, scaledDenominator);
+            if (significand == (BigInteger.One << 64))
+            {
+                significand >>= 1;
+                unitExponent++;
+            }
+
+            return new Binary80Value(negative, checked((ulong)significand), unitExponent);
+        }
+
+        public Binary80Value Multiply(int integer)
+        {
+            if (Significand == 0 || integer == 0)
+                return new Binary80Value(false, 0, 0);
+
+            BigInteger numerator = (BigInteger)Significand * BigInteger.Abs((long)integer);
+            BigInteger denominator = BigInteger.One;
+            if (Exponent >= 0)
+                numerator <<= Exponent;
+            else
+                denominator <<= -Exponent;
+
+            Binary80Value product = FromRational(numerator, denominator);
+            return product with { Negative = Negative ^ (integer < 0) };
+        }
+
+        public long RoundToInt64()
+        {
+            if (Significand == 0)
+                return 0;
+
+            BigInteger magnitude = Significand;
+            if (Exponent >= 0)
+                magnitude <<= Exponent;
+            else
+                magnitude = RoundPositiveRatioToEven(magnitude, BigInteger.One << -Exponent);
+
+            BigInteger rounded = Negative ? -magnitude : magnitude;
+            if (rounded < long.MinValue || rounded > long.MaxValue)
+                throw new OverflowException("Ability percentage is outside Delphi Int64 Round range.");
+            return (long)rounded;
+        }
+    }
+
+    private static int CompareRatioToPowerOfTwo(BigInteger numerator, BigInteger denominator, int exponent)
+        => exponent >= 0
+            ? numerator.CompareTo(denominator << exponent)
+            : (numerator << -exponent).CompareTo(denominator);
+
+    private static BigInteger RoundPositiveRatioToEven(BigInteger numerator, BigInteger denominator)
+    {
+        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
+        int midpointComparison = (remainder * 2).CompareTo(denominator);
+        if (midpointComparison > 0 || (midpointComparison == 0 && !quotient.IsEven))
+            quotient++;
+        return quotient;
     }
 }

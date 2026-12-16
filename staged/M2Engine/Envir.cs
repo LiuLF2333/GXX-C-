@@ -65,7 +65,7 @@ public static class EnvirMapDecoder
     private const int ReturnUnitSize = 36;
     private const int EnUnitSize = 15;
     private const int EiUnitSize = 14;
-    private const int MaxDimension = 1000;
+    private const int MaxCellCount = 1_000_000;
     private static readonly byte[] NewMapTitle = Encoding.ASCII.GetBytes("Map 2010 Ver 1.0");
 
     public static DecodedMapFile Decode(ReadOnlySpan<byte> data)
@@ -110,15 +110,21 @@ public static class EnvirMapDecoder
 
         width = ReadUInt16(data, 22);
         height = ReadUInt16(data, 24);
-        ValidateDimensions(width, height);
-        var cellCount = checked(width * height);
-        var validatedTileBytes = checked(cellCount * EiMapTileInfoSize / 4);
+        var eiCellCount = (long)width * height;
+        var validatedTileBytes = eiCellCount * EiMapTileInfoSize / 4;
+        var expectedLength = EiMapHeaderSize + validatedTileBytes + eiCellCount * EiUnitSize;
+        // Delphi's EI path allocates a byte-sized nMapSize and then reads from an
+        // integer-offset file. Keep its representable-length boundary without
+        // applying the fixed one-million-entry cap used by the other map records.
+        if (width <= 0 || height <= 0 || expectedLength > int.MaxValue)
+            throw new InvalidDataException($"Invalid EI map dimensions {width}x{height}.");
+
+        var cellCount = checked((int)eiCellCount);
         // Preserve the source's slightly different seek calculation in LoadEIMapData.
         var loadTileBytes = checked(cellCount / 4 * EiMapTileInfoSize);
         payloadOffset = checked(EiMapHeaderSize + loadTileBytes);
-        var expectedLength = checked(EiMapHeaderSize + validatedTileBytes + cellCount * EiUnitSize);
         // Delphi uses this exact length test to distinguish EI maps from ordinary maps.
-        return data.Length == expectedLength;
+        return data.Length == (int)expectedLength;
     }
 
     private static bool IsEnMapHeader(ReadOnlySpan<byte> data)
@@ -131,7 +137,8 @@ public static class EnvirMapDecoder
     private static DecodedMapFile DecodeUnits(ReadOnlySpan<byte> data, MapFileFormat format,
         int width, int height, int payloadOffset, int unitSize, bool isEnMap, bool isEiMap)
     {
-        ValidateDimensions(width, height);
+        if (!isEiMap)
+            ValidateDimensions(width, height);
         var cellCount = checked(width * height);
         var payloadLength = checked(cellCount * unitSize);
         if (payloadOffset < 0 || data.Length - payloadOffset < payloadLength)
@@ -203,8 +210,9 @@ public static class EnvirMapDecoder
 
     private static void ValidateDimensions(int width, int height)
     {
-        // Envir.pas declares map buffers as a million-cell maximum.
-        if (width <= 0 || height <= 0 || width > MaxDimension || height > MaxDimension)
+        // Envir.pas declares fixed map-format buffers as a million-cell maximum.
+        // EI maps use a separately allocated buffer sized by their file header.
+        if (width <= 0 || height <= 0 || (long)width * height > MaxCellCount)
             throw new InvalidDataException($"Invalid map dimensions {width}x{height}.");
     }
 

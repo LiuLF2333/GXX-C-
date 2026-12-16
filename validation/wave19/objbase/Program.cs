@@ -15,6 +15,12 @@ Check(walkSource.Contains("TSmartObject(Self).m_nHideModeEx = 0", StringComparis
     "Delphi only cancels hiding when extended hide timestamp is zero");
 
 var runtime = new Runtime();
+var defaults = new TBaseObject(runtime);
+Check(defaults.Direction == TBaseObject.DirectionDown,
+    "constructor direction matches Delphi m_btDirection default");
+Check(defaults.Dc1 == 0 && defaults.Dc2 == 0,
+    "effective attack values start at zero like Delphi m_WAbil");
+
 var extended = new TBaseObject(runtime)
 {
     MapName = "test", X = 2, Y = 2, Direction = TBaseObject.DirectionRight,

@@ -213,8 +213,12 @@ public static class MoveGuardPatrolRules
 
     public static int MaxKeepCount(int currentX, int currentY, int targetX, int targetY)
     {
-        int distance = Math.Max(Math.Abs(currentX - targetX), Math.Abs(currentY - targetY));
+        int distanceX = AbsUnchecked(unchecked(currentX - targetX));
+        int distanceY = AbsUnchecked(unchecked(currentY - targetY));
+        int distance = Math.Max(distanceX, distanceY);
         // Delphi Round uses banker's rounding, as does Math.Round by default.
-        return checked(distance + (int)Math.Round(distance * 0.5, MidpointRounding.ToEven));
+        return unchecked(distance + (int)Math.Round(distance * 0.5, MidpointRounding.ToEven));
     }
+
+    private static int AbsUnchecked(int value) => value < 0 ? unchecked(-value) : value;
 }

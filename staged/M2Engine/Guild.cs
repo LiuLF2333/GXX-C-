@@ -574,11 +574,22 @@ public sealed class Guild
         if (newRanks.Count == 0 || newRanks[0].RankNumber != 1) return -2;
         if (newRanks[0].RankName.Length == 0) return -3;
         if (newRanks.Any(r => _runtime.IsRankNameFiltered(r.RankName))) return -100;
-        var chiefs = newRanks.Where(r => r.RankNumber == 1).ToArray();
-        if (chiefs.Sum(r => r.Members.Count) > 2) return -4;
-        if (chiefs.Length > 1) return -7;
-        if (!_runtime.IsNewGuildSystemEnabled && chiefs[0].Members.Count <= 2 &&
-            chiefs[0].Members.All(m => _runtime.FindPlayer(m.Name) is null)) return -5;
+        var firstRank = newRanks[0];
+        if (firstRank.Members.Count > 2) return -4;
+        if (!_runtime.IsNewGuildSystemEnabled && firstRank.Members.Count <= 2)
+        {
+            // Delphi initializes the remaining-chief count from the first rank,
+            // then decrements once and stops at the first offline member. This
+            // only rejects a single-member chief rank whose first member is offline.
+            var remainingChiefs = firstRank.Members.Count;
+            foreach (var member in firstRank.Members)
+            {
+                if (_runtime.FindPlayer(member.Name) is not null) continue;
+                remainingChiefs--;
+                break;
+            }
+            if (remainingChiefs <= 0) return -5;
+        }
         var oldNames = Ranks.SelectMany(r => r.Members).Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         var newNames = newRanks.SelectMany(r => r.Members).Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
         if (!oldNames.IsSubsetOf(newNames) || !newNames.IsSubsetOf(oldNames)) return -6;

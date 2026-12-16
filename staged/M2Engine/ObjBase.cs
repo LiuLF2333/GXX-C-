@@ -41,7 +41,7 @@ public partial class TBaseObject
     public string CharacterName { get; set; } = string.Empty;
     public int X { get; set; }
     public int Y { get; set; }
-    public byte Direction { get; set; }
+    public byte Direction { get; set; } = DirectionDown;
     public byte Race { get; set; }
     public int Permission { get; set; }
     public int Luck { get; set; }

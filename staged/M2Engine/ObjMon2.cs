@@ -292,8 +292,8 @@ public class TStickMonster
                 if (target is null || Math.Abs(target.Position.X - State.Position.X) > State.AttackRangeY ||
                     Math.Abs(target.Position.Y - State.Position.Y) > State.AttackRangeY)
                     Hide();
-                else if (AttackTarget())
-                    Runtime.BaseRun(State);
+                else
+                    AttackTarget();
             }
         }
         Runtime.BaseRun(State);
