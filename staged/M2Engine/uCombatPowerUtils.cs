@@ -394,7 +394,7 @@ public sealed class CombatPowerRuntime
                     continue;
                 var power = player.Job == 1 ? variable.Value1 : player.Job == 2 ? variable.Value2 : variable.Value0;
                 if (power != 0)
-                    score = unchecked(score + (long)value * power);
+                    score = unchecked(score + DelphiIntegerProduct(value, power));
             }
         }
         finally { Variables.Unlock(); }
@@ -465,13 +465,13 @@ public sealed class CombatPowerRuntime
         {
             string digits = value[1..];
             if (digits.Length == 0 || !uint.TryParse(digits, NumberStyles.AllowHexSpecifier,
-                    CultureInfo.InvariantCulture, out uint raw) || (negative && raw > 0x80000000U))
+                    CultureInfo.InvariantCulture, out uint raw))
             {
                 result = 0;
                 return false;
             }
             result = negative
-                ? raw == 0x80000000U ? int.MinValue : -(int)raw
+                ? raw == 0x80000000U ? int.MinValue : unchecked(-(int)raw)
                 : unchecked((int)raw);
             return true;
         }

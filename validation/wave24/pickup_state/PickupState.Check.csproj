@@ -13,6 +13,9 @@
     <Compile Include="Program.cs" />
     <Compile Include="../../../staged/M2Engine/RecoveredSlices/BaseObjectPickupState.cs" Link="BaseObjectPickupState.cs" />
     <Compile Include="../../../staged/M2Engine/ItemEvent.cs" Link="ItemEvent.cs" />
+    <Compile Include="../../../staged/M2Engine/ObjBase.cs" Link="ObjBase.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/BaseObjectLegacyState.cs" Link="BaseObjectLegacyState.cs" />
+    <Compile Include="../../wave37/003/FirstPartyActorCompileTypes.cs" Link="FirstPartyActorCompileTypes.cs" />
     <None Include="../../../staged/M2Engine/RecoveredSlices/BaseObjectPickupState.cs" Link="BaseObjectPickupState.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../staged/M2Engine/ObjBase.cs" Link="ObjBase.cs" CopyToOutputDirectory="PreserveNewest" />

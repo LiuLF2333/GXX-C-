@@ -259,7 +259,7 @@ public sealed class GeneralConfigForm : Form
         bde.Location = new Point(10, 22);
         sqlite.Location = new Point(10, 53);
         AddTextAt(database, "DBName", "BDE 名称", 160, 17, 390, "HeroDB");
-        AddTextAt(database, "SqliteDBName", "SQLite 文件", 160, 50, 390, @"D:\MirServer\Mud2\DB\GxxM2.db");
+        AddTextAt(database, "SqliteDBName", "SQLite 文件", 160, 50, 390, "HeroDB");
 
         var test = AddGroup(page, "测试服务器参数", 315, 8, 313, 112);
         test.Visible = false; // GroupBox5.Visible is False in GeneralConfig.dfm.

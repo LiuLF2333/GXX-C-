@@ -179,8 +179,10 @@ public sealed class ItemEffects : IDisposable
             fields[column] = line[start..cursor];
         }
 
-        // The final call to GetValidStr3 places all unconsumed text in EffectDesc.
-        while (cursor < line.Length && (line[cursor] == ' ' || line[cursor] == '\t'))
+        // The final GetValidStr3 call returns the text after the first delimiter
+        // following the last token. Preserve any additional leading delimiters in
+        // EffectDesc, as the Delphi call does.
+        if (cursor < line.Length)
             cursor++;
         fields[count] = line[cursor..];
         return fields;

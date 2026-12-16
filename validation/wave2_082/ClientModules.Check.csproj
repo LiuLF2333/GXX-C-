@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\staged\M2Engine\Forms\ClientModules.cs" />
+    <Compile Include="..\..\staged\M2Engine\RecoveredSlices\Wave9_033_ClientModulesTextPolicy.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 </Project>

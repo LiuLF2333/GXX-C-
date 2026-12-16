@@ -64,18 +64,10 @@ public sealed class NpcCommandRuntime
             }
 
             ProcessParameters(command, context.PlayObject);
-            try
-            {
-                if (command.CommandCode is > 0 and < MaxNpcCommandCode && _conditionCommands[command.CommandCode] is { } handler)
-                    result = handler(context);
-                else if (_host.HasPluginManager)
-                    result = _host.HookCondition(context);
-            }
-            catch (Exception ex)
-            {
-                _host.LogScriptException("Condition", ex, npc, command);
-                throw;
-            }
+            if (command.CommandCode is > 0 and < MaxNpcCommandCode && _conditionCommands[command.CommandCode] is { } handler)
+                result = InvokeConditionHandler(handler, context, npc, command);
+            else if (_host.HasPluginManager)
+                result = _host.HookCondition(context);
 
             if (command.Negate)
                 result = !result;
@@ -101,25 +93,17 @@ public sealed class NpcCommandRuntime
 
             ProcessParameters(command, context.PlayObject);
             bool result = false;
-            try
-            {
-                Func<NpcCommandContext, bool>? handler = command.CommandCode is > 0 and < MaxNpcCommandCode
-                    ? _conditionCommands[command.CommandCode]
-                    : null;
-                result = RecoveredSlices.Wave9_099_NpcConditionDispatchPolicy.Dispatch(
-                    command.CommandCode,
-                    MaxNpcCommandCode,
-                    handlerAssigned: handler is not null,
-                    pluginAvailable: _host.HasPluginManager,
-                    currentResult: result,
-                    handler: handler is null ? null : () => handler(context),
-                    pluginHook: () => _host.HookCondition(context));
-            }
-            catch (Exception ex)
-            {
-                _host.LogScriptException("Condition", ex, npc, command);
-                throw;
-            }
+            Func<NpcCommandContext, bool>? handler = command.CommandCode is > 0 and < MaxNpcCommandCode
+                ? _conditionCommands[command.CommandCode]
+                : null;
+            result = RecoveredSlices.Wave9_099_NpcConditionDispatchPolicy.Dispatch(
+                command.CommandCode,
+                MaxNpcCommandCode,
+                handlerAssigned: handler is not null,
+                pluginAvailable: _host.HasPluginManager,
+                currentResult: result,
+                handler: handler is null ? null : () => InvokeConditionHandler(handler, context, npc, command),
+                pluginHook: () => _host.HookCondition(context));
 
             if (command.Negate)
                 result = !result;
@@ -188,7 +172,8 @@ public sealed class NpcCommandRuntime
                     // whole action list while the loop is running.
                     bool ignoredBreak;
                     bool breakWhile;
-                    InvokeAction(command, whileContext, ref sendNpcSay, out ignoredBreak, out breakWhile, npc, label);
+                    InvokeAction(command, whileContext, ref sendNpcSay, out ignoredBreak, out breakWhile, npc, label,
+                        logHandlerExceptions: false);
                     if (breakWhile)
                     {
                         index = whileEnd;
@@ -265,6 +250,20 @@ public sealed class NpcCommandRuntime
         return new NpcCommandContext(npc, user, baseObject, playObject, command);
     }
 
+    private bool InvokeConditionHandler(Func<NpcCommandContext, bool> handler, NpcCommandContext context,
+        object npc, NpcCommandInfo command)
+    {
+        try
+        {
+            return handler(context);
+        }
+        catch (Exception ex)
+        {
+            _host.LogScriptException("Condition", ex, npc, command);
+            throw;
+        }
+    }
+
     private void ProcessParameters(NpcCommandInfo command, object playObject)
     {
         for (int i = 0; i < command.Parameters.Length; i++)
@@ -285,35 +284,42 @@ public sealed class NpcCommandRuntime
     }
 
     private void InvokeAction(NpcCommandInfo command, NpcCommandContext context, ref bool sendNpcSay,
-        out bool breakFlag, out bool breakWhile, object npc, string label)
+        out bool breakFlag, out bool breakWhile, object npc, string label, bool logHandlerExceptions = true)
     {
         ActionControl control = new(sendNpcSay, false);
-        try
+        if (command.CommandCode is > 0 and < MaxNpcCommandCode && _actionCommands[command.CommandCode] is { } handler)
         {
-            if (command.CommandCode is > 0 and < MaxNpcCommandCode && _actionCommands[command.CommandCode] is { } handler)
+            if (logHandlerExceptions)
             {
-                handler(context, control);
-                sendNpcSay = control.SendNpcSay;
-                breakFlag = control.Break;
-                breakWhile = control.BreakWhile;
-            }
-            else if (_host.HasPluginManager)
-            {
-                _host.HookAction(context, control);
-                sendNpcSay = control.SendNpcSay;
-                breakFlag = control.Break;
-                breakWhile = control.BreakWhile;
+                try
+                {
+                    handler(context, control);
+                }
+                catch (Exception ex)
+                {
+                    _host.LogScriptException("Action", ex, npc, command, label);
+                    throw;
+                }
             }
             else
             {
-                breakFlag = false;
-                breakWhile = false;
+                handler(context, control);
             }
+            sendNpcSay = control.SendNpcSay;
+            breakFlag = control.Break;
+            breakWhile = control.BreakWhile;
         }
-        catch (Exception ex)
+        else if (_host.HasPluginManager)
         {
-            _host.LogScriptException("Action", ex, npc, command, label);
-            throw;
+            _host.HookAction(context, control);
+            sendNpcSay = control.SendNpcSay;
+            breakFlag = control.Break;
+            breakWhile = control.BreakWhile;
+        }
+        else
+        {
+            breakFlag = false;
+            breakWhile = false;
         }
     }
 

@@ -28,10 +28,10 @@ Check(filters.Count == 8 && filters.RecordCount == 8, "load appends valid rows a
 Check(filters[2].Msg == "bad" && filters[2].Replace == "new", "load retains duplicate keys and parses first two tab fields");
 Check(filters[3].Msg == "x" && filters[3].Replace == string.Empty, "load accepts empty replacement");
 Check(filters[4].Msg == "blank" && filters[4].Replace == "ignored", "GetValidStr3 skips leading tabs");
-Check(filters[5].Msg == string.Empty && filters[5].Replace == string.Empty,
-    "GetValidStr3 removes a field consisting only of leading delimiters");
-Check(filters[6].Msg == "word" && filters[6].Replace == string.Empty,
-    "GetValidStr3 removes an all-delimiter replacement field");
+Check(filters[5].Msg == "\t\t" && filters[5].Replace == string.Empty,
+    "GetValidStr3 preserves a field consisting only of delimiters");
+Check(filters[6].Msg == "word" && filters[6].Replace == "\t",
+    "GetValidStr3 preserves an all-delimiter replacement suffix");
 Check(filters[7].Msg == "leading" && filters[7].Replace == "value",
     "GetValidStr3 skips a run of leading delimiters before the first token");
 

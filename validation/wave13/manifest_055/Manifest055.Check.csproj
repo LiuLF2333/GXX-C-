@@ -13,6 +13,9 @@
     <Compile Include="../../../staged/M2Engine/ItemDropLimit.cs" Link="ItemDropLimit.cs" />
     <Compile Include="../../../staged/M2Engine/ItemEffects.cs" Link="ItemEffects.cs" />
     <Compile Include="../../../staged/M2Engine/ItemEvent.cs" Link="ItemEvent.cs" />
+    <Compile Include="../../../staged/M2Engine/ObjBase.cs" Link="ObjBase.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/BaseObjectLegacyState.cs" Link="BaseObjectLegacyState.cs" />
+    <Compile Include="../../wave37/003/FirstPartyActorCompileTypes.cs" Link="FirstPartyActorCompileTypes.cs" />
     <Compile Include="../../../staged/M2Engine/ItemRules.cs" Link="ItemRules.cs" />
     <Compile Include="../../../staged/M2Engine/ItmUnit.cs" Link="ItmUnit.cs" />
     <Compile Include="../../../staged/M2Engine/RecoveredSlices/Wave6ItemEffectsSaveFailurePolicy.cs" Link="Wave6ItemEffectsSaveFailurePolicy.cs" />

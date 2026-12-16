@@ -141,6 +141,12 @@ public sealed class FireDragonMonster : FireDragonActor
     public uint AttackTick { get; set; }
     public uint LightTick { get; set; }
 
+    private static int DelphiAbsDifference(int left, int right)
+    {
+        int difference = unchecked(left - right);
+        return difference < 0 ? unchecked(-difference) : difference;
+    }
+
     public override void RecalculateAbilities()
     {
         base.RecalculateAbilities();
@@ -157,7 +163,7 @@ public sealed class FireDragonMonster : FireDragonActor
             var target = visible?.BaseObject;
             if (target is null || target.IsDead || !Host.IsProperTarget(this, target))
                 continue;
-            if (Math.Abs(X - target.X) <= range && Math.Abs(Y - target.Y) <= range)
+            if (DelphiAbsDifference(X, target.X) <= range && DelphiAbsDifference(Y, target.Y) <= range)
                 return true;
         }
         return false;
@@ -245,7 +251,7 @@ public sealed class FireDragonMonster : FireDragonActor
                         var target = visible?.BaseObject;
                         if (target is null || target.IsDead || !Host.IsProperTarget(this, target))
                             continue;
-                        if (Math.Abs(X - target.X) > ViewRange || Math.Abs(Y - target.Y) > ViewRange)
+                        if (DelphiAbsDifference(X, target.X) > ViewRange || DelphiAbsDifference(Y, target.Y) > ViewRange)
                             continue;
 
                         TargetFocusTick = Host.GetTickCount();

@@ -106,12 +106,24 @@ public static class RobotAutoRun
         bool hasRobotNpc,
         bool hasEnvironment,
         out bool shouldJump)
+        => EvaluateCore(info, () => currentTick, localNow, delphiDayOfWeek, hasRobotNpc, hasEnvironment,
+            out shouldJump);
+
+    private static RobotAutoRunInfo EvaluateCore(
+        RobotAutoRunInfo info,
+        Func<uint> sampleTick,
+        DateTime localNow,
+        int delphiDayOfWeek,
+        bool hasRobotNpc,
+        bool hasEnvironment,
+        out bool shouldJump)
     {
         ArgumentNullException.ThrowIfNull(info);
+        ArgumentNullException.ThrowIfNull(sampleTick);
         shouldJump = false;
         if (!hasRobotNpc || !hasEnvironment || info.RunCommand != RobotAutoRunCommands.NpcLabelJumpId) return info;
 
-        uint elapsed = unchecked(currentTick - info.RunTick);
+        uint elapsed = unchecked(sampleTick() - info.RunTick);
         if (elapsed <= info.RunTimeLength) return info;
 
         switch (info.Method)
@@ -129,10 +141,13 @@ public static class RobotAutoRun
                     _ => 1_000u
                 };
                 uint period = unchecked(unit * (uint)info.NumericParam1);
+                // Delphi samples MyGetTickCount again inside the method branch, then once more
+                // when storing the next-run tick below.
+                elapsed = unchecked(sampleTick() - info.RunTick);
                 if (elapsed > period)
                 {
                     shouldJump = true;
-                    return info with { RunTick = currentTick };
+                    return info with { RunTick = sampleTick() };
                 }
                 return info;
             }
@@ -150,7 +165,7 @@ public static class RobotAutoRun
     public static RobotAutoRunInfo RunIfDue(RobotAutoRunInfo info, IRobotAutoRunHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-        RobotAutoRunInfo updated = Evaluate(info, host.TickCount, host.LocalNow, host.DelphiDayOfWeek,
+        RobotAutoRunInfo updated = EvaluateCore(info, () => host.TickCount, host.LocalNow, host.DelphiDayOfWeek,
             host.HasRobotNpc, host.HasEnvironment, out bool shouldJump);
         if (shouldJump)
         {

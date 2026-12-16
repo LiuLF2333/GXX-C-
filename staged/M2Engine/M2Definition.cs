@@ -29,19 +29,21 @@ public static class M2DefinitionConstants
     public const int STATE_NEW_CURSE = 17;
 }
 
-public enum TUseItemFrom { uitHumBag, uitHeroBag, uitPetBag }
-public enum TGamePetAddMagicResultType { gpr_OK, gpr_Fail, gpr_Break }
-public enum TFilterItemType { i_All, i_Other, i_HPMPDurg, i_Dress, i_Weapon, i_Jewelry, i_Decoration, i_Decorate }
-public enum TMsgColor { c_Red, c_Green, c_Blue, c_White }
-public enum TMsgType { t_Notice, t_Hint, t_System, t_Say, t_Mon, t_GM, t_Cust, t_Castle, t_Char }
-public enum TMsgFrom { mfOther, mfDropItem, mfSendCenterMsg, mfSendMsg }
+// M2Server.cfg selects Delphi's $Z1 enum size, so every represented enum uses
+// the same one-byte ordinal storage (and retains the source declaration order).
+public enum TUseItemFrom : byte { uitHumBag, uitHeroBag, uitPetBag }
+public enum TGamePetAddMagicResultType : byte { gpr_OK, gpr_Fail, gpr_Break }
+public enum TFilterItemType : byte { i_All, i_Other, i_HPMPDurg, i_Dress, i_Weapon, i_Jewelry, i_Decoration, i_Decorate }
+public enum TMsgColor : byte { c_Red, c_Green, c_Blue, c_White }
+public enum TMsgType : byte { t_Notice, t_Hint, t_System, t_Say, t_Mon, t_GM, t_Cust, t_Castle, t_Char }
+public enum TMsgFrom : byte { mfOther, mfDropItem, mfSendCenterMsg, mfSendMsg }
 // M2Server.cfg selects Delphi's $Z1 enum representation; these two packed-record
 // fields therefore occupy one byte each, rather than the C# default four bytes.
 public enum TVarType : byte { vNone, vInteger, vString }
 public enum TVarAttr : byte { aNone, aFixVar, aDynamic, aConst }
-public enum TMonStatus { s_KillHuman, s_UnderFire, s_Die, s_MonGen }
-public enum TMapNotifyEvent { meDropItem, mePickUpItem, meMine, meWalk, meRun, meScatterItem, meHorseWalk, meHorseRun, meDoMine }
-public enum TCompareType { ctFail, ctLess, ctEqual, ctGreater, ctLessEqual, ctGreaterEqual, ctNotEqual }
+public enum TMonStatus : byte { s_KillHuman, s_UnderFire, s_Die, s_MonGen }
+public enum TMapNotifyEvent : byte { meDropItem, mePickUpItem, meMine, meWalk, meRun, meScatterItem, meHorseWalk, meHorseRun, meDoMine }
+public enum TCompareType : byte { ctFail, ctLess, ctEqual, ctGreater, ctLessEqual, ctGreaterEqual, ctNotEqual }
 
 /// <summary>Managed model; Delphi's dynamic string and Boolean fields are not an ABI record.</summary>
 public sealed record TFilterItem(

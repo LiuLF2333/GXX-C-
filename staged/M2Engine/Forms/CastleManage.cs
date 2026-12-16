@@ -102,7 +102,7 @@ public sealed class CastleManageForm : Form
     private readonly NumericUpDown _power = NewNumeric(0, 2_000_000_000);
     private readonly NumericUpDown _homeX = NewNumeric(int.MinValue, int.MaxValue);
     private readonly NumericUpDown _homeY = NewNumeric(int.MinValue, int.MaxValue);
-    private readonly Button _save = new() { Text = "保存(&S)", Enabled = false };
+    private readonly Button _save = new() { Text = "保存(&S)" };
     private readonly Button _startWar = new() { Text = "开始攻城", Enabled = false };
     private readonly Button _stopWar = new() { Text = "停止攻城", Enabled = false };
     private readonly Button _attackAdd = new() { Text = "增加(&A)", Enabled = false };

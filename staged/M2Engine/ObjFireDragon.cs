@@ -4,6 +4,13 @@ using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
+/// <summary>Source-compatible form of M2Share.pas tick_diff for wrapping DWORD ticks.</summary>
+internal static class ObjFireDragonTickMath
+{
+    public static uint TickDiff(uint start, uint end) =>
+        end >= start ? end - start : unchecked(uint.MaxValue - start + end);
+}
+
 /// <summary>Source-specific callbacks missing from the earlier shared FireDragon adapter.</summary>
 public interface IObjFireDragonHost : IFireDragonHost
 {
@@ -140,7 +147,7 @@ public sealed class TFireDragon : FireDragonActor
             if (!CheckAttackTarget(ViewRange - 2))
                 return false;
 
-            if ((long)Elapsed(Host.GetTickCount(), HitTick) > (long)NextHitTime + HitDelay)
+            if ((long)ObjFireDragonTickMath.TickDiff(HitTick, Host.GetTickCount()) > (long)NextHitTime + HitDelay)
             {
                 HitTick = Host.GetTickCount();
                 HitDelay = 0;
@@ -195,7 +202,7 @@ public sealed class TFireDragon : FireDragonActor
                     ((IObjFireDragonHost)Host).SearchTarget(this);
                 }
 
-                if ((long)Elapsed(Host.GetTickCount(), WalkTick) > (long)WalkSpeed + WalkDelay)
+                if ((long)ObjFireDragonTickMath.TickDiff(WalkTick, Host.GetTickCount()) > (long)WalkSpeed + WalkDelay)
                 {
                     WalkTick = Host.GetTickCount();
                     WalkDelay = 0;
@@ -283,7 +290,7 @@ public sealed class TFireDragonGuard : FireDragonActor
     {
         try
         {
-            if ((long)Elapsed(Host.GetTickCount(), HitTick) > (long)NextHitTime + HitDelay)
+            if ((long)ObjFireDragonTickMath.TickDiff(HitTick, Host.GetTickCount()) > (long)NextHitTime + HitDelay)
             {
                 HitTick = Host.GetTickCount();
                 HitDelay = 0;
@@ -318,7 +325,7 @@ public sealed class TFireDragonGuard : FireDragonActor
         try
         {
             if (!IsGhost && !IsDead && StatusTime[FireDragonMessages.PoisonStone] == 0 &&
-                (long)Elapsed(Host.GetTickCount(), WalkTick) > (long)WalkSpeed + WalkDelay)
+                (long)ObjFireDragonTickMath.TickDiff(WalkTick, Host.GetTickCount()) > (long)WalkSpeed + WalkDelay)
             {
                 WalkTick = Host.GetTickCount();
                 WalkDelay = 0;

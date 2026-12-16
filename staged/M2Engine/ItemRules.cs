@@ -110,7 +110,7 @@ public sealed class ItemRules
                 string itemName = TakeFirstToken(ref line, ' ', '\t');
                 string flagsText = TakeFirstToken(ref line, '|');
                 string auctionPricesText = line;
-                line = flagsText;
+                line = TrimDelphi(flagsText);
                 int itemIndex = _host.GetStandardItemIndex(itemName);
 
                 if (itemName.Length == 0 || itemIndex < 0 || Search(itemIndex, out _))
@@ -235,14 +235,14 @@ public sealed class ItemRules
     /// <summary>
     /// Mirrors GetEx: when the rule exists, copies prices even if the requested flag is false.
     /// </summary>
-    public bool GetEx(int itemIndex, int flagIndex, out AuctionItemPricesLime prices)
+    public bool GetEx(int itemIndex, int flagIndex, ref AuctionItemPricesLime prices)
     {
-        prices = new AuctionItemPricesLime();
         if (flagIndex is < 0 or >= ItemRule.FlagCount || !Search(itemIndex, out int index))
             return false;
 
         ItemRule rule = _items[index];
-        prices = rule.Prices.Clone();
+        Array.Copy(rule.Prices.Min, prices.Min, AuctionItemPricesLime.TierCount);
+        Array.Copy(rule.Prices.Max, prices.Max, AuctionItemPricesLime.TierCount);
         return rule.Flags[flagIndex];
     }
 

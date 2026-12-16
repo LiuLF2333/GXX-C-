@@ -268,21 +268,35 @@ public sealed class HttpService : IDisposable
 
     private static int ParseInt(string value, int fallback)
     {
-        value = value.Trim();
-        if (value.Length == 0) return fallback;
+        // SysUtils.StrToIntDef skips ordinary leading spaces, but rejects
+        // trailing whitespace and accepts signed $/0x/x hexadecimal forms.
+        int start = 0;
+        while (start < value.Length && value[start] == ' ') start++;
+        if (start == value.Length) return fallback;
+        value = value[start..];
+
         var sign = 1;
         if (value[0] is '+' or '-')
         {
             if (value[0] == '-') sign = -1;
             value = value[1..];
+            if (value.Length == 0) return fallback;
         }
-        if (value.StartsWith('$'))
+
+        string? digits = value.StartsWith('$') ? value[1..] :
+            value.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? value[2..] :
+            value.StartsWith('x') || value.StartsWith('X') ? value[1..] : null;
+        if (digits is not null)
         {
-            if (!uint.TryParse(value.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var hex))
+            if (!uint.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var hex))
                 return fallback;
             return unchecked((int)(hex * (uint)sign));
         }
-        return int.TryParse((sign < 0 ? "-" : string.Empty) + value, NumberStyles.Integer,
+
+        if (value.Length == 0 || value.Any(static character => character is < '0' or > '9'))
+            return fallback;
+
+        return int.TryParse((sign < 0 ? "-" : "+") + value, NumberStyles.AllowLeadingSign,
             CultureInfo.InvariantCulture, out var result) ? result : fallback;
     }
 

@@ -187,7 +187,10 @@ public sealed class TFilterTexts
             }
         }
 
-        if (start > 0)
+        // The Delphi helper initializes Dest to the original input and only
+        // changes it after finding a token. An all-delimiter input therefore
+        // leaves Dest unchanged even though the returned remainder is empty.
+        if (hasToken)
             destination = source[start..];
         return string.Empty;
     }
@@ -196,7 +199,7 @@ public sealed class TFilterTexts
         string.Compare(left, right, StringComparison.CurrentCultureIgnoreCase);
 
     private static bool ContainsText(string value, string search) =>
-        value.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0;
+        search.Length != 0 && value.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0;
 
     private static string ReplaceText(string value, string search, string replacement) =>
         value.Replace(search, replacement, StringComparison.CurrentCultureIgnoreCase);

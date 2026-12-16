@@ -271,7 +271,7 @@ public sealed class TftmClientModules : Form
             FullRowSelect = true,
             GridLines = true,
             MultiSelect = false,
-            HideSelection = false
+            HideSelection = true
         };
         view.Columns.Add("序号", 45);
         view.Columns.Add("添加模式", 80);

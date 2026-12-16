@@ -190,7 +190,11 @@ public sealed class FrmCustomNpc : Form
         }
         finally { if (_services.MultiThreadRun) MonitorExit(); }
 
-        _sendConfig.Checked = _services.SendCustomNpcConfig;
+        // The Delphi form assigns this state during Open, but the VCL handler is
+        // OnClick and therefore does not persist programmatic checkbox changes.
+        _loadingControls = true;
+        try { _sendConfig.Checked = _services.SendCustomNpcConfig; }
+        finally { _loadingControls = false; }
         SetNumeric(_moveTime, _services.CustomNpcMoveTime);
         _saveButton.Enabled = false;
     }
@@ -360,6 +364,7 @@ public sealed class FrmCustomNpc : Form
         _saveFileButton.Click += (_, _) => ExportClientConfig();
         _sendConfig.CheckedChanged += (_, _) =>
         {
+            if (_loadingControls) return;
             _services.SendCustomNpcConfig = _sendConfig.Checked;
             _services.WriteSetupBool("SendCustomNpcConfig", _sendConfig.Checked);
         };

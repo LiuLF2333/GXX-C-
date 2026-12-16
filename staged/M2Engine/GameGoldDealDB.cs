@@ -141,6 +141,12 @@ public sealed class GameGoldDealDB : IDisposable
         public DealItemsPayload Items = new(Array.Empty<byte>());
     }
 
+    private sealed class LastDealInfo
+    {
+        public long Offset;
+        public GameGoldDeal Last = new();
+    }
+
     private sealed class QuickNameList<T>
     {
         private readonly List<(string Name, T Value)> _entries = new();
@@ -153,7 +159,7 @@ public sealed class GameGoldDealDB : IDisposable
             while (lo <= hi)
             {
                 int mid = lo + ((hi - lo) >> 1);
-                int cmp = StringComparer.OrdinalIgnoreCase.Compare(name, _entries[mid].Name);
+                int cmp = StringComparer.CurrentCultureIgnoreCase.Compare(name, _entries[mid].Name);
                 if (cmp == 0) return mid;
                 if (cmp < 0) hi = mid - 1; else lo = mid + 1;
             }
@@ -165,7 +171,7 @@ public sealed class GameGoldDealDB : IDisposable
             while (lo < hi)
             {
                 int mid = lo + ((hi - lo) >> 1);
-                int cmp = StringComparer.OrdinalIgnoreCase.Compare(name, _entries[mid].Name);
+                int cmp = StringComparer.CurrentCultureIgnoreCase.Compare(name, _entries[mid].Name);
                 if (cmp == 0) return false;
                 if (cmp < 0) hi = mid; else lo = mid + 1;
             }
@@ -180,8 +186,8 @@ public sealed class GameGoldDealDB : IDisposable
     private readonly IGameGoldDealCodec _codec;
     private readonly QuickNameList<DealInfo> _sellList = new();
     private readonly QuickNameList<DealInfo> _buyList = new();
-    private readonly QuickNameList<DealInfo> _lastSellList = new();
-    private readonly QuickNameList<DealInfo> _lastBuyList = new();
+    private readonly QuickNameList<LastDealInfo> _lastSellList = new();
+    private readonly QuickNameList<LastDealInfo> _lastBuyList = new();
     private readonly List<long> _deleteOffsets = new();
     private FileStream? _file;
     private string? _fileName;
@@ -295,9 +301,9 @@ public sealed class GameGoldDealDB : IDisposable
                     info.Current.DealState = GameGoldDealState.None;
                     WriteState(info.Offset, info.Current.DealState); // source first writes just DealState byte
                     info.Last = info.Current.Copy(); info.Last.DealState = GameGoldDealState.Succeed;
-                    WriteDealAt(info.Offset + PackedGameGoldDealCodec.DealRecordSize, info.Last);
-                    SetLatest(_lastSellList, info.Last.SellCharacterName, info);
-                    SetLatest(_lastBuyList, info.Last.BuyCharacterName, info);
+                    WriteLastDealFromCurrent(info.Offset, info.Last.DealState);
+                    SetLatest(_lastSellList, info.Last.SellCharacterName, info.Offset, info.Last, replaceExisting: true);
+                    SetLatest(_lastBuyList, info.Last.BuyCharacterName, info.Offset, info.Last, replaceExisting: true);
                     info.Current.DealState = GameGoldDealState.None;
                     return 1;
                 }
@@ -343,7 +349,7 @@ public sealed class GameGoldDealDB : IDisposable
             int index = _lastBuyList.GetIndex(characterName);
             if (index < 0) index = _lastSellList.GetIndex(characterName);
             if (index < 0) return false;
-            QuickNameList<DealInfo> list = _lastBuyList.GetIndex(characterName) >= 0 ? _lastBuyList : _lastSellList;
+            QuickNameList<LastDealInfo> list = _lastBuyList.GetIndex(characterName) >= 0 ? _lastBuyList : _lastSellList;
             deal = list[index].Last.Copy(); return true;
         }
     }
@@ -430,20 +436,24 @@ public sealed class GameGoldDealDB : IDisposable
             if (last.DealState == GameGoldDealState.Succeed && !string.IsNullOrEmpty(last.BuyCharacterName) && !string.IsNullOrEmpty(last.SellCharacterName))
             {
                 var info = new DealInfo { Offset = offset, Current = current, Last = last, Items = items };
-                SetLatest(_lastSellList, last.SellCharacterName, info);
-                SetLatest(_lastBuyList, last.BuyCharacterName, info);
+                SetLatest(_lastSellList, last.SellCharacterName, offset, last);
+                SetLatest(_lastBuyList, last.BuyCharacterName, offset, last);
             }
         }
     }
 
-    private void SetLatest(QuickNameList<DealInfo> list, string name, DealInfo info)
+    private void SetLatest(QuickNameList<LastDealInfo> list, string name, long offset, GameGoldDeal deal, bool replaceExisting = false)
     {
         int index = list.GetIndex(name);
-        if (index < 0) { list.AddRecord(name, info); return; }
-        if (list[index].Last.SellDateTime < info.Last.SellDateTime)
+        if (index < 0)
         {
-            // QuickNameList values are immutable once inserted; remove and reinsert to replace.
-            list.Delete(index); list.AddRecord(name, info);
+            list.AddRecord(name, new LastDealInfo { Offset = offset, Last = deal.Copy() });
+            return;
+        }
+        if (replaceExisting || list[index].Last.SellDateTime < deal.SellDateTime)
+        {
+            list[index].Offset = offset;
+            list[index].Last = deal.Copy();
         }
     }
 
@@ -478,10 +488,14 @@ public sealed class GameGoldDealDB : IDisposable
         _codec.EncodeItems(info.Items, record.AsSpan(PackedGameGoldDealCodec.DealRecordSize * 2));
         _file!.Position = info.Offset; _file.Write(record); _file.Flush();
     }
-    private void WriteDealAt(long offset, GameGoldDeal deal)
+    private void WriteLastDealFromCurrent(long offset, GameGoldDealState state)
     {
-        byte[] bytes = new byte[PackedGameGoldDealCodec.DealRecordSize]; _codec.EncodeDeal(deal, bytes);
-        _file!.Position = offset; _file.Write(bytes); _file.Flush();
+        byte[] bytes = new byte[PackedGameGoldDealCodec.DealRecordSize];
+        _file!.Position = offset;
+        _file.ReadExactly(bytes);
+        bytes[0] = (byte)state;
+        _file.Position = offset + PackedGameGoldDealCodec.DealRecordSize;
+        _file.Write(bytes); _file.Flush();
     }
     private void WriteState(long offset, GameGoldDealState state)
     {

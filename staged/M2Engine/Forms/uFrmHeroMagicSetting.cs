@@ -44,9 +44,8 @@ public sealed class uFrmHeroMagicSetting : Form
     {
         AutoSize = false,
         ForeColor = Color.Red,
-        Dock = DockStyle.Fill,
         TextAlign = ContentAlignment.MiddleLeft,
-        Text = "Ctrl+Insert：添加自定义技能；Ctrl+Delete：删除自定义技能。自定义技能需在数据库中使用与人物自定义技能相同的 MagicID，并设置 Descr='英雄'。"
+        Text = "Ctrl+Insert:添加自定义技能；Ctrl+Delete:删除自定义技能；自定义技能分“战士技能”和“非战士技能”，详情参照自定义技能页面\r\n英雄自定义技能，需要在数据库中复制一条MagicID与人物自定义技能的MagicID相同且Descr='英雄'的记录"
     };
     private bool _loading;
 
@@ -56,6 +55,7 @@ public sealed class uFrmHeroMagicSetting : Form
         Text = "英雄技能设置";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
+        Font = new Font("Tahoma", 8.25f, FontStyle.Regular, GraphicsUnit.Point);
         ClientSize = new Size(912, 620);
         MinimizeBox = false;
         MaximizeBox = false;
@@ -77,9 +77,13 @@ public sealed class uFrmHeroMagicSetting : Form
     private void BuildLayout()
     {
         var bottom = new Panel { Dock = DockStyle.Bottom, Height = 36 };
+        bottom.BackColor = SystemColors.Control;
+        _help.Font = new Font("宋体", 9.75f, FontStyle.Regular, GraphicsUnit.Point);
+        _help.Location = new Point(4, 7);
+        _help.Size = new Size(792, 26);
         bottom.Controls.Add(_help);
-        _saveButton.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-        _saveButton.Location = new Point(ClientSize.Width - _saveButton.Width - 5, 5);
+        _saveButton.Anchor = AnchorStyles.Left | AnchorStyles.Top;
+        _saveButton.Location = new Point(ClientSize.Width - _saveButton.Width - 1, 5);
         bottom.Controls.Add(_saveButton);
         _saveButton.Click += SaveClicked;
 
@@ -109,13 +113,14 @@ public sealed class uFrmHeroMagicSetting : Form
             BackgroundColor = SystemColors.Window,
             BorderStyle = BorderStyle.None,
             ColumnHeadersHeight = 26,
+            ColumnHeadersDefaultCellStyle = { Font = new Font("Tahoma", 9f, FontStyle.Regular, GraphicsUnit.Point) },
             RowTemplate = { Height = 22 }
         };
 
         grid.Columns.Add(new DataGridViewCheckBoxColumn { Width = 30, HeaderText = "", SortMode = DataGridViewColumnSortMode.NotSortable });
         var magicColumn = new DataGridViewComboBoxColumn
         {
-            Width = 150,
+            Width = 100,
             HeaderText = "技能名称",
             DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton,
             FlatStyle = FlatStyle.Flat,
@@ -123,12 +128,18 @@ public sealed class uFrmHeroMagicSetting : Form
         };
         grid.Columns.Add(magicColumn);
         grid.Columns.Add(new DataGridViewTextBoxColumn { Width = 80, HeaderText = "技能类型", ReadOnly = true, SortMode = DataGridViewColumnSortMode.NotSortable });
-        grid.Columns.Add(new DataGridViewTextBoxColumn { Width = 60, HeaderText = "使用几率", SortMode = DataGridViewColumnSortMode.NotSortable });
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            Width = 60,
+            HeaderText = "使用几率",
+            DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter },
+            SortMode = DataGridViewColumnSortMode.NotSortable
+        });
         grid.Columns.Add(new DataGridViewTextBoxColumn { Width = 60, HeaderText = "攻击范围", SortMode = DataGridViewColumnSortMode.NotSortable });
 
         var targetColumn = new DataGridViewComboBoxColumn
         {
-            Width = 90,
+            Width = index == TaoistTab ? 70 : 60,
             HeaderText = "使用目标",
             DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton,
             FlatStyle = FlatStyle.Flat,
@@ -166,6 +177,13 @@ public sealed class uFrmHeroMagicSetting : Form
                            (magic.IsCustomMagic && (e.ColumnIndex == 1 || e.ColumnIndex == 4 ||
                                (index != WarriorTab && e.ColumnIndex == 5)));
             if (!allowed) e.Cancel = true;
+            else if (index == WizardTab && e.ColumnIndex == 5)
+                SetWizardTargetEditChoices(grid, e.RowIndex);
+        };
+        grid.CellEndEdit += (_, e) =>
+        {
+            if (index == WizardTab && e.RowIndex >= 0 && e.ColumnIndex == 5)
+                RestoreTargetChoices(grid, e.RowIndex);
         };
         grid.CellParsing += (_, e) =>
         {
@@ -173,36 +191,46 @@ public sealed class uFrmHeroMagicSetting : Form
             if (e.ColumnIndex == 1 && e.Value is not null && int.TryParse(Convert.ToString(e.Value), out int magicId))
             {
                 e.Value = magicId;
-                magic.MagicId = magicId;
-                magic.IsChanged = true;
-                SetCanSave();
+                if (magic.MagicId != magicId)
+                {
+                    magic.MagicId = magicId;
+                    magic.IsChanged = true;
+                    SetCanSave();
+                }
                 return;
             }
-            if ((e.ColumnIndex == 3 || e.ColumnIndex == 4) && int.TryParse(Convert.ToString(e.Value), out int number) && number >= 0)
+            if (e.ColumnIndex == 3 || e.ColumnIndex == 4)
             {
-                e.Value = number;
-                if (e.ColumnIndex == 3) magic.UseRate = number;
-                else magic.AttackRange = Math.Min(number, 20);
-                magic.IsChanged = true;
-                SetCanSave();
+                int spinValue = ParseSpinValue(e.Value);
+                if (e.ColumnIndex == 4)
+                    spinValue = Math.Clamp(spinValue, 0, 20);
+                e.Value = spinValue;
+                e.ParsingApplied = true;
+                if (e.ColumnIndex == 3 && magic.UseRate != spinValue)
+                {
+                    magic.UseRate = spinValue;
+                    magic.IsChanged = true;
+                    SetCanSave();
+                }
+                else if (e.ColumnIndex == 4 && magic.AttackRange != spinValue)
+                {
+                    magic.AttackRange = spinValue;
+                    magic.IsChanged = true;
+                    SetCanSave();
+                }
                 return;
             }
             if (e.ColumnIndex == 5 && int.TryParse(Convert.ToString(e.Value), out int target))
             {
                 e.Value = target;
-                magic.AttackTarget = (HeroMagicAttackTarget)target;
-                magic.IsChanged = true;
-                SetCanSave();
+                if ((int)magic.AttackTarget != target)
+                {
+                    magic.AttackTarget = (HeroMagicAttackTarget)target;
+                    magic.IsChanged = true;
+                    SetCanSave();
+                }
                 return;
             }
-        };
-        grid.CellValidating += (_, e) =>
-        {
-            if (e.RowIndex < 0 || (e.ColumnIndex != 3 && e.ColumnIndex != 4)) return;
-            bool valid = int.TryParse(Convert.ToString(e.FormattedValue), out int value) && value >= 0 &&
-                         (e.ColumnIndex != 4 || value <= 20);
-            grid.Rows[e.RowIndex].ErrorText = valid ? string.Empty : (e.ColumnIndex == 4 ? "请输入 0 到 20 的整数。" : "请输入非负整数。");
-            e.Cancel = !valid;
         };
         grid.CellFormatting += (_, e) =>
         {
@@ -346,6 +374,30 @@ public sealed class uFrmHeroMagicSetting : Form
     }
 
     private void SetCanSave() => _saveButton.Enabled = true;
+
+    private static int ParseSpinValue(object? value) =>
+        int.TryParse(Convert.ToString(value), out int parsed) ? parsed : 0;
+
+    private static void SetWizardTargetEditChoices(DataGridView grid, int rowIndex)
+    {
+        // The Delphi wizard editor offers Enemy, Self, and Master only. Taoist and warrior
+        // editors use all four target values. Keep the column's full list for display, then
+        // narrow just the active wizard cell while it is being edited.
+        if (grid.Columns[5] is not DataGridViewComboBoxColumn column ||
+            grid.Rows[rowIndex].Cells[5] is not DataGridViewComboBoxCell cell)
+            return;
+
+        cell.DataSource = column.DataSource is IEnumerable<TargetOption> options
+            ? options.Where(option => option.Value <= (int)HeroMagicAttackTarget.Master).ToList()
+            : null;
+    }
+
+    private static void RestoreTargetChoices(DataGridView grid, int rowIndex)
+    {
+        if (grid.Columns[5] is DataGridViewComboBoxColumn column &&
+            grid.Rows[rowIndex].Cells[5] is DataGridViewComboBoxCell cell)
+            cell.DataSource = column.DataSource;
+    }
 
     private static string DescribeCondition(UCustomHeroMagicUseCondition c)
     {

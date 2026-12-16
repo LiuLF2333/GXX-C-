@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/GameGoldDealDB.cs" Link="GameGoldDealDB.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/GameGoldDealDB.pas" Link="GameGoldDealDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/MudUtil.pas" Link="MudUtil.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/GameGoldDealDB.cs" Link="GameGoldDealDB.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

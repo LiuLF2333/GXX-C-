@@ -3,7 +3,7 @@ using System;
 namespace GameOfGeeM2.CSharp.M2Engine;
 
 /// <summary>Ordinals from M2Definition.TObjGame, preserved for shared map dispatch.</summary>
-public enum TObjGame
+public enum TObjGame : byte
 {
     Obj_None = 0,
     Obj_Actor = 1,

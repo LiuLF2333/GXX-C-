@@ -57,6 +57,10 @@ public sealed class GroupItem
 /// </summary>
 public sealed class GroupItems
 {
+    private const int UseItemCapacity = 30;
+    private const int JewelryBoxItemCapacity = 6;
+    private const int GodBlessItemCapacity = 12;
+
     private readonly IGroupItemsHost _host;
     private readonly List<GroupItem> _items = [];
     private int _recordCount;
@@ -189,9 +193,9 @@ public sealed class GroupItems
         foreach (var group in _items)
         {
             var remaining = group.RequiredCount;
-            var usedUse = new bool[useItems.Count];
-            var usedJewelry = new bool[jewelryBoxItems.Count];
-            var usedBless = new bool[godBlessItems.Count];
+            var usedUse = new bool[Math.Min(useItems.Count, UseItemCapacity)];
+            var usedJewelry = new bool[Math.Min(jewelryBoxItems.Count, JewelryBoxItemCapacity)];
+            var usedBless = new bool[Math.Min(godBlessItems.Count, GodBlessItemCapacity)];
             // Delphi's fixed array is [0..59], and its loop exits at I >= High
             // (59), so the final slot is intentionally never considered.
             var usedFengHao = new bool[60];
@@ -351,8 +355,11 @@ public sealed class GroupItems
 
     private static void FillFlags(bool[] destination, string text)
     {
-        var fields = SplitDelimited(text.Trim());
-        for (var i = 0; i < Math.Min(destination.Length, fields.Count); i++)
+        // The Delphi loader trims the whole field before ExtractStrings, then
+        // compares each extracted token with exactly "1". Unlike item names,
+        // it does not trim each flag token individually.
+        var fields = text.Trim().Split('|', StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < Math.Min(destination.Length, fields.Length); i++)
             destination[i] = fields[i] == "1";
     }
 

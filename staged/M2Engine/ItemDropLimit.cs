@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
@@ -127,17 +128,17 @@ public sealed class TDropLimitItem
             string[] fields = SplitLegacyFields(value, 10);
             if (fields[0].Length == 0) continue;
 
-            int ordinal = ParseInt(fields[7]);
+            int ordinal = DropLimitIniFile.ParseDelphiInteger(fields[7], 0);
             Add(new TDropItemRule
             {
                 MapName = fields[0],
-                ClearInterval = ParseInt(fields[1]),
-                LimitCount = ParseInt(fields[2]),
-                DropedCount = ParseInt(fields[3]),
-                LastClearDate = DecodeDateTime(ParseInt(fields[4]), ParseInt(fields[5])),
-                DropInterval = ParseInt(fields[6]),
+                ClearInterval = DropLimitIniFile.ParseDelphiInteger(fields[1], 0),
+                LimitCount = DropLimitIniFile.ParseDelphiInteger(fields[2], 0),
+                DropedCount = DropLimitIniFile.ParseDelphiInteger(fields[3], 0),
+                LastClearDate = DecodeDateTime(DropLimitIniFile.ParseDelphiInteger(fields[4], 0), DropLimitIniFile.ParseDelphiInteger(fields[5], 0)),
+                DropInterval = DropLimitIniFile.ParseDelphiInteger(fields[6], 0),
                 IntervalType = ordinal is >= 0 and <= 2 ? (TDropIntervalType)ordinal : TDropIntervalType.Day,
-                AllDropedCount = ParseInt(fields[8]),
+                AllDropedCount = DropLimitIniFile.ParseDelphiInteger(fields[8], 0),
                 LastDropTime = ParseFloatDate(fields[9])
             });
         }
@@ -192,41 +193,6 @@ public sealed class TDropLimitItem
         while (lastStart < remaining.Length && remaining[lastStart] == '\t') lastStart++;
         result[^1] = remaining[lastStart..];
         return result;
-    }
-
-    private static int ParseInt(string value)
-    {
-        ReadOnlySpan<char> numeric = value.AsSpan();
-        int leadingSpaces = 0;
-        while (leadingSpaces < numeric.Length && numeric[leadingSpaces] == ' ') leadingSpaces++;
-        numeric = numeric[leadingSpaces..];
-        if (numeric.IsEmpty) return 0;
-
-        int sign = 1;
-        if (numeric[0] is '+' or '-')
-        {
-            if (numeric[0] == '-') sign = -1;
-            numeric = numeric[1..];
-        }
-        if (numeric.IsEmpty) return 0;
-
-        if (numeric[0] == '$')
-            numeric = numeric[1..];
-        else if (numeric.Length >= 2 && numeric[0] == '0' && (numeric[1] is 'x' or 'X'))
-            numeric = numeric[2..];
-        else if (numeric[0] is 'x' or 'X')
-            numeric = numeric[1..];
-        else
-        {
-            string decimalValue = sign < 0 ? "-" + numeric.ToString() : numeric.ToString();
-            return int.TryParse(decimalValue, NumberStyles.AllowLeadingSign,
-                CultureInfo.InvariantCulture, out int result) ? result : 0;
-        }
-
-        if (numeric.IsEmpty || !uint.TryParse(numeric, NumberStyles.AllowHexSpecifier,
-                CultureInfo.InvariantCulture, out uint hex)) return 0;
-        int signedBits = unchecked((int)hex);
-        return sign < 0 ? unchecked(-signedBits) : signedBits;
     }
 
     private static DateTime DecodeDateTime(int date, int time)
@@ -538,23 +504,37 @@ public sealed class DropLimitIniFile : IDropLimitIni
     private readonly string _path;
     private readonly Encoding _encoding;
     private readonly Dictionary<string, Dictionary<string, string>> _sections = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<string> _sectionOrder = new();
 
     public DropLimitIniFile(string path, Encoding? encoding = null)
     {
         _path = path;
-        _encoding = encoding ?? Encoding.Default;
+        _encoding = encoding ?? CreateDefaultAnsiEncoding();
         Load();
     }
 
-    public IReadOnlyList<string> ReadSections() => _sections.Keys.ToArray();
+    public IReadOnlyList<string> ReadSections() => _sectionOrder.ToArray();
     public string ReadString(string section, string key, string defaultValue = "") =>
-        _sections.TryGetValue(section, out var values) && values.TryGetValue(key, out string? value) ? value : defaultValue;
-    public bool ReadBoolean(string section, string key, bool defaultValue = false) =>
-        bool.TryParse(ReadString(section, key), out bool result) ? result : defaultValue;
+        _sections.TryGetValue(section, out var values) && values.TryGetValue(key, out string? value)
+            ? ReadFastIniValue(value)
+            : defaultValue;
+    public bool ReadBoolean(string section, string key, bool defaultValue = false)
+    {
+        int defaultInteger = defaultValue ? 1 : 0;
+        string value = ReadString(section, key, defaultInteger.ToString(CultureInfo.InvariantCulture));
+        return ParseDelphiInteger(value, defaultInteger) != 0;
+    }
     public void WriteString(string section, string key, string value) => GetSection(section)[key] = value;
-    public void WriteBoolean(string section, string key, bool value) => WriteString(section, key, value ? "True" : "False");
-    public void ClearSection(string section) => GetSection(section).Clear();
-    public void EraseSection(string section) => _sections.Remove(section);
+    public void WriteBoolean(string section, string key, bool value) => WriteString(section, key, value ? "1" : "0");
+    public void ClearSection(string section)
+    {
+        if (_sections.TryGetValue(section, out var values)) values.Clear();
+    }
+    public void EraseSection(string section)
+    {
+        if (!_sections.Remove(section)) return;
+        _sectionOrder.RemoveAll(existing => StringComparer.OrdinalIgnoreCase.Equals(existing, section));
+    }
 
     public void UpdateFile()
     {
@@ -571,9 +551,83 @@ public sealed class DropLimitIniFile : IDropLimitIni
 
     private Dictionary<string, string> GetSection(string name)
     {
-        if (!_sections.TryGetValue(name, out var values)) _sections[name] = values = new(StringComparer.OrdinalIgnoreCase);
+        if (!_sections.TryGetValue(name, out var values))
+        {
+            _sections[name] = values = new(StringComparer.OrdinalIgnoreCase);
+            _sectionOrder.Add(name);
+        }
         return values;
     }
+
+    private static string ReadFastIniValue(string value)
+    {
+        int comment = FindFirstComment(value);
+        if (comment >= 0)
+            value = TrimDelphiWhitespace(value[..comment]);
+
+        if (value.Length >= 2 && (value[0] is '\'' or '"') && value[0] == value[^1])
+            value = value[1..^1];
+        return value;
+    }
+
+    private static int FindFirstComment(string value)
+    {
+        bool inDoubleQuotes = false;
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (value[i] == '"')
+                inDoubleQuotes = !inDoubleQuotes;
+            else if (value[i] == ';' && !inDoubleQuotes)
+                return i;
+        }
+        return -1;
+    }
+
+    internal static int ParseDelphiInteger(string value, int defaultValue)
+    {
+        ReadOnlySpan<char> numeric = value.AsSpan();
+        int leadingSpaces = 0;
+        while (leadingSpaces < numeric.Length && numeric[leadingSpaces] == ' ') leadingSpaces++;
+        numeric = numeric[leadingSpaces..];
+        if (numeric.IsEmpty) return defaultValue;
+
+        int sign = 1;
+        if (numeric[0] is '+' or '-')
+        {
+            if (numeric[0] == '-') sign = -1;
+            numeric = numeric[1..];
+        }
+        if (numeric.IsEmpty) return defaultValue;
+
+        if (numeric[0] == '$')
+            numeric = numeric[1..];
+        else if (numeric.Length >= 2 && numeric[0] == '0' && (numeric[1] is 'x' or 'X'))
+            numeric = numeric[2..];
+        else if (numeric[0] is 'x' or 'X')
+            numeric = numeric[1..];
+        else
+        {
+            string decimalValue = sign < 0 ? "-" + numeric.ToString() : numeric.ToString();
+            return int.TryParse(decimalValue, NumberStyles.AllowLeadingSign,
+                CultureInfo.InvariantCulture, out int result) ? result : defaultValue;
+        }
+
+        if (numeric.IsEmpty || !uint.TryParse(numeric, NumberStyles.AllowHexSpecifier,
+                CultureInfo.InvariantCulture, out uint hex)) return defaultValue;
+        int signedBits = unchecked((int)hex);
+        return sign < 0 ? unchecked(-signedBits) : signedBits;
+    }
+
+    private static Encoding CreateDefaultAnsiEncoding()
+    {
+        if (!OperatingSystem.IsWindows()) return Encoding.Default;
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return Encoding.GetEncoding(checked((int)GetACP()), EncoderFallback.ReplacementFallback,
+            DecoderFallback.ReplacementFallback);
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
 
     private void Load()
     {
@@ -582,11 +636,25 @@ public sealed class DropLimitIniFile : IDropLimitIni
         foreach (string raw in File.ReadAllLines(_path, _encoding))
         {
             string line = TrimFastIniWhitespace(raw);
-            if (line.Length == 0 || line[0] is ';' or '#') continue;
-            if (line[0] == '[' && line[^1] == ']') { current = TrimFastIniWhitespace(line[1..^1]); GetSection(current); continue; }
+            if (line.Length == 0 || line[0] == ';') continue;
+            if (line[0] == '[' && line[^1] == ']')
+            {
+                current = TrimFastIniWhitespace(line[1..^1]);
+                if (_sections.ContainsKey(current))
+                {
+                    _sections[current] = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    _sectionOrder.Add(current);
+                }
+                else
+                    GetSection(current);
+                continue;
+            }
             int equals = line.IndexOf('=');
             if (equals >= 0 && current is not null)
-                GetSection(current)[TrimFastIniWhitespace(line[..equals])] = TrimFastIniWhitespace(line[(equals + 1)..]);
+            {
+                Dictionary<string, string> values = GetSection(current);
+                values.TryAdd(TrimFastIniWhitespace(line[..equals]), TrimFastIniWhitespace(line[(equals + 1)..]));
+            }
         }
     }
 
@@ -599,6 +667,15 @@ public sealed class DropLimitIniFile : IDropLimitIni
         int end = value.Length;
         while (start < end && value[start] is >= '\u0001' and <= '\u0020') start++;
         while (end > start && value[end - 1] is >= '\u0001' and <= '\u0020') end--;
+        return value[start..end];
+    }
+
+    private static string TrimDelphiWhitespace(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= '\u0020') start++;
+        while (end > start && value[end - 1] <= '\u0020') end--;
         return value[start..end];
     }
 

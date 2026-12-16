@@ -207,7 +207,7 @@ public static class MoveGuardPatrolRules
     {
         if (pointCount <= 0)
             throw new ArgumentOutOfRangeException(nameof(pointCount));
-        int next = currentIndex + 1;
+        int next = unchecked(currentIndex + 1);
         return next > pointCount - 1 || next < 0 ? 0 : next;
     }
 

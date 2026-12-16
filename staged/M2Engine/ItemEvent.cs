@@ -145,9 +145,9 @@ public sealed class ItemObject : GameObject, IDisposable
                     DroppedBy = null;
                 }
 
-                if (CanBePickedUpBy is IItemOwnerState owner && owner.IsGhost)
+                if (IsGhostOwner(CanBePickedUpBy))
                     CanBePickedUpBy = null;
-                if (DroppedBy is IItemOwnerState dropper && dropper.IsGhost)
+                if (IsGhostOwner(DroppedBy))
                     DroppedBy = null;
             }
         }
@@ -184,6 +184,13 @@ public sealed class ItemObject : GameObject, IDisposable
     }
 
     internal static uint Elapsed(uint now, uint then) => unchecked(now - then);
+
+    private static bool IsGhostOwner(object? owner) => owner switch
+    {
+        IItemOwnerState state => state.IsGhost,
+        TBaseObject actor => actor.m_boGhost,
+        _ => false
+    };
 }
 
 /// <summary>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/uCombatPowerUtils.cs" Link="uCombatPowerUtils.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/CombatPowerShortStringPolicy.cs" Link="CombatPowerShortStringPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/uCombatPowerUtils.pas" Link="uCombatPowerUtils.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Share.pas" Link="M2Share.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjPlayer.pas" Link="ObjPlayer.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjHero.pas" Link="ObjHero.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/NpcActionCmd.pas" Link="NpcActionCmd.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmCombatPowerSetting.pas" Link="uFrmCombatPowerSetting.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
