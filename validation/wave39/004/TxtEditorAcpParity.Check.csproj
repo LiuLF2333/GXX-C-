@@ -1,0 +1,29 @@
+<!-- Wave 39 / 004 focused fTxtEditor ACP, BOM, history, and line-ending checks. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/Forms/dlgSearchText.cs" Link="dlgSearchText.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/dlgReplaceText.cs" Link="dlgReplaceText.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/dlgConfirmReplace.cs" Link="dlgConfirmReplace.cs" />
+    <Compile Include="../../../staged/M2Engine/Forms/fTxtEditor.cs" Link="fTxtEditor.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ScriptEditorSearchSelectionPolicy.cs" Link="ScriptEditorSearchSelectionPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ScriptEditorReplaceAllPolicy.cs" Link="ScriptEditorReplaceAllPolicy.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../staged/M2Engine/Forms/fTxtEditor.cs" Link="fTxtEditor.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/fTxtEditor.pas" Link="fTxtEditor.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/fTxtEditor.dfm" Link="fTxtEditor.dfm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../Component/SynEdit-master-XE10/Source/SynEditTextBuffer.pas" Link="SynEditTextBuffer.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

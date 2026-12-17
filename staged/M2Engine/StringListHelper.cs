@@ -10,12 +10,22 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 /// <summary>
 /// Managed equivalent of the TStringList class helper in StringListHelper.pas.
 /// Delphi selects an encoding from a BOM, otherwise treats syntactically valid
-/// non-ASCII UTF-8 as UTF-8 and falls back to Encoding.Default. The code-page
-/// fallback is injectable because .NET's Encoding.Default is UTF-8 on modern
-/// runtimes while Delphi's Windows default is the active ANSI code page.
+/// non-ASCII UTF-8 as UTF-8 and otherwise uses the list's default encoding
+/// (normally the active Windows ANSI code page). The code-page fallback is
+/// injectable because .NET's Encoding.Default is UTF-8 on modern runtimes.
 /// </summary>
 public static class StringListHelper
 {
+    private const uint MbErrInvalidChars = 0x00000008;
+    private const int ErrorInvalidParameter = 87;
+
+    // Delphi's TUTF8Encoding/TUTF8NoBomEncoding use MB_ERR_INVALID_CHARS, while
+    // System.Text.Encoding.UTF8 intentionally uses replacement fallbacks.
+    private static readonly Encoding Utf8WithPreamble =
+        new UTF8Encoding(encoderShouldEmitUTF8Identifier: true, throwOnInvalidBytes: true);
+    private static readonly Encoding Utf8WithoutPreamble =
+        new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
     /// <summary>Loads a file while denying concurrent writers, like fmShareDenyWrite.</summary>
     public static void LoadFromFile(string fileName, IList<string> destination,
         Encoding? encoding = null, Encoding? defaultEncoding = null)
@@ -48,9 +58,10 @@ public static class StringListHelper
         _ = stream.Read(buffer, 0, buffer.Length);
 
         Encoding? selected = encoding;
-        int preambleLength = GetBufferEncoding(buffer, ref selected, defaultEncoding ?? GetWindowsAnsiFallback());
-        Encoding actualEncoding = selected ?? defaultEncoding ?? GetWindowsAnsiFallback();
-        string text = actualEncoding.GetString(buffer, preambleLength, buffer.Length - preambleLength);
+        Encoding fallback = defaultEncoding ?? GetWindowsAnsiFallback();
+        int preambleLength = GetBufferEncoding(buffer, ref selected, fallback);
+        Encoding actualEncoding = selected ?? fallback;
+        string text = Decode(buffer, preambleLength, buffer.Length - preambleLength, actualEncoding);
         SetText(destination, text);
         return actualEncoding;
     }
@@ -63,13 +74,13 @@ public static class StringListHelper
         if (encoding is null)
         {
             if (HasPrefix(buffer, Encoding.UTF8.GetPreamble()))
-                encoding = Encoding.UTF8;
+                encoding = Utf8WithPreamble;
             else if (HasPrefix(buffer, Encoding.Unicode.GetPreamble()))
                 encoding = Encoding.Unicode;
             else if (HasPrefix(buffer, Encoding.BigEndianUnicode.GetPreamble()))
                 encoding = Encoding.BigEndianUnicode;
             else if (IsDelphiUtf8(buffer))
-                encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false);
+                encoding = Utf8WithoutPreamble;
             else
             {
                 encoding = defaultEncoding;
@@ -108,6 +119,92 @@ public static class StringListHelper
 
     [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
     private static extern uint GetACP();
+
+    [DllImport("kernel32.dll", EntryPoint = "MultiByteToWideChar", ExactSpelling = true, SetLastError = true)]
+    private static extern int MultiByteToWideChar(uint codePage, uint flags, IntPtr bytes,
+        int byteCount, IntPtr chars, int charCount);
+
+    private static string Decode(byte[] buffer, int offset, int count, Encoding encoding)
+    {
+        if (count == 0) return string.Empty;
+
+        int codePage = encoding.CodePage;
+        if (codePage == Encoding.Unicode.CodePage)
+            return DecodeUtf16(buffer, offset, count, bigEndian: false);
+        if (codePage == Encoding.BigEndianUnicode.CodePage)
+            return DecodeUtf16(buffer, offset, count, bigEndian: true);
+
+        if (OperatingSystem.IsWindows() && codePage > 0)
+        {
+            bool strictUtf8 = codePage == Encoding.UTF8.CodePage &&
+                !ReferenceEquals(encoding, Encoding.Default);
+            uint flags = strictUtf8 ? MbErrInvalidChars : 0;
+            return DecodeWindowsCodePage(buffer, offset, count, codePage, flags, encoding);
+        }
+
+        if (codePage == Encoding.UTF8.CodePage)
+            return Utf8WithoutPreamble.GetString(buffer, offset, count);
+        return encoding.GetString(buffer, offset, count);
+    }
+
+    // TUnicodeEncoding/TBigEndianUnicodeEncoding copy floor(ByteCount / 2)
+    // UTF-16 code units verbatim. A lone trailing byte is ignored when at
+    // least one full code unit exists; a one-byte payload makes GetString fail.
+    private static string DecodeUtf16(byte[] buffer, int offset, int count, bool bigEndian)
+    {
+        int charCount = count / 2;
+        if (charCount == 0)
+            throw new DecoderFallbackException("The UTF-16 payload has no complete code unit.");
+
+        char[] chars = new char[charCount];
+        for (int i = 0; i < charCount; i++)
+        {
+            int index = offset + (i * 2);
+            chars[i] = bigEndian
+                ? (char)((buffer[index] << 8) | buffer[index + 1])
+                : (char)(buffer[index] | (buffer[index + 1] << 8));
+        }
+        return new string(chars);
+    }
+
+    // TMBCSEncoding delegates to MultiByteToWideChar with flags 0. Using the
+    // same API preserves Delphi behavior for NUL bytes after invalid DBCS
+    // leads and for CP20127's byte-and-$7F mapping; .NET decoders differ.
+    private static string DecodeWindowsCodePage(byte[] buffer, int offset, int count,
+        int codePage, uint flags, Encoding encoding)
+    {
+        GCHandle inputHandle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+        try
+        {
+            IntPtr source = IntPtr.Add(inputHandle.AddrOfPinnedObject(), offset);
+            int charCount = MultiByteToWideChar((uint)codePage, flags, source, count, IntPtr.Zero, 0);
+            if (charCount <= 0)
+            {
+                if (Marshal.GetLastPInvokeError() == ErrorInvalidParameter)
+                    return encoding.GetString(buffer, offset, count);
+                throw new DecoderFallbackException($"The byte sequence is invalid for {encoding.WebName}.");
+            }
+
+            char[] chars = new char[charCount];
+            GCHandle outputHandle = GCHandle.Alloc(chars, GCHandleType.Pinned);
+            try
+            {
+                int written = MultiByteToWideChar((uint)codePage, flags, source, count,
+                    outputHandle.AddrOfPinnedObject(), charCount);
+                if (written <= 0)
+                    throw new DecoderFallbackException($"The byte sequence is invalid for {encoding.WebName}.");
+                return new string(chars, 0, written);
+            }
+            finally
+            {
+                outputHandle.Free();
+            }
+        }
+        finally
+        {
+            inputHandle.Free();
+        }
+    }
 
     private static bool HasPrefix(ReadOnlySpan<byte> buffer, ReadOnlySpan<byte> prefix) =>
         prefix.Length <= buffer.Length && buffer[..prefix.Length].SequenceEqual(prefix);

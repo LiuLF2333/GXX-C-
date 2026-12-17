@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
 /// <summary>
 /// Behavior slice ported from ObjAxeMon.pas. It contains target acquisition,
-/// ranged attack cadence, target chasing, and the two monster profiles. The
+/// ranged attack cadence, target chasing, walk/back-position state, and the
+/// dual-axe, thorn-dark, and archer profiles. The
 /// Delphi fly-axe damage/effect pipeline remains a host responsibility because
 /// it depends on the full TBaseObject combat runtime.
 /// </summary>
@@ -27,7 +27,9 @@ public static class AxeMonsterBehavior
         bool IsDead = false,
         bool IsHidden = false,
         bool IsInSafeZone = false,
-        object? Environment = null);
+        object? Environment = null,
+        bool IsGhost = false,
+        string? Name = null);
 
     public sealed record VisibleActor(Actor? BaseObject);
 
@@ -62,13 +64,76 @@ public static class AxeMonsterBehavior
         int AttackCount,
         int AttackMax,
         uint TargetFocusTick,
-        byte Direction = 0);
+        byte Direction = 0,
+        int TargetX = -1,
+        int TargetY = -1);
 
     public sealed record AttackResult(
         bool Handled,
         AttackAction Action,
         AttackState State,
         byte Direction = 0);
+
+    /// <summary>
+    /// State fields touched by TDualAxeMonster.Run and the inherited
+    /// TBaseObject helpers it calls (SetTargetCreat, SetTargetXY, GetBackPosition).
+    /// </summary>
+    public sealed record RunState(
+        int X,
+        int Y,
+        Actor? Target,
+        int TargetX,
+        int TargetY,
+        uint SearchEnemyTick,
+        uint WalkTick,
+        int WalkSpeed,
+        int WalkDelay,
+        byte Direction,
+        bool IsDead = false,
+        bool IsDisabled = false,
+        bool IsGhost = false,
+        bool CanMove = true,
+        bool CoolEye = false,
+        uint TargetFocusTick = 0,
+        uint SetTargetCretTick = 0,
+        string? RequiredTargetName = null);
+
+    public sealed record RunResult(
+        RunState State,
+        bool GuardPassed,
+        bool SearchGateOpened,
+        bool TargetFound,
+        bool TargetChanged,
+        bool WalkGateOpened,
+        bool WalkDelayReset,
+        bool BackPositionRequested);
+
+    /// <summary>
+    /// Map operations invoked by ObjAxeMon.pas through m_PEnvir or the
+    /// inherited TBaseObject.GetBackPosition helper.
+    /// </summary>
+    public interface IAxeMonsterMap
+    {
+        bool CanFly(int sourceX, int sourceY, int targetX, int targetY);
+
+        /// <summary>
+        /// Mirrors TBaseObject.GetBackPosition(var nX, nY): the callee always
+        /// writes x/y, starting from the monster's current position.
+        /// </summary>
+        bool GetBackPosition(int currentX, int currentY, byte direction, out int x, out int y);
+    }
+
+    /// <summary>
+    /// Narrow host seam for the inherited monster runtime. The fly-axe damage,
+    /// paralysis, and network-effect pipeline remains host-owned.
+    /// </summary>
+    public interface IAxeMonsterHost
+    {
+        IAxeMonsterMap Map { get; }
+        uint ReadTick();
+        bool IsProperTarget(Actor target);
+        void RunInherited(RunState state);
+    }
 
     /// <summary>
     /// Mirrors the source's 3-second acquisition pass. Nearest distance is
@@ -114,10 +179,19 @@ public static class AxeMonsterBehavior
         foreach (var visible in visibleActors)
         {
             var actor = visible?.BaseObject;
-            if (actor is null || actor.IsDead || (actor.IsHidden && !state.CoolEye) || !isProperTarget(actor))
+            if (actor is null || actor.IsDead)
                 continue;
 
-            var distance = Math.Abs(state.X - actor.X) + Math.Abs(state.Y - actor.Y);
+            // ObjAxeMon.pas checks IsProperTarget before the hide/CoolEye gate.
+            if (!isProperTarget(actor))
+                continue;
+
+            if (actor.IsHidden && !state.CoolEye)
+                continue;
+
+            // M2Server.cfg uses -$Q- / -$R-, so the deltas, Abs calls, and sum
+            // all wrap at 32 bits.
+            var distance = ManhattanUnchecked(state.X, state.Y, actor.X, actor.Y);
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;
@@ -140,7 +214,7 @@ public static class AxeMonsterBehavior
         int random0To2,
         bool canFly,
         Func<int, int, int, int, byte>? nextDirection = null)
-        => AttackTarget(state, () => now, random0To2, canFly, nextDirection);
+        => AttackTargetCore(state, () => now, random0To2, (_, _, _, _) => canFly, nextDirection);
 
     /// <summary>
     /// Applies TDualAxeMonster.AttackTarget while preserving each distinct
@@ -152,73 +226,141 @@ public static class AxeMonsterBehavior
         int random0To2,
         bool canFly,
         Func<int, int, int, int, byte>? nextDirection = null)
+        => AttackTargetCore(state, readTick, random0To2, (_, _, _, _) => canFly, nextDirection);
+
+    /// <summary>
+    /// Applies TDualAxeMonster.AttackTarget through the host seam so CanFly and
+    /// timer reads share the same fakeable runtime contract as Run.
+    /// </summary>
+    public static AttackResult AttackTarget(
+        AttackState state,
+        IAxeMonsterHost host,
+        int random0To2,
+        Func<int, int, int, int, byte>? nextDirection = null)
     {
-        ArgumentNullException.ThrowIfNull(readTick);
+        ArgumentNullException.ThrowIfNull(host);
+        var map = host.Map;
+        ArgumentNullException.ThrowIfNull(map);
+        return AttackTargetCore(state, host.ReadTick, random0To2, map.CanFly, nextDirection);
+    }
 
-        var target = state.Target;
-        var timing = Wave9_032_AxeAttackTickSamplingPolicy.Apply(
-            new Wave9_032_AxeAttackTimingState(
-                state.HitTick,
-                state.NextHitTime,
-                state.HitDelay,
-                state.AttackCount,
-                state.AttackMax,
-                state.TargetFocusTick),
-            targetExists: target is not null,
-            targetInSafeZone: target?.IsInSafeZone ?? false,
-            targetWithinAttackWindow: target is not null &&
-                Math.Abs(state.X - target.X) <= 7 && Math.Abs(state.Y - target.Y) <= 7,
-            random0To2,
-            readTick);
+    /// <summary>
+    /// Models TDualAxeMonster.Run's search, target assignment, walk-delay reset,
+    /// and back-position request. The inherited TMonster.Run body is handed to
+    /// the host through RunInherited once the slice's own prelude completes.
+    /// </summary>
+    public static RunResult Run(
+        RunState state,
+        IEnumerable<VisibleActor?> visibleActors,
+        int random0To2,
+        IAxeMonsterHost host)
+    {
+        ArgumentNullException.ThrowIfNull(visibleActors);
+        ArgumentNullException.ThrowIfNull(host);
+        var map = host.Map;
+        ArgumentNullException.ThrowIfNull(map);
 
-        if (!timing.TargetEligible)
-            return new AttackResult(false, AttackAction.None, state);
+        var updated = state;
+        var guardPassed = !state.IsDead && !state.IsDisabled && !state.IsGhost && state.CanMove;
+        var searchGateOpened = false;
+        var targetFound = false;
+        var targetChanged = false;
+        var walkGateOpened = false;
+        var walkDelayReset = false;
+        var backPositionRequested = false;
 
-        if (!timing.HitGateOpened)
-            return new AttackResult(false, AttackAction.None, state);
-
-        if (target is null)
-            return new AttackResult(false, AttackAction.None, state);
-
-        var updated = state with
+        if (guardPassed)
         {
-            HitTick = timing.State.HitTick,
-            HitDelay = timing.State.HitDelay,
-            AttackCount = timing.State.AttackCount,
-            TargetFocusTick = timing.State.TargetFocusTick
-        };
-
-        if (timing.AttackHandled)
-        {
-            if (timing.AttackSlotAvailable && canFly)
+            uint intervalTick = host.ReadTick();
+            if (unchecked(intervalTick - state.SearchEnemyTick) >= SearchIntervalMilliseconds)
             {
-                var direction = (nextDirection ?? GetNextDirection)(state.X, state.Y, target!.X, target.Y);
-                // TDualAxeMonster.FlyAxeAttack writes m_btDirection after CanFly
-                // succeeds, before applying damage and emitting RM_FLYAXE. The
-                // host still owns that combat/effect pipeline; preserve the
-                // direction mutation here because it is part of our modeled state.
-                updated = updated with { Direction = direction };
-                return new AttackResult(true, AttackAction.LaunchFlyAxe, updated, direction);
+                searchGateOpened = true;
+                uint searchTick = host.ReadTick();
+                updated = updated with { SearchEnemyTick = searchTick };
+
+                Actor? nearest = null;
+                var nearestDistance = 9999;
+                foreach (var visible in visibleActors)
+                {
+                    var actor = visible?.BaseObject;
+                    if (actor is null || actor.IsDead)
+                        continue;
+
+                    // ObjAxeMon.pas checks IsProperTarget before the hide/CoolEye gate.
+                    if (!host.IsProperTarget(actor))
+                        continue;
+
+                    if (actor.IsHidden && !state.CoolEye)
+                        continue;
+
+                    var distance = ManhattanUnchecked(state.X, state.Y, actor.X, actor.Y);
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        nearest = actor;
+                    }
+                }
+
+                if (nearest is not null)
+                {
+                    targetFound = true;
+                    targetChanged = TrySetTargetCreat(ref updated, nearest, host);
+                }
             }
 
-            return new AttackResult(true, AttackAction.None, updated);
+            // The tick_diff comparison is the left operand of Delphi's
+            // short-circuited "and", so the walk clock is sampled even when the
+            // target is nil.
+            uint walkNowTick = host.ReadTick();
+            int walkThreshold = unchecked(state.WalkSpeed + state.WalkDelay);
+            walkGateOpened = (long)TickDiff(state.WalkTick, walkNowTick) > walkThreshold;
+            if (walkGateOpened && updated.Target is { } target)
+            {
+                // ObjAxeMon.pas clears m_nWalkDelay before checking distance, so
+                // even a target beyond four tiles resets the delay once the gate
+                // opens.
+                walkDelayReset = true;
+                updated = updated with { WalkDelay = 0 };
+
+                int dx = AbsUnchecked(unchecked(state.X - target.X));
+                int dy = AbsUnchecked(unchecked(state.Y - target.Y));
+                bool shouldChooseBackPosition;
+                if (dx <= 4 && dy <= 4)
+                {
+                    if (dx <= 2 && dy <= 2)
+                        shouldChooseBackPosition = random0To2 == 0;
+                    else
+                        shouldChooseBackPosition = true;
+                }
+                else
+                {
+                    shouldChooseBackPosition = false;
+                }
+
+                if (shouldChooseBackPosition)
+                {
+                    backPositionRequested = true;
+                    // GetBackPosition takes m_nTargetX/m_nTargetY by var and
+                    // overwrites them with the monster's current/back tile.
+                    map.GetBackPosition(state.X, state.Y, state.Direction, out int backX, out int backY);
+                    updated = updated with { TargetX = backX, TargetY = backY };
+                }
+            }
         }
 
-        var deltaX = Math.Abs(state.X - target.X);
-        var deltaY = Math.Abs(state.Y - target.Y);
-        if (ReferenceEquals(target.Environment, state.Environment))
-        {
-            if (deltaX <= 11 && deltaY <= 11)
-                return new AttackResult(false, AttackAction.MoveTowardTarget,
-                    updated);
-        }
-        else
-        {
-            return new AttackResult(false, AttackAction.DeleteTarget,
-                updated with { Target = null });
-        }
+        // "inherited;" runs after the guarded TDualAxeMonster.Run prelude in all
+        // cases, including when the prelude guard fails.
+        host.RunInherited(updated);
 
-        return new AttackResult(false, AttackAction.None, updated);
+        return new RunResult(
+            updated,
+            guardPassed,
+            searchGateOpened,
+            targetFound,
+            targetChanged,
+            walkGateOpened,
+            walkDelayReset,
+            backPositionRequested);
     }
 
     /// <summary>Implements Delphi's walk-tick/back-position threshold decisions.</summary>
@@ -233,15 +375,121 @@ public static class AxeMonsterBehavior
         int walkDelay,
         int random0To2)
     {
-        if (TickDiff(walkTick, now) <= (long)walkSpeed + walkDelay)
+        // Delphi evaluates walkSpeed + walkDelay as a 32-bit Integer before
+        // widening both comparison operands (W1023) with -$Q- in effect.
+        int threshold = unchecked(walkSpeed + walkDelay);
+        if ((long)TickDiff(walkTick, now) <= threshold)
             return false;
 
-        var dx = Math.Abs(x - targetX);
-        var dy = Math.Abs(y - targetY);
+        int dx = AbsUnchecked(unchecked(x - targetX));
+        int dy = AbsUnchecked(unchecked(y - targetY));
         if (dx > 4 || dy > 4)
             return false;
         if (dx <= 2 && dy <= 2)
             return random0To2 == 0;
+        return true;
+    }
+
+    private static AttackResult AttackTargetCore(
+        AttackState state,
+        Func<uint> readTick,
+        int random0To2,
+        Func<int, int, int, int, bool> canFly,
+        Func<int, int, int, int, byte>? nextDirection)
+    {
+        ArgumentNullException.ThrowIfNull(readTick);
+        ArgumentNullException.ThrowIfNull(canFly);
+
+        var target = state.Target;
+        if (target is null || target.IsInSafeZone)
+            return new AttackResult(false, AttackAction.None, state);
+
+        uint gateTick = readTick();
+        // tick_diff returns Cardinal; Delphi widens Cardinal vs Integer to Int64
+        // (W1023), but evaluates NextHitTime + HitDelay as a wrapping Integer
+        // first under -$Q-.
+        int hitThreshold = unchecked(state.NextHitTime + state.HitDelay);
+        if ((long)TickDiff(state.HitTick, gateTick) <= hitThreshold)
+            return new AttackResult(false, AttackAction.None, state);
+
+        uint hitTick = readTick();
+        var updated = state with { HitTick = hitTick, HitDelay = 0 };
+
+        if (WithinUncheckedRange(state.X, state.Y, target.X, target.Y, 7))
+        {
+            if (unchecked(state.AttackMax - 1) > state.AttackCount)
+            {
+                uint focusTick = readTick();
+                updated = updated with
+                {
+                    AttackCount = unchecked(state.AttackCount + 1),
+                    TargetFocusTick = focusTick
+                };
+
+                if (canFly(state.X, state.Y, target.X, target.Y))
+                {
+                    // FlyAxeAttack calls CanFly first and only then writes
+                    // m_btDirection and runs the host-owned damage pipeline.
+                    byte direction = (nextDirection ?? GetNextDirection)(state.X, state.Y, target.X, target.Y);
+                    updated = updated with { Direction = direction };
+                    return new AttackResult(true, AttackAction.LaunchFlyAxe, updated, direction);
+                }
+
+                return new AttackResult(true, AttackAction.None, updated);
+            }
+
+            if (random0To2 == 0)
+                updated = updated with { AttackCount = 0 };
+
+            return new AttackResult(true, AttackAction.None, updated);
+        }
+
+        if (ReferenceEquals(target.Environment, state.Environment))
+        {
+            if (WithinUncheckedRange(state.X, state.Y, target.X, target.Y, 11))
+            {
+                // SetTargetXY updates m_nTargetX/m_nTargetY, consumed later by
+                // Run's GetBackPosition(m_nTargetX, m_nTargetY).
+                return new AttackResult(
+                    false,
+                    AttackAction.MoveTowardTarget,
+                    updated with { TargetX = target.X, TargetY = target.Y });
+            }
+
+            return new AttackResult(false, AttackAction.None, updated);
+        }
+
+        // DelTargetCreat clears only m_TargetCret; target coordinates remain.
+        return new AttackResult(false, AttackAction.DeleteTarget, updated with { Target = null });
+    }
+
+    private static bool TrySetTargetCreat(
+        ref RunState state,
+        Actor candidate,
+        IAxeMonsterHost host)
+    {
+        // TBaseObject.SetTargetCreat compares object pointers and does nothing
+        // when the candidate is already the current target.
+        if (ReferenceEquals(state.Target, candidate))
+            return false;
+
+        if (!string.IsNullOrEmpty(state.RequiredTargetName) &&
+            !DelphiSameText(candidate.Name ?? string.Empty, state.RequiredTargetName))
+            return false;
+
+        if (candidate.IsDead || candidate.IsGhost)
+            return false;
+
+        // SetTargetCreat samples MyGetTickCount twice: once for
+        // m_dwTargetFocusTick and once for m_dwSetTargetCretTick.
+        uint targetFocusTick = host.ReadTick();
+        uint setTargetCretTick = host.ReadTick();
+        state = state with
+        {
+            Target = candidate,
+            TargetFocusTick = targetFocusTick,
+            SetTargetCretTick = setTargetCretTick
+        };
         return true;
     }
 
@@ -281,6 +529,32 @@ public static class AxeMonsterBehavior
         };
     }
 
+    private static int ManhattanUnchecked(int x1, int y1, int x2, int y2) =>
+        unchecked(
+            AbsUnchecked(unchecked(x1 - x2)) +
+            AbsUnchecked(unchecked(y1 - y2)));
+
+    private static bool WithinUncheckedRange(int x1, int y1, int x2, int y2, int range) =>
+        AbsUnchecked(unchecked(x1 - x2)) <= range &&
+        AbsUnchecked(unchecked(y1 - y2)) <= range;
+
     private static int AbsUnchecked(int value) =>
-        value == int.MinValue ? int.MinValue : Math.Abs(value);
+        value < 0 ? unchecked(-value) : value;
+
+    private static bool DelphiSameText(string left, string right)
+    {
+        if (left.Length != right.Length)
+            return false;
+
+        for (int i = 0; i < left.Length; i++)
+        {
+            if (FoldAscii(left[i]) != FoldAscii(right[i]))
+                return false;
+        }
+
+        return true;
+    }
+
+    private static char FoldAscii(char value) =>
+        value is >= 'a' and <= 'z' ? (char)(value - ('a' - 'A')) : value;
 }

@@ -63,11 +63,9 @@ public sealed class TfrmTXTEditor : Form
     private bool _searchSelectionOnly;
     private bool _searchWholeWords;
     private bool _searchRegex;
-    private Encoding _fileEncoding = new UTF8Encoding(false);
+    private Encoding _fileEncoding = TxtEditorFileCodec.DefaultAnsiEncoding;
     private bool _fileHasBom;
-
-    [DllImport("kernel32.dll")]
-    private static extern uint GetACP();
+    private string _fileLineEnding = TxtEditorFileCodec.DefaultLineEnding;
 
     public TfrmTXTEditor()
     {
@@ -294,15 +292,22 @@ public sealed class TfrmTXTEditor : Form
         if (!File.Exists(HistoryPath)) return;
         try
         {
-            foreach (var path in File.ReadAllLines(HistoryPath).Reverse()) AddHistory(path);
+            foreach (var path in TxtEditorFileCodec.ReadHistoryFile(HistoryPath).Reverse()) AddHistory(path);
         }
         catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private void SaveHistory()
     {
-        try { File.WriteAllLines(HistoryPath, _history.Items.Cast<HistoryEntry>().Select(h => h.Path)); }
+        try
+        {
+            TxtEditorFileCodec.WriteHistoryFile(
+                HistoryPath,
+                _history.Items.Cast<HistoryEntry>().Select(h => h.Path));
+        }
         catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private void AddHistory(string path)
@@ -320,10 +325,11 @@ public sealed class TfrmTXTEditor : Form
         if (!ConfirmDiscardOrSave()) return false;
         try
         {
-            var fileBytes = File.ReadAllBytes(path);
-            (_fileEncoding, _fileHasBom) = DetectEncoding(fileBytes);
-            var offset = _fileHasBom ? _fileEncoding.GetPreamble().Length : 0;
-            _editor.Text = _fileEncoding.GetString(fileBytes, offset, fileBytes.Length - offset);
+            var script = TxtEditorFileCodec.ReadScriptFile(path);
+            _fileEncoding = script.Encoding;
+            _fileHasBom = script.HasBom;
+            _fileLineEnding = script.LineEnding;
+            _editor.Text = script.Text;
             _editor.Modified = false;
             _currentFile = path;
             _fileStatus.Text = $"脚本路径：{path}";
@@ -333,7 +339,7 @@ public sealed class TfrmTXTEditor : Form
             UpdateEditorStatus();
             return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
         {
             MessageBox.Show(this, "打开文件失败，文件可能被占用！\r\n" + ex.Message, "提示", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
@@ -361,12 +367,12 @@ public sealed class TfrmTXTEditor : Form
         if (_editor.ReadOnly) { MessageBox.Show(this, "当前脚本文件设置为只读状态，无法对修改进行保存！"); return; }
         try
         {
-            var textBytes = _fileEncoding.GetBytes(_editor.Text);
-            using (var stream = File.Create(_currentFile))
-            {
-                if (_fileHasBom) stream.Write(_fileEncoding.GetPreamble());
-                stream.Write(textBytes);
-            }
+            TxtEditorFileCodec.WriteScriptFile(
+                _currentFile,
+                _editor.Text,
+                _fileEncoding,
+                _fileHasBom,
+                _fileLineEnding);
             if (_currentNpcIndex >= 0 && _currentNpcIndex < _npcs.Items.Count) _npcs.SetItemChecked(_currentNpcIndex, true);
             _editor.Modified = false;
             RefreshScriptSections();
@@ -382,16 +388,6 @@ public sealed class TfrmTXTEditor : Form
     {
         using var dialog = new SaveFileDialog { Filter = "文本脚本 (*.txt)|*.txt", FileName = "Untitled.txt" };
         if (dialog.ShowDialog(this) == DialogResult.OK) { _currentFile = dialog.FileName; SaveCurrentFile(); }
-    }
-
-    private static (Encoding Encoding, bool HasBom) DetectEncoding(byte[] bytes)
-    {
-        if (bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble)) return (new UTF8Encoding(true), true);
-        if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE) return (Encoding.Unicode, true);
-        if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF) return (Encoding.BigEndianUnicode, true);
-        // Delphi's BOM-less TStrings.LoadFromFile follows the Windows ANSI code page.
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        return (Encoding.GetEncoding((int)GetACP()), false);
     }
 
     private string MerchantScriptDirectory(MerchantScriptEntry npc)
@@ -842,4 +838,399 @@ public sealed class TfrmTXTEditor : Form
             Controls.Add(ok); Controls.Add(cancel); AcceptButton = ok; CancelButton = cancel;
         }
     }
+}
+
+internal static class TxtEditorFileCodec
+{
+    internal const string DefaultLineEnding = "\r\n";
+    private static readonly UTF8Encoding StrictUtf8Decoder =
+        new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+
+    internal static Encoding DefaultAnsiEncoding { get; } = CreateDefaultAnsiEncoding();
+
+    internal static (Encoding Encoding, bool HasBom) DetectEncoding(
+        byte[] bytes,
+        Encoding? defaultEncoding = null)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble))
+            return (Encoding.UTF8, true);
+        if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+            return (Encoding.Unicode, true);
+        if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+            return (Encoding.BigEndianUnicode, true);
+        return (defaultEncoding ?? DefaultAnsiEncoding, false);
+    }
+
+    internal static (string Text, Encoding Encoding, bool HasBom, string LineEnding) DecodeScript(
+        byte[] bytes,
+        Encoding? defaultEncoding = null)
+    {
+        (Encoding encoding, bool hasBom) = DetectEncoding(bytes, defaultEncoding);
+        int offset = hasBom ? encoding.GetPreamble().Length : 0;
+        string text = DecodeBytes(bytes, offset, bytes.Length - offset, encoding);
+        return (text, encoding, hasBom, DetectLineEnding(text));
+    }
+
+    internal static (string Text, Encoding Encoding, bool HasBom, string LineEnding) ReadScriptFile(
+        string path,
+        Encoding? defaultEncoding = null)
+    {
+        return DecodeScript(ReadAllBytesSharedRead(path), defaultEncoding);
+    }
+
+    internal static byte[] EncodeScript(
+        string text,
+        Encoding encoding,
+        bool hasBom,
+        string lineEnding)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(encoding);
+        byte[] payload = EncodeBytes(NormalizeLineEndings(text, lineEnding), encoding);
+        byte[] preamble = hasBom ? encoding.GetPreamble() : Array.Empty<byte>();
+        if (preamble.Length == 0)
+            return payload;
+
+        byte[] result = new byte[preamble.Length + payload.Length];
+        preamble.CopyTo(result, 0);
+        payload.CopyTo(result, preamble.Length);
+        return result;
+    }
+
+    internal static void WriteScriptFile(
+        string path,
+        string text,
+        Encoding encoding,
+        bool hasBom,
+        string lineEnding)
+    {
+        WriteExclusive(path, EncodeScript(text, encoding, hasBom, lineEnding));
+    }
+
+    internal static string[] DecodeHistoryLines(
+        byte[] bytes,
+        Encoding? defaultEncoding = null)
+    {
+        (Encoding encoding, bool hasBom) = DetectEncoding(bytes, defaultEncoding);
+        int offset = hasBom ? encoding.GetPreamble().Length : 0;
+        string text = DecodeBytes(bytes, offset, bytes.Length - offset, encoding);
+        return SplitTStringsLines(text);
+    }
+
+    internal static string[] ReadHistoryFile(
+        string path,
+        Encoding? defaultEncoding = null)
+    {
+        return DecodeHistoryLines(ReadAllBytesSharedRead(path), defaultEncoding);
+    }
+
+    internal static byte[] EncodeHistoryLines(
+        IEnumerable<string> lines,
+        Encoding? encoding = null)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        var text = new StringBuilder();
+        foreach (string line in lines)
+        {
+            if (line is null)
+                throw new ArgumentException("History lines cannot contain null.", nameof(lines));
+            text.Append(line);
+            text.Append("\r\n");
+        }
+        return EncodeBytes(text.ToString(), encoding ?? DefaultAnsiEncoding);
+    }
+
+    internal static void WriteHistoryFile(
+        string path,
+        IEnumerable<string> lines,
+        Encoding? encoding = null)
+    {
+        WriteExclusive(path, EncodeHistoryLines(lines, encoding));
+    }
+
+    internal static string DetectLineEnding(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        bool hasCr = false;
+        bool hasLf = false;
+        bool hasUnicodeSeparator = false;
+        foreach (char value in text)
+        {
+            if (value == '\r') hasCr = true;
+            else if (value == '\n') hasLf = true;
+            else if (value == '\u2028') hasUnicodeSeparator = true;
+        }
+        if (hasUnicodeSeparator) return "\u2028";
+        if (hasCr && !hasLf) return "\r";
+        if (hasLf && !hasCr) return "\n";
+        return DefaultLineEnding;
+    }
+
+    internal static string NormalizeLineEndings(string text, string lineEnding)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (lineEnding is not ("\r\n" or "\n" or "\r" or "\u2028"))
+            throw new ArgumentException("Unsupported line ending.", nameof(lineEnding));
+
+        bool containsBreak = false;
+        foreach (char value in text)
+        {
+            if (value is '\r' or '\n' or '\u2028' ||
+                (value == '\v' && lineEnding == "\u2028"))
+            {
+                containsBreak = true;
+                break;
+            }
+        }
+        if (!containsBreak)
+            return text;
+
+        var result = new StringBuilder(text.Length);
+        for (int i = 0; i < text.Length; i++)
+        {
+            char value = text[i];
+            if (value == '\r')
+            {
+                if (i + 1 < text.Length && text[i + 1] == '\n')
+                    i++;
+                result.Append(lineEnding);
+            }
+            else if (value == '\u2028' || (value == '\v' && lineEnding == "\u2028"))
+            {
+                result.Append(lineEnding);
+            }
+            else if (value == '\n')
+            {
+                result.Append(lineEnding);
+            }
+            else
+            {
+                result.Append(value);
+            }
+        }
+        return result.ToString();
+    }
+
+    private static Encoding CreateDefaultAnsiEncoding()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        int codePage = OperatingSystem.IsWindows() ? checked((int)GetACP()) : 1252;
+        try
+        {
+            return Encoding.GetEncoding(
+                codePage,
+                EncoderFallback.ReplacementFallback,
+                DecoderFallback.ReplacementFallback);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+        {
+            return Encoding.GetEncoding(
+                1252,
+                EncoderFallback.ReplacementFallback,
+                DecoderFallback.ReplacementFallback);
+        }
+    }
+
+    private static byte[] EncodeBytes(string text, Encoding encoding)
+    {
+        if (text.Length == 0)
+            return Array.Empty<byte>();
+        if (encoding.CodePage == Encoding.Unicode.CodePage)
+            return EncodeUtf16(text, bigEndian: false);
+        if (encoding.CodePage == Encoding.BigEndianUnicode.CodePage)
+            return EncodeUtf16(text, bigEndian: true);
+        if (UsesWindowsCodePageApi(encoding) &&
+            TryEncodeWindowsCodePage(text, encoding.CodePage, out byte[] bytes))
+        {
+            return bytes;
+        }
+        return encoding.GetBytes(text);
+    }
+
+    private static string DecodeBytes(byte[] bytes, int offset, int count, Encoding encoding)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (count == 0)
+            return string.Empty;
+        if (encoding.CodePage == Encoding.Unicode.CodePage)
+            return DecodeUtf16(bytes, offset, count, bigEndian: false);
+        if (encoding.CodePage == Encoding.BigEndianUnicode.CodePage)
+            return DecodeUtf16(bytes, offset, count, bigEndian: true);
+        if (encoding.CodePage == Encoding.UTF8.CodePage)
+            return StrictUtf8Decoder.GetString(bytes, offset, count);
+        if (UsesWindowsCodePageApi(encoding))
+        {
+            byte[] input = offset == 0 && count == bytes.Length
+                ? bytes
+                : bytes.AsSpan(offset, count).ToArray();
+            if (TryDecodeWindowsCodePage(input, encoding.CodePage, out string text))
+                return text;
+        }
+        return encoding.GetString(bytes, offset, count);
+    }
+
+    private static string DecodeUtf16(byte[] bytes, int offset, int count, bool bigEndian)
+    {
+        int charCount = count / 2;
+        if (charCount == 0)
+            throw new DecoderFallbackException("The UTF-16 payload has no complete code unit.");
+
+        char[] chars = new char[charCount];
+        for (int i = 0; i < charCount; i++)
+        {
+            int index = offset + (i * 2);
+            chars[i] = bigEndian
+                ? (char)((bytes[index] << 8) | bytes[index + 1])
+                : (char)(bytes[index] | (bytes[index + 1] << 8));
+        }
+        return new string(chars);
+    }
+
+    private static byte[] EncodeUtf16(string text, bool bigEndian)
+    {
+        byte[] bytes = new byte[checked(text.Length * 2)];
+        for (int i = 0; i < text.Length; i++)
+        {
+            char value = text[i];
+            int index = i * 2;
+            if (bigEndian)
+            {
+                bytes[index] = (byte)(value >> 8);
+                bytes[index + 1] = (byte)value;
+            }
+            else
+            {
+                bytes[index] = (byte)value;
+                bytes[index + 1] = (byte)(value >> 8);
+            }
+        }
+        return bytes;
+    }
+
+    private static bool UsesWindowsCodePageApi(Encoding encoding)
+    {
+        int codePage = encoding.CodePage;
+        return OperatingSystem.IsWindows() &&
+            codePage is > 0 and not 1200 and not 1201 and not 1202 and not 1203 and not 65000 and not 65001;
+    }
+
+    private static bool TryEncodeWindowsCodePage(string text, int codePage, out byte[] bytes)
+    {
+        uint nativeCodePage = checked((uint)codePage);
+        int required = WideCharToMultiByte(
+            nativeCodePage, 0, text, text.Length, null, 0, IntPtr.Zero, IntPtr.Zero);
+        if (required <= 0)
+        {
+            bytes = Array.Empty<byte>();
+            return false;
+        }
+
+        byte[] buffer = new byte[required];
+        int written = WideCharToMultiByte(
+            nativeCodePage, 0, text, text.Length, buffer, buffer.Length, IntPtr.Zero, IntPtr.Zero);
+        if (written != required)
+        {
+            bytes = Array.Empty<byte>();
+            return false;
+        }
+        bytes = buffer;
+        return true;
+    }
+
+    private static bool TryDecodeWindowsCodePage(byte[] bytes, int codePage, out string text)
+    {
+        uint nativeCodePage = checked((uint)codePage);
+        int required = MultiByteToWideCharSize(
+            nativeCodePage, 0, bytes, bytes.Length, IntPtr.Zero, 0);
+        if (required <= 0)
+        {
+            text = string.Empty;
+            return false;
+        }
+
+        char[] buffer = new char[required];
+        int written = MultiByteToWideCharBuffer(
+            nativeCodePage, 0, bytes, bytes.Length, buffer, buffer.Length);
+        if (written != required)
+        {
+            text = string.Empty;
+            return false;
+        }
+        text = new string(buffer);
+        return true;
+    }
+
+    private static string[] SplitTStringsLines(string text)
+    {
+        if (text.Length == 0)
+            return Array.Empty<string>();
+
+        var lines = new List<string>();
+        int start = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            char value = text[i];
+            if (value is not ('\r' or '\n'))
+                continue;
+            lines.Add(text[start..i]);
+            if (value == '\r' && i + 1 < text.Length && text[i + 1] == '\n')
+                i++;
+            start = i + 1;
+        }
+        if (start < text.Length)
+            lines.Add(text[start..]);
+        return lines.ToArray();
+    }
+
+    private static byte[] ReadAllBytesSharedRead(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        long length = stream.Length;
+        if (length > Array.MaxLength)
+            throw new IOException("The file is too large to load into a single buffer.");
+        byte[] bytes = new byte[checked((int)length)];
+        stream.ReadExactly(bytes);
+        return bytes;
+    }
+
+    private static void WriteExclusive(string path, byte[] bytes)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        stream.Write(bytes);
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int WideCharToMultiByte(
+        uint CodePage,
+        uint dwFlags,
+        string lpWideCharStr,
+        int cchWideChar,
+        [Out] byte[]? lpMultiByteStr,
+        int cbMultiByte,
+        IntPtr lpDefaultChar,
+        IntPtr lpUsedDefaultChar);
+
+    [DllImport("kernel32.dll", EntryPoint = "MultiByteToWideChar", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int MultiByteToWideCharSize(
+        uint CodePage,
+        uint dwFlags,
+        [In] byte[] lpMultiByteStr,
+        int cbMultiByte,
+        IntPtr lpWideCharStr,
+        int cchWideChar);
+
+    [DllImport("kernel32.dll", EntryPoint = "MultiByteToWideChar", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int MultiByteToWideCharBuffer(
+        uint CodePage,
+        uint dwFlags,
+        [In] byte[] lpMultiByteStr,
+        int cbMultiByte,
+        [Out] char[] lpWideCharStr,
+        int cchWideChar);
 }

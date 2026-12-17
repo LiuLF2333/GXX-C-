@@ -25,7 +25,7 @@ public interface IMySqlStorageDiagnostics
 /// ItemType=0 filters used by bulk loading and GetAllHumans. Item blobs/packed records are
 /// delegated to IMySqlStorageItemAdapter because their layout belongs to M2DataCommon.
 /// </summary>
-public sealed class MySqlStorageDB
+public sealed class MySqlStorageDB : IStorageDbProvider
 {
     private static readonly string[] ChildTables =
     [
@@ -63,6 +63,9 @@ public sealed class MySqlStorageDB
         }
     }
 
+    /// <summary>Operations open and close their own connections, so no persistent provider state remains.</summary>
+    public void Shutdown() { }
+
     public void LoadStorageItems(string humanName, IList<object> destination, ref int storageId)
     {
         ArgumentNullException.ThrowIfNull(destination);
@@ -74,7 +77,18 @@ public sealed class MySqlStorageDB
                 using var db = Open();
                 storageId = ResolveStorageId(db, humanName);
                 if (storageId != 0)
-                    foreach (var item in items.LoadItems(db, storageId, 0, sortByDbIndex: true)) destination.Add(item);
+                {
+                    try
+                    {
+                        foreach (var item in items.LoadItems(db, storageId, 0, sortByDbIndex: true)) destination.Add(item);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Delphi calls Owner.LoadItemsFromDB here, whose wrapper catches
+                        // and reports item-load failures before returning to TStorageDB.
+                        diagnostics.Report("TM2DataDB:LoadItemsFromDB", ex);
+                    }
+                }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:LoadStorageItems", ex); }
         }
@@ -106,7 +120,7 @@ public sealed class MySqlStorageDB
                 }
                 catch
                 {
-                    TryRollback(transaction);
+                    transaction.Rollback();
                 }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:SaveStorageItems", ex); }
@@ -141,6 +155,7 @@ public sealed class MySqlStorageDB
     {
         lock (sync)
         {
+            if (storageId < 0) return false;
             try
             {
                 using var db = Open();
@@ -159,7 +174,7 @@ public sealed class MySqlStorageDB
                     transaction.Commit();
                     return true;
                 }
-                catch { TryRollback(transaction); return false; }
+                catch { transaction.Rollback(); return false; }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:DeleteStorageItem", ex); return false; }
         }
@@ -169,6 +184,7 @@ public sealed class MySqlStorageDB
     {
         lock (sync)
         {
+            if (storageId < 0) return false;
             try
             {
                 using var db = Open();
@@ -183,7 +199,7 @@ public sealed class MySqlStorageDB
                     transaction.Commit();
                     return true;
                 }
-                catch { TryRollback(transaction); return false; }
+                catch { transaction.Rollback(); return false; }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:ClearStorageItem", ex); return false; }
         }
@@ -225,6 +241,14 @@ public sealed class MySqlStorageDB
             catch (Exception ex) { diagnostics.Report("TStorageDB:GetAllHumans", ex); }
         }
         return result;
+    }
+
+    public void GetAllHumans(IList<TStorageHuman> destination)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        destination.Clear();
+        foreach (MySqlStorageHuman human in GetAllHumans())
+            destination.Add(new TStorageHuman(human.StorageId, human.HumanName));
     }
 
     private int ResolveStorageId(DbConnection db, string humanName)
@@ -294,6 +318,4 @@ public sealed class MySqlStorageDB
         command.Transaction = transaction;
         return command.ExecuteNonQuery();
     }
-
-    private static void TryRollback(DbTransaction transaction) { try { transaction.Rollback(); } catch { } }
 }

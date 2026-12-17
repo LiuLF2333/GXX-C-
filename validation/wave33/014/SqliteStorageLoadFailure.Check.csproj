@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../staged/M2Engine/SqliteStorageDB.cs" />
+    <Compile Include="../../../staged/M2Engine/StorageDbProvider.cs" Link="StorageDbProvider.cs" />
     <Compile Include="Program.cs" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <None Include="../../../../M2Engine/SqliteStorageDB.pas" Link="SqliteStorageDB.pas" CopyToOutputDirectory="PreserveNewest" />

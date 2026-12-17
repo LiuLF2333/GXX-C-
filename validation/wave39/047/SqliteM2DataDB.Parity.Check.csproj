@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <Compile Include="../../../staged/M2Engine/SqliteM2DataDB.cs" Link="SqliteM2DataDB.cs" />
+    <Compile Include="../../../staged/Common/SqliteCreateTableSql.cs" Link="SqliteCreateTableSql.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/SqliteM2DataDB.pas" Link="Sources/SqliteM2DataDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/SqliteStorageDB.pas" Link="Sources/SqliteStorageDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Sources/Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/SqliteCreateTableSql.pas" Link="Sources/SqliteCreateTableSql.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../Component/SQLite3Wrap/SQLite3DataBase.pas" Link="Sources/SQLite3DataBase.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

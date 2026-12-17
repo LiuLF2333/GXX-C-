@@ -125,7 +125,10 @@ static void CheckUserShop()
     using var anchor = new SqliteConnection(cs); anchor.Open(); Exec(anchor, ShopSchema);
     var repo = new ShopRepository(); var options = new ShopOptions(); var shop = new SqliteUserShopDatabase(() => new SqliteConnection(cs), repo, options, 1);
     Check(shop.AddShop("Alice shop", "Alice") && !shop.AddShop("Other", "Alice") && shop.AddShop("Bob shop", "Bob"), "shop creation enforces unique human owner");
-    Check(shop.UpdateHumanBusiness("Alice", true), "business flag update succeeds");
+    Check(!shop.UpdateHumanBusiness("Alice", true),
+        "business update returns false because a completed UPDATE yields SQLITE_DONE");
+    Check(shop.GetUserShopInfo("Alice") is { IsBusiness: true },
+        "business update still changes the row");
     Check(shop.AddItem(1, NewShopItem(3, 40, "Silver")) && shop.AddItem(1, NewShopItem(4, 90, "Gold")), "shop item insertion delegates payload save");
     Check(shop.GetSellItems(false, 0, humanName: "Alice", category: ShopItemCategory.Selling).Count == 2, "shop listing reads active items");
     Check(shop.BuyItem(1, 1, "Buyer") && shop.GetMoneyItem(1, 1), "shop buy and money collection update state");

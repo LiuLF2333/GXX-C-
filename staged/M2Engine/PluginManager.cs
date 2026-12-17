@@ -222,7 +222,7 @@ internal sealed class PinnedScriptCommandParam : IDisposable
 
     private nint StringPointer(string? value, Encoding encoding)
     {
-        if (value is null) return 0;
+        if (string.IsNullOrEmpty(value)) return 0;
         var bytes = encoding.GetBytes(value + "\0");
         var pointer = Marshal.AllocHGlobal(bytes.Length);
         Marshal.Copy(bytes, 0, pointer, bytes.Length);
@@ -274,9 +274,13 @@ public static class PluginAbi
 public sealed class Plugin : IDisposable
 {
     private readonly PluginManager _owner;
+    private readonly object _lifecycleSync = new();
     private nint _module;
     private bool _initialized;
     private bool _disposed;
+    private bool _initializing;
+    private bool _unloadPending;
+    private bool _unloading;
     private IPluginAppFunctionTable? _appFunctionTable;
     private PluginAbi.UnInit? _hostUnInit;
     private Action? _releaseModule;
@@ -347,58 +351,26 @@ public sealed class Plugin : IDisposable
     public void CompleteHostInitialization(string description, PluginHookSet hooks,
         IPluginAppFunctionTable appFunctionTable, PluginAbi.UnInit? unInit, Action? releaseModule)
     {
-        if (_initialized) throw new InvalidOperationException("Plugin is already initialized.");
         ArgumentNullException.ThrowIfNull(hooks);
         ArgumentNullException.ThrowIfNull(appFunctionTable);
-        _appFunctionTable = appFunctionTable;
-        _hostUnInit = unInit;
-        _releaseModule = releaseModule;
-        IsSystemDefined = true;
-        Description = description ?? string.Empty;
-        HookGetIPLocal = hooks.HookGetIPLocal;
-        HookEngineReadyToStart = hooks.HookEngineReadyToStart;
-        HookEngineStartComplete = hooks.HookEngineStartComplete;
-        HookEngineReloadComplete = hooks.HookEngineReloadComplete;
-        HookLoadScriptFile = hooks.HookLoadScriptFile;
-        HookCloneCommonFile = hooks.HookCloneCommonFile;
-        HookChangeCommonFile = hooks.HookChangeCommonFile;
-        HookDecryptScriptFile = hooks.HookDecryptScriptFile;
-        HookDecryptScriptLine = hooks.HookDecryptScriptLine;
-        HookNpcLoadConditionCmd = hooks.HookNpcLoadConditionCmd;
-        HookNpcConditionProcess = hooks.HookNpcConditionProcess;
-        HookNpcLoadActionCmd = hooks.HookNpcLoadActionCmd;
-        HookNpcActionProcess = hooks.HookNpcActionProcess;
-        HookUserSelect = hooks.HookUserSelect;
-        HookUserCommand = hooks.HookUserCommand;
-        HookGetVariableText = hooks.HookGetVariableText;
-        HookBaseObjectCreate = hooks.HookBaseObjectCreate;
-        HookBaseObjectRecalAbilBegin = hooks.HookBaseObjectRecalAbilBegin;
-        HookBaseObjectRecalAbilEnd = hooks.HookBaseObjectRecalAbilEnd;
-        HookBaseObjectRun = hooks.HookBaseObjectRun;
-        HookBaseObjectProcessMsg = hooks.HookBaseObjectProcessMsg;
-        HookBaseObjectStruck = hooks.HookBaseObjectStruck;
-        HookBaseObjectMagicStruck = hooks.HookBaseObjectMagicStruck;
-        HookBaseObjectAttack = hooks.HookBaseObjectAttack;
-        HookBaseObjectMagicAttack = hooks.HookBaseObjectMagicAttack;
-        HookBaseObjectDie = hooks.HookBaseObjectDie;
-        HookBaseObjectMakeGhost = hooks.HookBaseObjectMakeGhost;
-        HookBaseObjectFree = hooks.HookBaseObjectFree;
-        HookPlayerCreate = hooks.HookPlayerCreate;
-        HookPlayerLogin1 = hooks.HookPlayerLogin1;
-        HookPlayerLogin2 = hooks.HookPlayerLogin2;
-        HookPlayerLogin3 = hooks.HookPlayerLogin3;
-        HookPlayerLogin4 = hooks.HookPlayerLogin4;
-        HookPlayerRun = hooks.HookPlayerRun;
-        HookPlayerViewRangeNewObject = hooks.HookPlayerViewRangeNewObject;
-        HookPlayerProcessMsgBegin = hooks.HookPlayerProcessMsgBegin;
-        HookPlayerProcessMsgEnd = hooks.HookPlayerProcessMsgEnd;
-        HookPlayerFree = hooks.HookPlayerFree;
-        HookDummyObjectRunBegin = hooks.HookDummyObjectRunBegin;
-        HookDummyObjectRunEnd = hooks.HookDummyObjectRunEnd;
-        HookHeroObjectCreate = hooks.HookHeroObjectCreate;
-        HookHeroObjectFree = hooks.HookHeroObjectFree;
-        _initialized = true;
-        _owner.Attach(this);
+        lock (_lifecycleSync)
+        {
+            ThrowIfDisposed();
+            if (_initialized) throw new InvalidOperationException("Plugin is already initialized.");
+            _appFunctionTable = appFunctionTable;
+            _hostUnInit = unInit;
+            _releaseModule = releaseModule;
+            IsSystemDefined = true;
+            Description = description ?? string.Empty;
+            ApplyHooks(hooks);
+            _initialized = true;
+            try { _owner.Attach(this); }
+            catch
+            {
+                _initialized = false;
+                throw;
+            }
+        }
     }
 
     /// <summary>
@@ -407,16 +379,25 @@ public sealed class Plugin : IDisposable
     /// </summary>
     internal void CompleteManagedInitialization(IManagedPlugin managedPlugin)
     {
-        if (_initialized) throw new InvalidOperationException("Plugin is already initialized.");
         ArgumentNullException.ThrowIfNull(managedPlugin);
         PluginHookSet hooks = managedPlugin.Hooks ?? throw new ArgumentNullException(nameof(managedPlugin.Hooks));
-        _managedPlugin = managedPlugin;
-        FileName = managedPlugin.Name ?? string.Empty;
-        Description = managedPlugin.Description ?? string.Empty;
-        IsSystemDefined = false;
-        ApplyHooks(hooks);
-        _initialized = true;
-        _owner.Attach(this);
+        lock (_lifecycleSync)
+        {
+            ThrowIfDisposed();
+            if (_initialized) throw new InvalidOperationException("Plugin is already initialized.");
+            _managedPlugin = managedPlugin;
+            FileName = managedPlugin.Name ?? string.Empty;
+            Description = managedPlugin.Description ?? string.Empty;
+            IsSystemDefined = false;
+            ApplyHooks(hooks);
+            _initialized = true;
+            try { _owner.Attach(this); }
+            catch
+            {
+                _initialized = false;
+                throw;
+            }
+        }
     }
 
     private void ApplyHooks(PluginHookSet hooks)
@@ -467,19 +448,35 @@ public sealed class Plugin : IDisposable
 
     public void AbortHostInitialization(IPluginAppFunctionTable? appFunctionTable, Action? releaseModule)
     {
-        if (_initialized) throw new InvalidOperationException("An initialized plugin must be disposed normally.");
-        _appFunctionTable = appFunctionTable;
-        _releaseModule = releaseModule;
-        IsSystemDefined = true;
-        Dispose();
+        lock (_lifecycleSync)
+        {
+            if (_initialized) throw new InvalidOperationException("An initialized plugin must be disposed normally.");
+            if (_disposed) return;
+            _appFunctionTable = appFunctionTable;
+            _releaseModule = releaseModule;
+            IsSystemDefined = true;
+            Dispose();
+        }
     }
 
     public PluginMenuItem AddMenu(string caption, PluginMenuItem? parent = null, Action? onClick = null)
     {
         var item = new PluginMenuItem(caption, onClick) { Parent = parent };
-        if (parent is null) _menuItems.Add(item);
+        if (parent is null || !IsRegisteredMenu(parent)) _menuItems.Add(item);
         else parent.Items.Add(item);
         return item;
+    }
+
+    private bool IsRegisteredMenu(PluginMenuItem candidate)
+    {
+        var pending = new Stack<PluginMenuItem>(_menuItems);
+        while (pending.Count > 0)
+        {
+            PluginMenuItem current = pending.Pop();
+            if (ReferenceEquals(current, candidate)) return true;
+            foreach (PluginMenuItem child in current.Items) pending.Push(child);
+        }
+        return false;
     }
 
     public int IndexOfMenu(PluginMenuItem item, PluginMenuItem? parent = null)
@@ -502,50 +499,95 @@ public sealed class Plugin : IDisposable
 
     internal bool TryLoad(string path, IPluginAppFunctionTable appFunctionTable, out string error)
     {
-        error = string.Empty;
-        try
+        lock (_lifecycleSync)
         {
-            _appFunctionTable = appFunctionTable;
-            M2PluginAbi.EnsureSupportedProcessArchitecture();
-            _module = _owner.NativeLibrary.Load(path);
-            if (!TryGetExport("Init", out PluginAbi.Init? init))
+            error = string.Empty;
+            if (_disposed)
             {
-                error = "The DLL does not export Init.";
-                Unload();
+                error = "Plugin is disposed.";
                 return false;
             }
-
-            var description = Marshal.AllocHGlobal(400);
+            if (_initializing || _initialized)
+            {
+                error = "Plugin is already initialized.";
+                return false;
+            }
+            _initializing = true;
+            bool loaded = false;
             try
             {
-                for (int i = 0; i < 400; i++) Marshal.WriteByte(description, i, 0);
-                uint length = 400;
-                if (init!(appFunctionTable.Pointer, appFunctionTable.Crc, 0, description, ref length) == 0)
+                _appFunctionTable = appFunctionTable;
+                M2PluginAbi.EnsureSupportedProcessArchitecture();
+                _module = _owner.NativeLibrary.Load(path);
+                if (!TryGetExport("Init", out PluginAbi.Init? init))
                 {
-                    error = $"Plugin initialization failed [{FileName}].";
-                    Unload();
+                    error = "The DLL does not export Init.";
                     return false;
                 }
-                // Init succeeded, so even a later export-binding failure must
-                // run UnInit before releasing the module and callback table.
-                _initialized = true;
-                var bytes = new byte[Math.Min(400, checked((int)Math.Min(length, 400u)))];
-                Marshal.Copy(description, bytes, 0, bytes.Length);
-                int terminator = Array.IndexOf(bytes, (byte)0);
-                Description = _owner.Runtime.LegacyEncoding.GetString(bytes, 0, terminator < 0 ? bytes.Length : terminator);
-            }
-            finally { Marshal.FreeHGlobal(description); }
 
-            BindExports();
-            _owner.Attach(this);
-            return true;
+                var description = Marshal.AllocHGlobal(400);
+                try
+                {
+                    for (int i = 0; i < 400; i++) Marshal.WriteByte(description, i, 0);
+                    uint length = 400;
+                    if (init!(appFunctionTable.Pointer, appFunctionTable.Crc, 0, description, ref length) == 0)
+                    {
+                        error = $"Plugin initialization failed [{FileName}].";
+                        return false;
+                    }
+                    // Init succeeded, so even a later export-binding failure must
+                    // run UnInit before releasing the module and callback table.
+                    _initialized = true;
+
+                    // Delphi assigns the zero-filled fixed-size PlugDesc array to a
+                    // string and ignores the returned PlugDescLen. Keep that NUL
+                    // terminated contract while bounding the read to 400 bytes.
+                    var bytes = new byte[400];
+                    Marshal.Copy(description, bytes, 0, bytes.Length);
+                    Description = DecodePluginDescription(bytes, _owner.Runtime.LegacyEncoding);
+                }
+                finally { Marshal.FreeHGlobal(description); }
+
+                if (_disposed || _unloadPending)
+                {
+                    error = _disposed
+                        ? "Plugin was disposed during initialization."
+                        : "Plugin was unloaded during initialization.";
+                    return false;
+                }
+                BindExports();
+                if (_disposed || _unloadPending)
+                {
+                    error = _disposed
+                        ? "Plugin was disposed during initialization."
+                        : "Plugin was unloaded during initialization.";
+                    return false;
+                }
+                _owner.Attach(this);
+                loaded = true;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                return false;
+            }
+            finally
+            {
+                _initializing = false;
+                if (!loaded || _unloadPending)
+                {
+                    _unloadPending = false;
+                    UnloadCore();
+                }
+            }
         }
-        catch (Exception ex)
-        {
-            error = ex.Message;
-            Unload();
-            return false;
-        }
+    }
+
+    internal static string DecodePluginDescription(byte[] buffer, Encoding encoding)
+    {
+        int terminator = Array.IndexOf(buffer, (byte)0);
+        return encoding.GetString(buffer, 0, terminator < 0 ? buffer.Length : terminator);
     }
 
     private bool TryGetExport<T>(string name, out T? value) where T : Delegate
@@ -608,53 +650,119 @@ public sealed class Plugin : IDisposable
         HookChangeCommonFile is not null || HookDecryptScriptFile is not null || HookDecryptScriptLine is not null ||
         HookNpcLoadConditionCmd is not null || HookNpcConditionProcess is not null || HookNpcLoadActionCmd is not null ||
         HookNpcActionProcess is not null || HookUserSelect is not null || HookUserCommand is not null ||
-        HookGetVariableText is not null || HookBaseObjectCreate is not null || HookBaseObjectRun is not null ||
-        HookPlayerRun is not null || HookPlayerCreate is not null || HookDummyObjectRunBegin is not null ||
-        HookHeroObjectCreate is not null;
+        HookGetVariableText is not null || HookBaseObjectCreate is not null ||
+        HookBaseObjectRecalAbilBegin is not null || HookBaseObjectRecalAbilEnd is not null ||
+        HookBaseObjectRun is not null || HookBaseObjectProcessMsg is not null ||
+        HookBaseObjectStruck is not null || HookBaseObjectMagicStruck is not null ||
+        HookBaseObjectAttack is not null || HookBaseObjectMagicAttack is not null ||
+        HookBaseObjectDie is not null || HookBaseObjectMakeGhost is not null ||
+        HookBaseObjectFree is not null || HookPlayerCreate is not null ||
+        HookPlayerLogin1 is not null || HookPlayerLogin2 is not null ||
+        HookPlayerLogin3 is not null || HookPlayerLogin4 is not null ||
+        HookPlayerRun is not null || HookPlayerViewRangeNewObject is not null ||
+        HookPlayerProcessMsgBegin is not null || HookPlayerProcessMsgEnd is not null ||
+        HookPlayerFree is not null || HookDummyObjectRunBegin is not null ||
+        HookDummyObjectRunEnd is not null || HookHeroObjectCreate is not null ||
+        HookHeroObjectFree is not null;
 
     internal void Unload()
     {
-        // Failed loads call Unload before Plugin.Dispose; keep the operation
-        // idempotent so the subsequent Dispose does not repeat menu teardown
-        // or other host callbacks after all resources have already gone away.
-        if (!_initialized && _module == 0 && _releaseModule is null &&
-            _appFunctionTable is null && _managedPlugin is null && !HasAnyHook && _menuItems.Count == 0)
-            return;
-        _owner.Detach(this);
+        lock (_lifecycleSync)
+        {
+            if (_initializing)
+            {
+                _unloadPending = true;
+                return;
+            }
+            UnloadCore();
+        }
+    }
+
+    private void UnloadCore()
+    {
+        if (_unloading) return;
+        _unloading = true;
         try
         {
-            if (_initialized && _hostUnInit is not null)
+            UnloadCoreWorker();
+        }
+        finally
+        {
+            _unloadPending = false;
+            _unloading = false;
+        }
+    }
+
+    private void UnloadCoreWorker()
+    {
+        try { _owner.Detach(this); }
+        catch (Exception ex) { LogCleanupError("Detach", ex); }
+
+        if (!_initialized && _module == 0 && _releaseModule is null &&
+            _appFunctionTable is null && _managedPlugin is null && !HasAnyHook && _menuItems.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_hostUnInit is not null)
                 _hostUnInit();
             else if (_initialized && _module != 0 && _owner.NativeLibrary.TryGetExport(_module, "UnInit", out var address))
                 Marshal.GetDelegateForFunctionPointer<PluginAbi.UnInit>(address)();
         }
-        catch (Exception ex) { _owner.LogHookError(this, "UnInit", ex); }
+        catch (Exception ex) { LogCleanupError("UnInit", ex); }
         finally
         {
             _initialized = false;
-            if (_module != 0 && !IsSystemDefined)
+
+            nint module = _module;
+            _module = 0;
+            if (module != 0 && !IsSystemDefined)
             {
-                _owner.NativeLibrary.Free(_module);
-                _module = 0;
+                try { _owner.NativeLibrary.Free(module); }
+                catch (Exception ex) { LogCleanupError("NativeLibrary.Free", ex); }
             }
-            else if (_releaseModule is not null)
+
+            Action? release = _releaseModule;
+            _releaseModule = null;
+            if (release is not null)
             {
-                _releaseModule();
-                _releaseModule = null;
+                try { release(); }
+                catch (Exception ex) { LogCleanupError("ReleaseModule", ex); }
             }
-            _appFunctionTable?.Dispose();
+
+            IPluginAppFunctionTable? table = _appFunctionTable;
             _appFunctionTable = null;
-            _hostUnInit = null;
-            if (_managedPlugin is not null)
+            if (table is not null)
             {
-                try { _managedPlugin.Dispose(); }
-                catch (Exception ex) { _owner.LogHookError(this, "ManagedPlugin.Dispose", ex); }
-                _managedPlugin = null;
+                try { table.Dispose(); }
+                catch (Exception ex) { LogCleanupError("AppFunctionTable.Dispose", ex); }
             }
+            _hostUnInit = null;
+
+            IManagedPlugin? managed = _managedPlugin;
+            _managedPlugin = null;
+            if (managed is not null)
+            {
+                try { managed.Dispose(); }
+                catch (Exception ex) { LogCleanupError("ManagedPlugin.Dispose", ex); }
+            }
+
             ClearHookDelegates();
-            if (_owner.Runtime is IPluginMenuRuntime menuRuntime) menuRuntime.RemovePluginMenus(this);
+            if (_owner.Runtime is IPluginMenuRuntime menuRuntime)
+            {
+                try { menuRuntime.RemovePluginMenus(this); }
+                catch (Exception ex) { LogCleanupError("RemovePluginMenus", ex); }
+            }
             _menuItems.Clear();
         }
+    }
+
+    private void LogCleanupError(string operation, Exception exception)
+    {
+        try { _owner.LogHookError(this, operation, exception); }
+        catch { }
     }
 
     private void ClearHookDelegates()
@@ -676,10 +784,25 @@ public sealed class Plugin : IDisposable
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
-        Unload();
+        lock (_lifecycleSync)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            if (_initializing)
+            {
+                _unloadPending = true;
+            }
+            else
+            {
+                UnloadCore();
+            }
+        }
         GC.SuppressFinalize(this);
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(Plugin));
     }
 }
 
@@ -708,23 +831,30 @@ public sealed class PluginManager : IDisposable
     public IPluginNativeLibrary NativeLibrary { get; }
     public int Count { get { lock (_sync) return _loaded.Count; } }
     public IReadOnlyList<Plugin> Items { get { lock (_sync) return _loaded.ToArray(); } }
-    public IReadOnlyList<string> ConfiguredPlugins => _configured.Select(e => e.Name).ToArray();
+    public IReadOnlyList<string> ConfiguredPlugins { get { lock (_sync) return _configured.Select(e => e.Name).ToArray(); } }
 
     private sealed class PluginEntry
     {
         public required string Name { get; init; }
         public Plugin? Plugin { get; set; }
+        public bool Loading { get; set; }
     }
 
     internal Plugin AddPlugin()
     {
         lock (_sync)
         {
-            var plugin = new Plugin(this, _nextBaseCode);
-            _nextBaseCode = checked(_nextBaseCode + MaxNpcCommandHookCount);
-            _loaded.Add(plugin);
-            return plugin;
+            ThrowIfDisposedLocked();
+            return AddPluginLocked();
         }
+    }
+
+    private Plugin AddPluginLocked()
+    {
+        var plugin = new Plugin(this, _nextBaseCode);
+        _nextBaseCode = checked(_nextBaseCode + MaxNpcCommandHookCount);
+        _loaded.Add(plugin);
+        return plugin;
     }
 
     internal void Detach(Plugin plugin)
@@ -747,6 +877,9 @@ public sealed class PluginManager : IDisposable
     {
         lock (_sync)
         {
+            ThrowIfDisposedLocked();
+            if (!_loaded.Contains(plugin))
+                throw new InvalidOperationException("Plugin is no longer registered.");
             if (plugin.HookGetIPLocal is not null) _ipLocalPlugin = plugin;
             if (plugin.HookLoadScriptFile is not null) _scriptFilePlugin = plugin;
             if (plugin.HookCloneCommonFile is not null) _commonFilePlugin = plugin;
@@ -757,10 +890,25 @@ public sealed class PluginManager : IDisposable
 
     public void Clear()
     {
-        Plugin[] snapshot;
-        lock (_sync) snapshot = _loaded.ToArray();
-        foreach (var plugin in snapshot) plugin.Dispose();
-        lock (_sync) { _loaded.Clear(); _conditionCommands.Clear(); _actionCommands.Clear(); }
+        while (true)
+        {
+            Plugin? plugin;
+            lock (_sync)
+            {
+                if (_loaded.Count == 0)
+                {
+                    _conditionCommands.Clear();
+                    _actionCommands.Clear();
+                    return;
+                }
+                plugin = _loaded[0];
+            }
+            try { plugin.Dispose(); }
+            finally
+            {
+                lock (_sync) _loaded.Remove(plugin);
+            }
+        }
     }
 
     /// <summary>Matches the original list behavior: remove ownership entry without disposing the plugin.</summary>
@@ -777,67 +925,132 @@ public sealed class PluginManager : IDisposable
         string settingsFile = Path.Combine(AppContext.BaseDirectory, "系统插件.ini");
         try { Runtime.LoadEmbeddedInternalPlugins(this, settingsFile); }
         catch (Exception ex) { Runtime.Log($"Embedded plugin loading failed: {ex.Message}", false); }
+        ThrowIfDisposed();
 
         string listFile = Path.Combine(pluginDirectory, "PlugList.txt");
         if (!File.Exists(listFile)) return;
         var names = File.ReadAllLines(listFile, Runtime.LegacyEncoding);
         foreach (string rawLine in names)
         {
-            string name = rawLine.Trim();
+            string name = DelphiTrim(rawLine);
             if (name.Length == 0 || name[0] == ';') continue;
-            lock (_sync) _configured.Add(new PluginEntry { Name = name });
+            int index;
+            lock (_sync)
+            {
+                ThrowIfDisposedLocked();
+                _configured.Add(new PluginEntry { Name = name });
+                index = _configured.Count - 1;
+            }
+            LoadPlugin(index);
         }
-        for (int i = 0; i < _configured.Count; i++) LoadPlugin(i);
+    }
+
+    private static string DelphiTrim(string value)
+    {
+        int start = 0;
+        int end = value.Length;
+        while (start < end && value[start] <= '\u0020') start++;
+        while (end > start && value[end - 1] <= '\u0020') end--;
+        return value.Substring(start, end - start);
     }
 
     public Plugin? LoadPlugin(int index)
     {
-        ThrowIfDisposed();
         PluginEntry? entry;
         lock (_sync)
         {
+            ThrowIfDisposedLocked();
             if ((uint)index >= (uint)_configured.Count) return null;
             entry = _configured[index];
-            if (entry.Plugin is not null) return null;
+            if (entry.Plugin is not null || entry.Loading) return null;
+            entry.Loading = true;
         }
-        if (!TryResolveConfiguredPluginPath(Runtime.PluginDirectory, entry.Name, out string path))
+
+        try
         {
-            Runtime.Log($"Plugin path rejected [{entry.Name}]: configured paths must stay inside the plugin directory.", false);
-            return null;
+            if (!TryResolveConfiguredPluginPath(Runtime.PluginDirectory, entry.Name, out string path))
+            {
+                Runtime.Log($"Plugin path rejected [{entry.Name}]: configured paths must stay inside the plugin directory.", false);
+                return null;
+            }
+            if (!File.Exists(path)) return null;
+
+            Plugin plugin = AddPlugin();
+            plugin.FileName = entry.Name;
+
+            IPluginAppFunctionTable? appTable = null;
+            try
+            {
+                if (!Runtime.CreateAppFunctionTable(plugin, -1, out appTable, out string tableError) || appTable is null)
+                {
+                    Runtime.Log($"Plugin ABI table unavailable [{entry.Name}]: {tableError}", false);
+                    DisposeTableBestEffort(appTable);
+                    Remove(plugin);
+                    plugin.Dispose();
+                    return null;
+                }
+            }
+            catch (Exception ex)
+            {
+                Runtime.Log($"Plugin ABI table creation failed [{entry.Name}]; {ex.Message}", false);
+                DisposeTableBestEffort(appTable);
+                Remove(plugin);
+                plugin.Dispose();
+                return null;
+            }
+
+            bool canceled;
+            lock (_sync) canceled = _disposed || !_loaded.Contains(plugin);
+            if (canceled)
+            {
+                DisposeTableBestEffort(appTable);
+                Remove(plugin);
+                plugin.Dispose();
+                return null;
+            }
+
+            if (!plugin.TryLoad(path, appTable, out string error))
+            {
+                Runtime.Log($"Plugin load/init failed [{entry.Name}]; {error}", false);
+                Remove(plugin);
+                plugin.Dispose();
+                return null;
+            }
+
+            bool committed = false;
+            lock (_sync)
+            {
+                if (!_disposed && _loaded.Contains(plugin))
+                {
+                    entry.Plugin = plugin;
+                    committed = true;
+                }
+            }
+            if (!committed)
+            {
+                Remove(plugin);
+                plugin.Dispose();
+                return null;
+            }
+
+            lock (_sync)
+            {
+                RegisterCommand(plugin, plugin.HookNpcLoadConditionCmd, _conditionCommands);
+                RegisterCommand(plugin, plugin.HookNpcLoadActionCmd, _actionCommands);
+            }
+            return plugin;
         }
-        if (!File.Exists(path)) return null;
-        Plugin plugin = AddPlugin();
-        plugin.FileName = entry.Name;
-        // -1 requests the complete public TAppFuncDef used by external DLLs.
-        if (!Runtime.CreateAppFunctionTable(plugin, -1, out var appTable, out string tableError) || appTable is null)
+        finally
         {
-            Runtime.Log($"Plugin ABI table unavailable [{entry.Name}]: {tableError}", false);
-            // A runtime may allocate a table before discovering that it cannot
-            // expose a complete ABI (for example, an unsupported architecture)
-            // and return it alongside a false result.  The manager did not hand
-            // that table to Plugin.TryLoad, so Plugin.Dispose cannot release it;
-            // dispose it here to keep the failed load path leak-free.  This is
-            // only host-owned managed memory and does not manufacture a native
-            // Delphi ABI or invoke any plugin export.
-            appTable?.Dispose();
-            Remove(plugin);
-            plugin.Dispose();
-            return null;
+            lock (_sync) entry.Loading = false;
         }
-        if (!plugin.TryLoad(path, appTable, out string error))
-        {
-            Runtime.Log($"Plugin load/init failed [{entry.Name}]; {error}", false);
-            Remove(plugin);
-            plugin.Dispose();
-            return null;
-        }
-        lock (_sync) entry.Plugin = plugin;
-        lock (_sync)
-        {
-            RegisterCommand(plugin, plugin.HookNpcLoadConditionCmd, _conditionCommands);
-            RegisterCommand(plugin, plugin.HookNpcLoadActionCmd, _actionCommands);
-        }
-        return plugin;
+    }
+
+    private void DisposeTableBestEffort(IPluginAppFunctionTable? table)
+    {
+        if (table is null) return;
+        try { table.Dispose(); }
+        catch (Exception ex) { Runtime.Log($"Plugin ABI table disposal failed: {ex.Message}", false); }
     }
 
     /// <summary>
@@ -901,6 +1114,7 @@ public sealed class PluginManager : IDisposable
         var plugins = LoadedSnapshot();
         foreach (var plugin in plugins)
         {
+            if (!IsDispatchable(plugin)) continue;
             var hook = isCondition ? plugin.HookNpcLoadConditionCmd : plugin.HookNpcLoadActionCmd;
             if (hook is null) continue;
             try
@@ -949,9 +1163,12 @@ public sealed class PluginManager : IDisposable
             parameters = CopyWithCommandCode(parameters, code - plugin.BaseCode);
             using var native = new PinnedScriptCommandParam(parameters, Runtime.LegacyEncoding);
             int send = sendNpcSay ? 1 : 0, brk = shouldBreak ? 1 : 0;
-            bool handled = plugin.HookNpcActionProcess(native.Pointer, ref send, ref brk) != 0;
-            sendNpcSay = send != 0; shouldBreak = brk != 0;
-            return handled;
+            try { return plugin.HookNpcActionProcess(native.Pointer, ref send, ref brk) != 0; }
+            finally
+            {
+                sendNpcSay = send != 0;
+                shouldBreak = brk != 0;
+            }
         }
         catch (Exception ex) { LogHookError(plugin, "HookNpcActionProcess", ex); return false; }
     }
@@ -975,32 +1192,32 @@ public sealed class PluginManager : IDisposable
         lock (_sync) return string.Join(Environment.NewLine, list.Where(e => plugin is null || ReferenceEquals(e.Owner, plugin)).Select(e => e.Name));
     }
 
-    public bool IsCheckGetIPLocalHook => _ipLocalPlugin?.HookGetIPLocal is not null;
-    public bool IsCheckLoadScriptFileHook => _scriptFilePlugin?.HookLoadScriptFile is not null;
-    public bool IsCheckCommonFileHook => _commonFilePlugin?.HookCloneCommonFile is not null;
-    public bool IsCheckDecryptScriptFileHook => _decryptFilePlugin?.HookDecryptScriptFile is not null;
-    public bool IsCheckDecryptScriptLineHook => _decryptLinePlugin?.HookDecryptScriptLine is not null;
+    public bool IsCheckGetIPLocalHook => GetIPLocalPlugin()?.HookGetIPLocal is not null;
+    public bool IsCheckLoadScriptFileHook => GetScriptFilePlugin()?.HookLoadScriptFile is not null;
+    public bool IsCheckCommonFileHook => GetCommonFilePlugin()?.HookCloneCommonFile is not null;
+    public bool IsCheckDecryptScriptFileHook => GetDecryptFilePlugin()?.HookDecryptScriptFile is not null;
+    public bool IsCheckDecryptScriptLineHook => GetDecryptLinePlugin()?.HookDecryptScriptLine is not null;
 
     public bool HookGetIPLocal(nint ip, nint destination, ref uint destinationLength)
     {
-        var plugin = _ipLocalPlugin;
+        var plugin = GetIPLocalPlugin();
         if (plugin?.HookGetIPLocal is null) return false;
         try { return plugin.HookGetIPLocal(ip, destination, ref destinationLength) != 0; }
         catch (Exception ex) { LogHookError(plugin, "HookGetIPLocal", ex); return false; }
     }
-    public bool HookLoadScriptFile(nint fileName, nint memoryStream) => InvokeSingle(_scriptFilePlugin, p => p.HookLoadScriptFile?.Invoke(fileName, memoryStream) ?? 0, "HookLoadScriptFile");
-    public bool HookCloneCommonFile(nint fileName, nint memoryStream) => InvokeSingle(_commonFilePlugin, p => p.HookCloneCommonFile?.Invoke(fileName, memoryStream) ?? 0, "HookCloneCommonFile");
-    public bool HookChangeCommonFile(nint fileName, byte mode, nint extension) => InvokeSingle(_commonFilePlugin, p => p.HookChangeCommonFile?.Invoke(fileName, mode, extension) ?? 0, "HookChangeCommonFile");
+    public bool HookLoadScriptFile(nint fileName, nint memoryStream) => InvokeSingle(GetScriptFilePlugin(), p => p.HookLoadScriptFile?.Invoke(fileName, memoryStream) ?? 0, "HookLoadScriptFile");
+    public bool HookCloneCommonFile(nint fileName, nint memoryStream) => InvokeSingle(GetCommonFilePlugin(), p => p.HookCloneCommonFile?.Invoke(fileName, memoryStream) ?? 0, "HookCloneCommonFile");
+    public bool HookChangeCommonFile(nint fileName, byte mode, nint extension) => InvokeSingle(GetCommonFilePlugin(), p => p.HookChangeCommonFile?.Invoke(fileName, mode, extension) ?? 0, "HookChangeCommonFile");
     public bool HookDecryptScriptFile(nint source, uint sourceLength, nint destination, ref uint destinationLength)
     {
-        var plugin = _decryptFilePlugin;
+        var plugin = GetDecryptFilePlugin();
         if (plugin?.HookDecryptScriptFile is null) return false;
         try { return plugin.HookDecryptScriptFile(source, sourceLength, destination, ref destinationLength) != 0; }
         catch (Exception ex) { LogHookError(plugin, "HookDecryptScriptFile", ex); return false; }
     }
     public bool HookDecryptScriptLine(nint source, uint sourceLength, nint destination, ref uint destinationLength)
     {
-        var plugin = _decryptLinePlugin;
+        var plugin = GetDecryptLinePlugin();
         if (plugin?.HookDecryptScriptLine is null) return false;
         try { return plugin.HookDecryptScriptLine(source, sourceLength, destination, ref destinationLength) != 0; }
         catch (Exception ex) { LogHookError(plugin, "HookDecryptScriptLine", ex); return false; }
@@ -1010,6 +1227,7 @@ public sealed class PluginManager : IDisposable
     {
         foreach (var plugin in LoadedSnapshot())
         {
+            if (!IsDispatchable(plugin)) continue;
             if (plugin.HookGetVariableText is null) continue;
             try { if (plugin.HookGetVariableText(npc, player, variable, value, ref length) != 0) return true; }
             catch (Exception ex) { LogHookError(plugin, "HookGetVariableText", ex); }
@@ -1049,7 +1267,10 @@ public sealed class PluginManager : IDisposable
         int handled = 0;
         foreach (var plugin in LoadedSnapshot())
         {
-            try { plugin.HookBaseObjectProcessMsg?.Invoke(value, ident, wParam, p1, p2, p3, msgObject, deliveryTime, message, ref handled); if (handled != 0) break; }
+            if (!IsDispatchable(plugin)) continue;
+            var hook = plugin.HookBaseObjectProcessMsg;
+            if (hook is null) continue;
+            try { hook(value, ident, wParam, p1, p2, p3, msgObject, deliveryTime, message, ref handled); if (handled != 0) break; }
             catch (Exception ex) { LogHookError(plugin, "HookBaseObjectProcessMsg", ex); }
         }
     }
@@ -1062,6 +1283,7 @@ public sealed class PluginManager : IDisposable
         int flag = handled ? 1 : 0;
         foreach (var plugin in LoadedSnapshot())
         {
+            if (!IsDispatchable(plugin)) continue;
             if (plugin.HookDummyObjectRunBegin is null) continue;
             try { plugin.HookDummyObjectRunBegin(dummy, ref flag); if (flag != 0) break; }
             catch (Exception ex) { LogHookError(plugin, "HookDummyObjectRunBegin", ex); }
@@ -1074,6 +1296,7 @@ public sealed class PluginManager : IDisposable
         int flag = handled ? 1 : 0;
         foreach (var plugin in LoadedSnapshot())
         {
+            if (!IsDispatchable(plugin)) continue;
             var hook = select(plugin); if (hook is null) continue;
             try { hook(player, ident, wParam, p1, p2, p3, msgObject, deliveryTime, message, ref flag); if (flag != 0) break; }
             catch (Exception ex) { LogHookError(plugin, name, ex); }
@@ -1091,6 +1314,7 @@ public sealed class PluginManager : IDisposable
     {
         foreach (var plugin in LoadedSnapshot())
         {
+            if (!IsDispatchable(plugin)) continue;
             try { if (call(plugin) != 0) return true; }
             catch (Exception ex) { LogHookError(plugin, name, ex); }
         }
@@ -1100,6 +1324,7 @@ public sealed class PluginManager : IDisposable
     {
         foreach (var plugin in LoadedSnapshot())
         {
+            if (!IsDispatchable(plugin)) continue;
             try { if (call(plugin) != 0) break; }
             catch (Exception ex) { LogHookError(plugin, name, ex); }
         }
@@ -1108,6 +1333,7 @@ public sealed class PluginManager : IDisposable
     {
         foreach (var plugin in LoadedSnapshot())
         {
+            if (!IsDispatchable(plugin)) continue;
             try { call(plugin); }
             catch (Exception ex) { LogHookError(plugin, name, ex); }
         }
@@ -1116,17 +1342,23 @@ public sealed class PluginManager : IDisposable
     {
         foreach (var plugin in LoadedSnapshot())
         {
+            if (!IsDispatchable(plugin)) continue;
             var hook = select(plugin); if (hook is null) continue;
             try { hook(value, target, magic, ref power); }
             catch (Exception ex) { LogHookError(plugin, name, ex); }
         }
     }
-    private Plugin[] LoadedSnapshot() { lock (_sync) return _loaded.ToArray(); }
+
+    private Plugin[] LoadedSnapshot() { lock (_sync) return _disposed ? Array.Empty<Plugin>() : _loaded.ToArray(); }
+    private bool IsDispatchable(Plugin plugin) { lock (_sync) return !_disposed && _loaded.Contains(plugin); }
+    private Plugin? GetIPLocalPlugin() { lock (_sync) return _disposed ? null : _ipLocalPlugin; }
+    private Plugin? GetScriptFilePlugin() { lock (_sync) return _disposed ? null : _scriptFilePlugin; }
+    private Plugin? GetCommonFilePlugin() { lock (_sync) return _disposed ? null : _commonFilePlugin; }
+    private Plugin? GetDecryptFilePlugin() { lock (_sync) return _disposed ? null : _decryptFilePlugin; }
+    private Plugin? GetDecryptLinePlugin() { lock (_sync) return _disposed ? null : _decryptLinePlugin; }
 
     internal void LogHookError(Plugin plugin, string hook, Exception exception) =>
         Runtime.Log($"{hook} error [{plugin.FileName}]; {exception.Message}");
-    private void ThrowIfDisposed() { if (_disposed) throw new ObjectDisposedException(nameof(PluginManager)); }
-
     private int InvokeAnsiCommand(PluginAbi.LoadCommand hook, string value)
     {
         byte[] bytes = Runtime.LegacyEncoding.GetBytes(value + "\0");
@@ -1144,8 +1376,17 @@ public sealed class PluginManager : IDisposable
         IPluginAppFunctionTable functionTable, PluginAbi.UnInit? unInit, Action? releaseModule)
     {
         var plugin = CreateEmbeddedPlugin(pluginName);
-        plugin.CompleteHostInitialization(description, hooks, functionTable, unInit, releaseModule);
-        return plugin;
+        try
+        {
+            plugin.CompleteHostInitialization(description, hooks, functionTable, unInit, releaseModule);
+            return plugin;
+        }
+        catch
+        {
+            try { plugin.AbortHostInitialization(functionTable, releaseModule); }
+            catch { plugin.Dispose(); }
+            throw;
+        }
     }
 
     /// <summary>
@@ -1162,7 +1403,13 @@ public sealed class PluginManager : IDisposable
         try
         {
             plugin.CompleteManagedInitialization(managedPlugin);
-            lock (_sync) _configured.Add(new PluginEntry { Name = managedPlugin.Name, Plugin = plugin });
+            lock (_sync)
+            {
+                ThrowIfDisposedLocked();
+                if (!_loaded.Contains(plugin))
+                    throw new InvalidOperationException("Managed plugin was removed during initialization.");
+                _configured.Add(new PluginEntry { Name = managedPlugin.Name, Plugin = plugin });
+            }
             return plugin;
         }
         catch
@@ -1179,20 +1426,47 @@ public sealed class PluginManager : IDisposable
     /// </summary>
     public Plugin CreateEmbeddedPlugin(string pluginName)
     {
-        ThrowIfDisposed();
         ArgumentException.ThrowIfNullOrWhiteSpace(pluginName);
-        var plugin = AddPlugin();
-        plugin.FileName = pluginName;
-        plugin.IsSystemDefined = true;
-        lock (_sync) _configured.Add(new PluginEntry { Name = pluginName, Plugin = plugin });
-        return plugin;
+        lock (_sync)
+        {
+            ThrowIfDisposedLocked();
+            var plugin = AddPluginLocked();
+            plugin.FileName = pluginName;
+            plugin.IsSystemDefined = true;
+            _configured.Add(new PluginEntry { Name = pluginName, Plugin = plugin });
+            return plugin;
+        }
     }
 
     public void Dispose()
     {
-        if (_disposed) return;
-        Clear();
-        _disposed = true;
+        Plugin[] snapshot;
+        lock (_sync)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            snapshot = _loaded.ToArray();
+            _loaded.Clear();
+            _ipLocalPlugin = null;
+            _scriptFilePlugin = null;
+            _commonFilePlugin = null;
+            _decryptFilePlugin = null;
+            _decryptLinePlugin = null;
+            _conditionCommands.Clear();
+            _actionCommands.Clear();
+            foreach (var entry in _configured) entry.Plugin = null;
+        }
+        foreach (var plugin in snapshot) plugin.Dispose();
         GC.SuppressFinalize(this);
+    }
+
+    private void ThrowIfDisposed()
+    {
+        lock (_sync) ThrowIfDisposedLocked();
+    }
+
+    private void ThrowIfDisposedLocked()
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(PluginManager));
     }
 }

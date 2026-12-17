@@ -10,6 +10,7 @@
   <ItemGroup>
     <Compile Include="../../staged/M2Engine/GrobalItemRecords.cs" Link="GrobalItemRecords.cs" />
     <Compile Include="../../staged/M2Engine/M2DataCommon.cs" Link="M2DataCommon.cs" />
+    <Compile Include="../../staged/M2Engine/StorageDbProvider.cs" Link="StorageDbProvider.cs" />
     <Compile Include="../../staged/M2Engine/MySqlAuctionResultMapper.cs" Link="MySqlAuctionResultMapper.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="NamespaceMarker.cs" />

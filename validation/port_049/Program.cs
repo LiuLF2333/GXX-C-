@@ -11,8 +11,10 @@ static void Check(bool condition, string message)
 using (PluginTList list = PluginImplement.TListCreate())
 using (PluginTList copy = PluginImplement.TListCreate())
 {
-    Check(PluginImplement.TListAdd(list, 0x11) == 0, "first add index");
+    PluginImplement.TListAdd(list, 0x11);
     PluginImplement.TListAdd(list, 0x22);
+    Check(PluginImplement.TListCount(list) == 2 && PluginImplement.TListGetItem(list, 0) == 0x11,
+        "add appends values through the void Delphi export");
     PluginImplement.TListInsert(list, 1, 0x33);
     PluginImplement.TListExchange(list, 0, 2);
     Check(PluginImplement.TListGetItem(list, 0) == 0x22 && PluginImplement.TListGetItem(list, 2) == 0x11, "exchange");
@@ -110,10 +112,9 @@ using (PluginMemoryStream stream = PluginImplement.TMemoryStreamCreate())
     Check(PluginImplement.TMemoryStreamGetSize(stream) == 3, "resize stream");
     PluginImplement.TMemoryStreamClear(stream);
     Check(PluginImplement.TMemoryStreamGetSize(stream) == 0 && PluginImplement.TMemoryStreamGetPosition(stream) == 0, "clear stream");
-    bool invalidOriginThrown = false;
-    try { PluginImplement.TMemoryStreamSeek(stream, 0, 3); }
-    catch (ArgumentOutOfRangeException) { invalidOriginThrown = true; }
-    Check(invalidOriginThrown, "reject invalid Delphi origin ordinal");
+    Check(PluginImplement.TMemoryStreamSeek(stream, 0, 3) == 0 &&
+          PluginImplement.TMemoryStreamGetPosition(stream) == 0,
+        "ignore invalid Delphi origin ordinal and preserve position");
 
     string file = Path.Combine(Path.GetTempPath(), $"plugin-implement-{Guid.NewGuid():N}.bin");
     try

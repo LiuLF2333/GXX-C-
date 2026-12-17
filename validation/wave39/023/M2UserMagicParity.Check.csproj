@@ -1,0 +1,30 @@
+<!-- Wave 39 / 023 focused M2UserMagic state, training, narrowing, and ownership checks. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/M2UserMagic.cs" Link="M2UserMagic.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../../M2Engine/M2Definition.pas" Link="M2Definition.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Share.pas" Link="M2Share.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Server.cfg" Link="M2Server.cfg" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjDummy.pas" Link="ObjDummy.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/LocalDB.pas" Link="LocalDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/HandleCommands.pas" Link="HandleCommands.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/NpcActionCmd.pas" Link="NpcActionCmd.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjPlayer.pas" Link="ObjPlayer.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjHero.pas" Link="ObjHero.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/UsrEngn.pas" Link="UsrEngn.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../Common/Grobal2.pas" Link="Grobal2.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -590,7 +590,9 @@ public partial class TDummyObject : TPlayObject
             if (TryHeroJointAttack()) return AttackFlow.ImmediateExit;
         }
 
-        if (StartAttack(selectMagic))
+        // ActThink and hero-joint callbacks can clear or replace the target;
+        // Delphi re-checks m_TargetCret at each job's StartAttack call site.
+        if (m_TargetCret != null && StartAttack(selectMagic))
         {
             if (selectMagic >= 0 && selectMagic < m_SkillUseTick.Length)
                 m_SkillUseTick[selectMagic] = Runtime.TickCount;

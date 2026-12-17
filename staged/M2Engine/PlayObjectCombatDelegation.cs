@@ -4,6 +4,12 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 /// Engine-owned combat actions inherited by TPlayObject from TSmartObject.
 /// Implementations must bind the real map, magic, combat, and run-position
 /// services and preserve the corresponding ObjBase.pas behavior.
+///
+/// All callbacks are synchronous and receive the actor plus the arguments
+/// already narrowed to their Delphi parameter widths. Source-level exceptions
+/// caught by ObjBase.pas (notably in ActThink and StartAttack) must be handled
+/// and reported by the bound engine; exceptions escaping a callback remain host
+/// integration faults and are not swallowed by this delegation layer.
 /// </summary>
 public interface IPlayCombatRuntime
 {
@@ -13,14 +19,18 @@ public interface IPlayCombatRuntime
     /// <summary>
     /// Runs TSmartObject.ActThink: build the magic movement path, reset its
     /// cursor, attempt GotoNext, and update the act-think/avoidance state when
-    /// movement succeeds. Source exception reporting belongs to the bound engine.
+    /// movement succeeds. <paramref name="magicId"/> is the source Word value
+    /// after unchecked low-16-bit narrowing, widened back to Int32. Source
+    /// exception reporting belongs to the bound engine.
     /// </summary>
     bool ActThink(TPlayObject actor, int magicId);
 
     /// <summary>
     /// Runs TSmartObject.StartAttack: clear last-avoid state, update attack and
     /// target-focus ticks, dispatch by job, and count successful attacks.
-    /// Source exception reporting belongs to the bound engine.
+    /// <paramref name="magicId"/> is the source Word value after unchecked
+    /// low-16-bit narrowing, widened back to Int32. Source exception reporting
+    /// belongs to the bound engine.
     /// </summary>
     bool StartAttack(TPlayObject actor, int magicId);
 
@@ -48,7 +58,11 @@ public interface IPlayCombatRuntime
     /// <summary>Source: TSmartObject.Allow42HitSkill(): Boolean.</summary>
     bool Allow42HitSkill(TPlayObject actor);
 
-    /// <summary>Source: TSmartObject.Allow66HitSkill(Target: TBaseObject): Boolean.</summary>
+    /// <summary>
+    /// Source: TSmartObject.Allow66HitSkill(Target: TBaseObject): Boolean.
+    /// The source accepts nil for auto-cast callers, which is forwarded as a
+    /// null target so the implementation can take its non-hero default branch.
+    /// </summary>
     bool Allow66HitSkill(TPlayObject actor, TBaseObject? target);
 
     /// <summary>Source: TSmartObject.Allow113HitSkill(): Boolean.</summary>
@@ -97,9 +111,14 @@ public partial class TPlayObject
 
     public int SelectMagic() => RequiredPlayCombatRuntime.SelectMagic(this);
 
-    public bool ActThink(int magicId) => RequiredPlayCombatRuntime.ActThink(this, magicId);
+    // Delphi's formal parameter is Word. ObjDummy passes its Integer
+    // nSelectMagic directly (including -1), so the call site performs an
+    // unchecked low-16-bit conversion before the method body observes it.
+    public bool ActThink(int magicId) =>
+        RequiredPlayCombatRuntime.ActThink(this, unchecked((ushort)magicId));
 
-    public bool StartAttack(int magicId) => RequiredPlayCombatRuntime.StartAttack(this, magicId);
+    public bool StartAttack(int magicId) =>
+        RequiredPlayCombatRuntime.StartAttack(this, unchecked((ushort)magicId));
 
     public uint GetMagicCD(ushort magicId) => RequiredPlayCombatRuntime.GetMagicCD(this, magicId);
 

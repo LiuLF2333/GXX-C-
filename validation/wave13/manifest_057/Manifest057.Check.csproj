@@ -14,6 +14,7 @@
     <Compile Include="../../../staged/M2Engine/LuaScript/LuaScript.cs" Link="LuaScript.cs" />
     <Compile Include="../../../staged/M2Engine/GrobalItemRecords.cs" Link="GrobalItemRecords.cs" />
     <Compile Include="../../../staged/M2Engine/M2DataCommon.cs" Link="M2DataCommon.cs" />
+    <Compile Include="../../../staged/M2Engine/StorageDbProvider.cs" Link="StorageDbProvider.cs" />
     <Compile Include="../../../staged/M2Engine/M2Definition.cs" Link="M2Definition.cs" />
     <Compile Include="../../../staged/M2Engine/M2Locker.cs" Link="M2Locker.cs" />
     <Compile Include="../../../staged/M2Engine/M2Share.cs" Link="M2Share.cs" />

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using GameOfGeeM2.CSharp.M2Engine.RecoveredSlices;
 
@@ -26,20 +27,62 @@ public interface ISndaShopCatalog
     SndaStandardItem? GetStdItem(string name);
 }
 
-/// <summary>Port of Delphi TShopItem. Strings are bounded by the source record's
-/// ShortString capacities when populated from disk.</summary>
+/// <summary>Port of Delphi TShopItem. Memo1 and Memo2 preserve the source
+/// record's ShortString ANSI byte capacities on every assignment.</summary>
 public sealed class SndaShopItem
 {
+    private const int Memo1CapacityBytes = 18;
+    private const int Memo2CapacityBytes = 150;
+
+    private Encoding _shortStringEncoding = SndaShopShortString.DefaultEncoding;
+    private string _memo1Source = string.Empty;
+    private string _memo2Source = string.Empty;
+    private string _memo1 = string.Empty;
+    private string _memo2 = string.Empty;
+
+    public SndaShopItem() { }
+
+    internal SndaShopItem(Encoding shortStringEncoding)
+    {
+        _shortStringEncoding = shortStringEncoding ?? throw new ArgumentNullException(nameof(shortStringEncoding));
+    }
+
     public int ShopType { get; set; }
     public SndaStandardItem StdItem { get; set; } = new();
     public int GameMoney { get; set; }
     public int ImageIndex { get; set; }
     public int ImageCount { get; set; }
-    public string Memo1 { get; set; } = string.Empty;
-    public string Memo2 { get; set; } = string.Empty;
+
+    public string Memo1
+    {
+        get => _memo1;
+        set
+        {
+            _memo1Source = SndaShopShortString.LimitSource(value, Memo1CapacityBytes);
+            _memo1 = SndaShopShortString.Truncate(_memo1Source, _shortStringEncoding, Memo1CapacityBytes);
+        }
+    }
+
+    public string Memo2
+    {
+        get => _memo2;
+        set
+        {
+            _memo2Source = SndaShopShortString.LimitSource(value, Memo2CapacityBytes);
+            _memo2 = SndaShopShortString.Truncate(_memo2Source, _shortStringEncoding, Memo2CapacityBytes);
+        }
+    }
+
     public int ItemCount { get; set; } = 1;
     public bool BulkBuy { get; set; }
     public int BulkBuyCount { get; set; }
+
+    internal void UseShortStringEncoding(Encoding encoding)
+    {
+        _shortStringEncoding = encoding ?? throw new ArgumentNullException(nameof(encoding));
+        _memo1 = SndaShopShortString.Truncate(_memo1Source, _shortStringEncoding, Memo1CapacityBytes);
+        _memo2 = SndaShopShortString.Truncate(_memo2Source, _shortStringEncoding, Memo2CapacityBytes);
+    }
 }
 
 /// <summary>
@@ -60,7 +103,7 @@ public sealed class SndaShopList : IDisposable
     {
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         _environmentDirectory = environmentDirectory ?? (() => string.Empty);
-        _encoding = encoding ?? LegacyAnsiEncoding();
+        _encoding = encoding ?? SndaShopShortString.DefaultEncoding;
     }
 
     public int RecordCount => _recordCount;
@@ -79,6 +122,7 @@ public sealed class SndaShopList : IDisposable
         if (shopItem is null || shopItem.ShopType is < 0 or > 5) return false;
         if (_itemList.SelectMany(x => x).Any(x =>
                 Wave9_059_SndaShopNameSearchPolicy.SameText(x.StdItem.Name, shopItem.StdItem.Name))) return false;
+        shopItem.UseShortStringEncoding(_encoding);
         _itemList[shopItem.ShopType].Add(shopItem);
         _recordCount++;
         return true;
@@ -135,6 +179,7 @@ public sealed class SndaShopList : IDisposable
         var lines = new List<string>();
         foreach (var item in _itemList.SelectMany(x => x))
         {
+            item.UseShortStringEncoding(_encoding);
             // Delphi replaces CRLF in Memo2 with |, while Memo1 and Memo2 share a field.
             var memo2 = item.Memo2.Replace("\r\n", "|", StringComparison.Ordinal);
             lines.Add(string.Join('\t', item.ShopType.ToString(CultureInfo.InvariantCulture), item.StdItem.Name,
@@ -181,8 +226,8 @@ public sealed class SndaShopList : IDisposable
         var imageCountText = Take(ref rest, " \t");
         var memoAndCount = Take(ref rest, "\t");
         var memoRest = memoAndCount;
-        var memo1 = TruncateShortString(Take(ref memoRest, "|"), 18);
-        var memo2 = TruncateShortString(memoRest.Replace("|", "\r\n", StringComparison.Ordinal), 150);
+        var memo1Text = Take(ref memoRest, "|");
+        var memo2Text = memoRest.Replace("|", "\r\n", StringComparison.Ordinal);
         var itemCountText = Take(ref rest, " \t");
         var bulkBuyText = Take(ref rest, " \t");
         var bulkCountText = rest;
@@ -200,11 +245,12 @@ public sealed class SndaShopList : IDisposable
         if (bulkCount < 0) bulkCount = 1;
         if (imageCount == 0) imageCount = 1;
         if (imageIndex == 0) imageIndex = 380;
-        if (shopType is < 0 or > 5 || price < 0 || gameMoney is < 0 or > 4 || string.IsNullOrEmpty(name) || string.IsNullOrEmpty(memo1)) return;
+        if (shopType is < 0 or > 5 || price < 0 || gameMoney is < 0 or > 4 ||
+            string.IsNullOrEmpty(name) || string.IsNullOrEmpty(memo1Text)) return;
         var std = _catalog.GetStdItem(name);
         if (std is null) return;
-        var item = new SndaShopItem { ShopType = shopType, StdItem = std.Clone(), GameMoney = gameMoney,
-            ImageIndex = imageIndex, ImageCount = imageCount, Memo1 = memo1, Memo2 = memo2,
+        var item = new SndaShopItem(_encoding) { ShopType = shopType, StdItem = std.Clone(), GameMoney = gameMoney,
+            ImageIndex = imageIndex, ImageCount = imageCount, Memo1 = memo1Text, Memo2 = memo2Text,
             ItemCount = itemCount, BulkBuy = bulkBuy, BulkBuyCount = bulkCount };
         item.StdItem.Price = price;
         _itemList[shopType].Add(item);
@@ -225,22 +271,6 @@ public sealed class SndaShopList : IDisposable
 
     private static int ParseInt(string value, int fallback) => int.TryParse(value.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : fallback;
 
-    private static Encoding LegacyAnsiEncoding()
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        int codePage = OperatingSystem.IsWindows() ? checked((int)GetACP()) : Encoding.Default.CodePage;
-        return Encoding.GetEncoding(codePage, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
-    }
-
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
-    private static extern uint GetACP();
-
-    private string TruncateShortString(string value, int maxBytes)
-    {
-        var end = 0;
-        while (end < value.Length && _encoding.GetByteCount(value.AsSpan(0, end + 1)) <= maxBytes) end++;
-        return value[..end];
-    }
     private string ShopFilePath() => SndaShopFilePathPolicy.Build(_environmentDirectory());
 
     public void Dispose()
@@ -250,4 +280,67 @@ public sealed class SndaShopList : IDisposable
         foreach (var list in _itemList) list.Clear();
         _recordCount = 0;
     }
+}
+
+internal static class SndaShopShortString
+{
+    internal static Encoding DefaultEncoding { get; } = CreateDefaultEncoding();
+
+    internal static string Truncate(string? value, Encoding encoding, int maximumBytes)
+    {
+        ArgumentNullException.ThrowIfNull(encoding);
+        string text = LimitSource(value, maximumBytes);
+        if (text.Length == 0) return string.Empty;
+
+        byte[] bytes = EncodeLegacyAnsi(text, encoding);
+        // ShortString[N] stores at most N ANSI bytes; reading the field decodes
+        // exactly those bytes, so an incomplete trailing byte becomes a
+        // replacement character instead of leaking into the next field.
+        return encoding.GetString(bytes, 0, Math.Min(bytes.Length, maximumBytes));
+    }
+
+    internal static string LimitSource(string? value, int maximumCodeUnits)
+    {
+        string text = value ?? string.Empty;
+        if (text.Length == 0 || maximumCodeUnits <= 0) return string.Empty;
+        // Delphi _UStrToString clamps SourceLen to the target ShortString
+        // capacity in UTF-16 units before code-page conversion.
+        return text.Length <= maximumCodeUnits ? text : text[..maximumCodeUnits];
+    }
+
+    private static byte[] EncodeLegacyAnsi(string text, Encoding encoding)
+    {
+        if (!OperatingSystem.IsWindows() || encoding.CodePage <= 0)
+            return encoding.GetBytes(text);
+
+        uint codePage = checked((uint)encoding.CodePage);
+        int required = WideCharToMultiByte(codePage, 0, text, text.Length, null, 0, IntPtr.Zero, IntPtr.Zero);
+        if (required <= 0)
+            return encoding.GetBytes(text);
+
+        byte[] buffer = new byte[required];
+        int written = WideCharToMultiByte(codePage, 0, text, text.Length, buffer, buffer.Length, IntPtr.Zero, IntPtr.Zero);
+        return written == required ? buffer : encoding.GetBytes(text);
+    }
+
+    private static Encoding CreateDefaultEncoding()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        int codePage = OperatingSystem.IsWindows() ? checked((int)GetACP()) : Encoding.Default.CodePage;
+        return Encoding.GetEncoding(codePage, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern int WideCharToMultiByte(
+        uint codePage,
+        uint flags,
+        string wideChars,
+        int wideCharCount,
+        [Out] byte[]? multiBytes,
+        int multiByteCount,
+        IntPtr defaultChar,
+        IntPtr usedDefaultChar);
 }

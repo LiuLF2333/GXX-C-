@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using System.Globalization;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -21,12 +22,25 @@ public sealed record StorageHuman(string HumanName, int StorageId);
 /// ADO.NET port of the storage portion of Delphi TMySqlStorageDB. The DB connection factory
 /// should return connections to the same configured MySQL database used by the M2DataDB host.
 /// </summary>
-public sealed class MySqlStorageDatabase : IDisposable
+public sealed class MySqlStorageDatabase : IDisposable, IStorageDbProvider
 {
     public const int StorageExItemType = 0;
 
+    private static readonly string[] ChildTables =
+    [
+        "ItemElementAdd", "ItemAddDataByte", "ItemAddDataInt", "ItemAddDataText",
+        "ItemFlute", "ItemProgress", "ItemProperty", "ItemValueAdd"
+    ];
+
+    private static readonly string[] StorageTables =
+    [
+        "ItemElementAdd", "ItemAddDataByte", "ItemAddDataInt", "ItemAddDataText",
+        "ItemFlute", "ItemProgress", "ItemProperty", "ItemValueAdd", "Items"
+    ];
+
     private readonly Func<DbConnection> _connectionFactory;
     private readonly IMySqlStorageItemHost _itemHost;
+    private readonly object _sync = new();
     private bool _initialized;
 
     public MySqlStorageDatabase(Func<DbConnection> connectionFactory, IMySqlStorageItemHost itemHost)
@@ -38,191 +52,311 @@ public sealed class MySqlStorageDatabase : IDisposable
     /// <summary>Equivalent to preparing the six named statements in DoInit.</summary>
     public void Initialize()
     {
-        using var connection = OpenConnection();
-        _initialized = true;
+        lock (_sync)
+        {
+            using (OpenConnection())
+            {
+            }
+            _initialized = true;
+        }
     }
 
-    public void FinalizeDatabase() => _initialized = false;
+    public void FinalizeDatabase()
+    {
+        lock (_sync)
+        {
+            _initialized = false;
+        }
+    }
+
+    public void Shutdown() => FinalizeDatabase();
+
     public void Dispose() => FinalizeDatabase();
 
     public void LoadStorageItems(string humanName, IList<object> items, ref int storageId)
     {
-        EnsureInitialized();
-        using var connection = OpenConnection();
-        storageId = EnsureStorageId(connection, humanName);
-        if (storageId != 0)
+        lock (_sync)
         {
-            try { _itemHost.LoadItems(connection, storageId, StorageExItemType, sort: true, items); }
-            catch (Exception error) { _itemHost.ReportItemError("TM2DataDB:LoadItemsFromDB", error); }
+            EnsureInitialized();
+            storageId = 0;
+            try
+            {
+                using DbConnection connection = OpenConnection();
+                storageId = EnsureStorageId(connection, humanName);
+                if (storageId != 0)
+                {
+                    try { _itemHost.LoadItems(connection, storageId, StorageExItemType, sort: true, items); }
+                    catch (Exception error) { _itemHost.ReportItemError("TM2DataDB:LoadItemsFromDB", error); }
+                }
+            }
+            catch (Exception error)
+            {
+                _itemHost.ReportItemError("TStorageDB:LoadStorageItems", error);
+            }
         }
     }
 
     public void SaveStorageItems(string humanName, IList<object> items, int storageId)
     {
-        EnsureInitialized();
-        using var connection = OpenConnection();
-        if (storageId == 0)
-            storageId = EnsureStorageId(connection, humanName);
-        if (storageId == 0)
-            return;
+        lock (_sync)
+        {
+            EnsureInitialized();
+            try
+            {
+                using DbConnection connection = OpenConnection();
+                if (storageId == 0)
+                    storageId = EnsureStorageId(connection, humanName);
+                if (storageId == 0)
+                    return;
 
-        using var transaction = connection.BeginTransaction();
-        try
-        {
-            DeleteStorageRows(connection, transaction,
-                "ItemType = @p0 AND ParentID = @p1", StorageExItemType, storageId, includeContainerItems: true);
-            for (int index = 0; index < items.Count; index++)
-                SaveItemSafely(connection, transaction, items[index], storageId, index);
-            transaction.Commit();
-        }
-        catch
-        {
-            TryRollback(transaction);
-            // Delphi's DoSaveStorageItems catches the transactional exception after rollback.
+                using DbTransaction transaction = connection.BeginTransaction();
+                try
+                {
+                    DeleteStorageChildren(connection, transaction, storageId);
+                    Execute(connection, transaction,
+                        "DELETE FROM Items WHERE ItemType = 0 AND ParentID = @p0", storageId);
+                    for (int index = 0; index < items.Count; index++)
+                        SaveItemSafely(connection, transaction, items[index], storageId, index);
+                    transaction.Commit();
+                }
+                catch
+                {
+                    transaction.Rollback();
+                }
+            }
+            catch (Exception error)
+            {
+                _itemHost.ReportItemError("TStorageDB:SaveStorageItems", error);
+            }
         }
     }
 
     public bool AddStorageItem(int storageId, string humanName, object? item)
     {
-        EnsureInitialized();
-        using var connection = OpenConnection();
-        if (storageId == 0)
-            storageId = EnsureStorageId(connection, humanName);
-        if (storageId == 0)
-            return false;
+        lock (_sync)
+        {
+            EnsureInitialized();
+            try
+            {
+                using DbConnection connection = OpenConnection();
+                if (storageId == 0)
+                    storageId = EnsureStorageId(connection, humanName);
+                if (storageId == 0)
+                    return false;
 
-        object? maxIndexValue = Scalar(connection, null,
-            $"SELECT IFNULL(MAX(ItemIndex), 0) + 1 FROM Items WHERE ParentID = @p0 AND ItemType = {StorageExItemType}", storageId);
-        int itemIndex = maxIndexValue is null or DBNull ? 1 : Convert.ToInt32(maxIndexValue);
-        // Source calls Owner.SaveItemToDB outside a transaction and reports success once an
-        // owning storage row exists, even if the host's item serializer catches its own error.
-        SaveItemSafely(connection, null, item, storageId, itemIndex);
-        return true;
+                object? maxIndexValue = Scalar(connection, null,
+                    "SELECT IFNULL(MAX(ItemIndex), 0) + 1 FROM Items " +
+                    "WHERE ParentID = @p0 AND ItemType = @p1", storageId, StorageExItemType);
+                int itemIndex = maxIndexValue is null ? 1 : ToInt32(maxIndexValue);
+                // The source calls Owner.SaveItemToDB outside a transaction and reports success
+                // after the owner wrapper catches a per-item serialization error.
+                SaveItemSafely(connection, null, item, storageId, itemIndex);
+                return true;
+            }
+            catch (Exception error)
+            {
+                _itemHost.ReportItemError("TStorageDB:AddStorageItem", error);
+                return false;
+            }
+        }
     }
 
     public bool DeleteStorageItem(int storageId, string humanName, int makeIndex, int dbIndex)
     {
-        EnsureInitialized();
-        using var connection = OpenConnection();
-        if (storageId == 0)
-            storageId = FindStorageId(connection, humanName);
-        if (storageId <= 0)
-            return false;
-
-        object? value = Scalar(connection, null,
-            $"SELECT ItemIndex FROM Items WHERE ParentID = @p0 AND MakeIndex = @p1 AND DBIndex = @p2 AND ItemType = {StorageExItemType}",
-            storageId, makeIndex, dbIndex);
-        if (value is null || value is DBNull)
-            return false;
-
-        int itemIndex = Convert.ToInt32(value);
-        using var transaction = connection.BeginTransaction();
-        try
+        lock (_sync)
         {
-            DeleteStorageRows(connection, transaction,
-                "ItemType = @p0 AND ParentID = @p1 AND ItemIndex = @p2",
-                StorageExItemType, storageId, includeContainerItems: false, itemIndex);
-            transaction.Commit();
-            return true;
-        }
-        catch
-        {
-            TryRollback(transaction);
-            return false;
+            EnsureInitialized();
+            try
+            {
+                using DbConnection connection = OpenConnection();
+                if (storageId == 0)
+                    storageId = FindStorageId(connection, humanName);
+                if (storageId <= 0)
+                    return false;
+
+                int itemIndex;
+                using (DbCommand lookup = CreateCommand(connection, null,
+                    "SELECT ItemIndex FROM Items WHERE ParentID = @p0 AND MakeIndex = @p1 " +
+                    "AND DBIndex = @p2 AND ItemType = @p3",
+                    storageId, makeIndex, dbIndex, StorageExItemType))
+                using (DbDataReader reader = lookup.ExecuteReader())
+                {
+                    if (!reader.Read())
+                        return false;
+                    itemIndex = Int(reader, 0);
+                }
+
+                using DbTransaction transaction = connection.BeginTransaction();
+                try
+                {
+                    DeleteStorageRow(connection, transaction, storageId, itemIndex);
+                    transaction.Commit();
+                    return true;
+                }
+                catch
+                {
+                    transaction.Rollback();
+                    return false;
+                }
+            }
+            catch (Exception error)
+            {
+                _itemHost.ReportItemError("TStorageDB:DeleteStorageItem", error);
+                return false;
+            }
         }
     }
 
     public bool ClearStorageItems(int storageId, string humanName)
     {
-        EnsureInitialized();
-        using var connection = OpenConnection();
-        if (storageId == 0)
-            storageId = FindStorageId(connection, humanName);
-        if (storageId <= 0)
-            return false;
+        lock (_sync)
+        {
+            EnsureInitialized();
+            try
+            {
+                using DbConnection connection = OpenConnection();
+                if (storageId == 0)
+                    storageId = FindStorageId(connection, humanName);
+                if (storageId <= 0)
+                    return false;
 
-        using var transaction = connection.BeginTransaction();
-        try
-        {
-            DeleteStorageRows(connection, transaction,
-                "ItemType = @p0 AND ParentID = @p1", StorageExItemType, storageId,
-                includeContainerItems: false);
-            transaction.Commit();
-            return true;
-        }
-        catch
-        {
-            TryRollback(transaction);
-            return false;
+                using DbTransaction transaction = connection.BeginTransaction();
+                try
+                {
+                    DeleteStorageChildren(connection, transaction, storageId);
+                    Execute(connection, transaction,
+                        "DELETE FROM Items WHERE ItemType = @p0 AND ParentID = @p1",
+                        StorageExItemType, storageId);
+                    transaction.Commit();
+                    return true;
+                }
+                catch
+                {
+                    transaction.Rollback();
+                    return false;
+                }
+            }
+            catch (Exception error)
+            {
+                _itemHost.ReportItemError("TStorageDB:ClearStorageItem", error);
+                return false;
+            }
         }
     }
 
+    public bool ClearStorageItem(int storageId, string humanName) => ClearStorageItems(storageId, humanName);
+
     public void RenameHumanName(string oldName, string newName)
     {
-        EnsureInitialized();
-        using var connection = OpenConnection();
-        Execute(connection, null,
-            "UPDATE StorageEx SET HumanName = @p0 WHERE HumanName = @p1 AND NOT EXISTS " +
-            "(SELECT 1 FROM ((SELECT HumanName FROM StorageEx) t2) WHERE t2.HumanName = @p2)",
-            newName, oldName, newName);
+        lock (_sync)
+        {
+            EnsureInitialized();
+            try
+            {
+                using DbConnection connection = OpenConnection();
+                Execute(connection, null,
+                    "UPDATE StorageEx SET HumanName = @p0 WHERE HumanName = @p1 AND NOT EXISTS " +
+                    "(SELECT 1 FROM ((SELECT HumanName FROM StorageEx) t2) WHERE t2.HumanName = @p2)",
+                    newName, oldName, newName);
+            }
+            catch (Exception error)
+            {
+                _itemHost.ReportItemError("TStorageDB:RenameHumanName", error);
+            }
+        }
     }
 
     public void GetAllHumans(IList<StorageHuman> humans)
     {
-        EnsureInitialized();
-        humans.Clear();
-        using var connection = OpenConnection();
-        using var command = CreateCommand(connection, null,
-            "SELECT A.StorageID, A.HumanName FROM StorageEx A WHERE A.StorageID IN " +
-            "(SELECT ParentID FROM Items WHERE ItemType = 0 AND ParentID = A.StorageID)");
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-            humans.Add(new StorageHuman(Text(reader, 1), Int(reader, 0)));
+        lock (_sync)
+        {
+            EnsureInitialized();
+            try
+            {
+                humans.Clear();
+                using DbConnection connection = OpenConnection();
+                using DbCommand command = CreateCommand(connection, null,
+                    "SELECT A.StorageID, A.HumanName FROM StorageEx A WHERE A.StorageID IN " +
+                    "(SELECT ParentID FROM Items WHERE ItemType = 0 AND ParentID = A.StorageID)");
+                using DbDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                    humans.Add(new StorageHuman(Text(reader, 1), Int(reader, 0)));
+            }
+            catch (Exception error)
+            {
+                _itemHost.ReportItemError("TStorageDB:GetAllHumans", error);
+            }
+        }
     }
 
-    private int EnsureStorageId(DbConnection connection, string humanName)
+    public void GetAllHumans(IList<TStorageHuman> humans)
     {
-        int storageId = FindStorageId(connection, humanName);
-        if (storageId != 0)
+        ArgumentNullException.ThrowIfNull(humans);
+        humans.Clear();
+        var rows = new List<StorageHuman>();
+        GetAllHumans(rows);
+        foreach (StorageHuman human in rows)
+            humans.Add(new TStorageHuman(human.StorageId, human.HumanName));
+    }
+
+    private static int EnsureStorageId(DbConnection connection, string humanName)
+    {
+        int storageId = ReadStorageId(connection, humanName, out bool found);
+        if (found)
             return storageId;
         Execute(connection, null, "INSERT INTO StorageEx(HumanName) VALUES (@p0)", humanName);
-        return FindStorageId(connection, humanName);
+        return ReadStorageId(connection, humanName, out _);
     }
 
     private static int FindStorageId(DbConnection connection, string humanName) =>
-        Convert.ToInt32(Scalar(connection, null,
-            "SELECT StorageID FROM StorageEx WHERE HumanName = @p0", humanName) ?? 0);
+        ReadStorageId(connection, humanName, out _);
 
-    private static void DeleteStorageRows(DbConnection connection, DbTransaction transaction,
-        string predicate, int itemType, int parentId, bool includeContainerItems, int? itemIndex = null)
+    private static int ReadStorageId(DbConnection connection, string humanName, out bool found)
     {
-        string[] tables =
-        [
-            "ItemElementAdd", "ItemAddDataByte", "ItemAddDataInt", "ItemAddDataText",
-            "ItemFlute", "ItemProgress", "ItemProperty", "ItemValueAdd", "Items"
-        ];
-        string childPredicate = predicate;
-        if (itemIndex is not null)
-            childPredicate += " AND ItemIndex = @p2";
+        using DbCommand command = CreateCommand(connection, null,
+            "SELECT StorageID FROM StorageEx WHERE HumanName = @p0", humanName);
+        using DbDataReader reader = command.ExecuteReader();
+        found = reader.Read();
+        return found ? Int(reader, 0) : 0;
+    }
 
-        foreach (string table in tables)
+    private static void DeleteStorageChildren(DbConnection connection, DbTransaction transaction,
+        int parentId)
+    {
+        foreach (string table in ChildTables)
         {
-            string where = childPredicate;
-            if (table == "Items" && includeContainerItems)
-                where = "ItemType = 0 AND ParentID = @p1";
-            if (itemIndex is null)
-                Execute(connection, transaction, $"DELETE FROM {table} WHERE {where}", itemType, parentId);
-            else
-                Execute(connection, transaction, $"DELETE FROM {table} WHERE {where}", itemType, parentId, itemIndex);
+            Execute(connection, transaction,
+                $"DELETE FROM {table} WHERE ItemType = @p0 AND ParentID = @p1",
+                StorageExItemType, parentId);
+        }
+    }
+
+    private static void DeleteStorageRow(DbConnection connection, DbTransaction transaction,
+        int parentId, int itemIndex)
+    {
+        foreach (string table in StorageTables)
+        {
+            Execute(connection, transaction,
+                $"DELETE FROM {table} WHERE ItemType = @p0 AND ParentID = @p1 AND ItemIndex = @p2",
+                StorageExItemType, parentId, itemIndex);
         }
     }
 
     private DbConnection OpenConnection()
     {
-        DbConnection connection = _connectionFactory();
-        if (connection.State != ConnectionState.Open)
-            connection.Open();
-        return connection;
+        DbConnection connection = _connectionFactory()
+            ?? throw new InvalidOperationException("The MySQL connection factory returned null.");
+        try
+        {
+            if (connection.State != ConnectionState.Open)
+                connection.Open();
+            return connection;
+        }
+        catch
+        {
+            try { connection.Dispose(); } catch { }
+            throw;
+        }
     }
 
     private void EnsureInitialized()
@@ -268,14 +402,16 @@ public sealed class MySqlStorageDatabase : IDisposable
         return command.ExecuteScalar();
     }
 
+    private static int ToInt32(object? value) =>
+        value is null or DBNull ? 0 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
+
     private static int Int(DbDataReader reader, int column) =>
-        reader.IsDBNull(column) ? 0 : Convert.ToInt32(reader.GetValue(column));
+        reader.IsDBNull(column)
+            ? 0
+            : Convert.ToInt32(reader.GetValue(column), CultureInfo.InvariantCulture);
 
     private static string Text(DbDataReader reader, int column) =>
-        reader.IsDBNull(column) ? string.Empty : Convert.ToString(reader.GetValue(column)) ?? string.Empty;
-
-    private static void TryRollback(DbTransaction transaction)
-    {
-        try { transaction.Rollback(); } catch { /* Preserve the source's best-effort rollback. */ }
-    }
+        reader.IsDBNull(column)
+            ? string.Empty
+            : Convert.ToString(reader.GetValue(column), CultureInfo.InvariantCulture) ?? string.Empty;
 }

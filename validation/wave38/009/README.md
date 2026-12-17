@@ -68,4 +68,8 @@ dotnet run --project validation/wave38/009/M2DataCommonParity.Check.csproj --con
 ```
 
 The check prints `Wave 38/009 M2DataCommon parity checks passed.` and reports
-the confirmed `TStorageDB.GetAllHumans` contract gap.
+the `TStorageDB.GetAllHumans` contract gap found during Wave 38. Wave 39/001
+subsequently adds `TStorageHuman`, a provider contract, a concrete
+`TStorageDbProviderAdapter`, and structured projections for MySQL and SQLite
+storage. The provider-to-`TM2DataDB.StorageDB` bridge is now covered with a
+fake host, including the legacy name-only projection.

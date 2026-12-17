@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.4" />
+    <Compile Include="../../../staged/M2Engine/SqliteUserShopDB.cs" Link="SqliteUserShopDB.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/SqliteUserShopDB.pas" Link="SqliteUserShopDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../Component/SQLite3Wrap/SQLite3DataBase.pas" Link="SQLite3DataBase.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/SqliteUserShopDB.cs" Link="SqliteUserShopDB.candidate.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

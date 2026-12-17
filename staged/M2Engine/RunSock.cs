@@ -194,14 +194,22 @@ public interface IRunGateServerHost
     void OnRunGateProtocolError(int gateIndex, string reason);
 }
 
-/// <summary>Transport-facing slice of a gate connection; game/user dispatch stays in the host.</summary>
+/// <summary>
+/// Transport-facing slice of a gate connection; game/user dispatch stays in the host. A newly created
+/// instance starts active at generation 1 for compatibility with existing callers. Socket adapters should
+/// invoke OnConnected/OnDisconnected and pass the generation returned by OnConnected to socket callbacks so
+/// late events from a replaced socket cannot mutate the new connection.
+/// </summary>
 public sealed class RunGateConnection
 {
+    private readonly object _sync = new();
     private readonly int _gateIndex;
-    private readonly IRunGateSocketWriter _socket;
+    private IRunGateSocketWriter _socket;
     private readonly IRunGateServerHost _host;
     private readonly RunGateFrameDecoder _decoder;
     private readonly RunGateSendQueue _sendQueue;
+    private bool _active = true;
+    private long _connectionGeneration = 1;
 
     public RunGateConnection(int gateIndex, IRunGateSocketWriter socket, IRunGateServerHost host, int maxSendBlock)
     {
@@ -212,29 +220,201 @@ public sealed class RunGateConnection
         _sendQueue = new RunGateSendQueue(maxSendBlock);
     }
 
-    public int PendingSendBytes => _sendQueue.PendingByteCount;
-    public int BufferedReceiveBytes => _decoder.BufferedByteCount;
+    public bool IsConnected
+    {
+        get { lock (_sync) return _active && _socket.Connected; }
+    }
+
+    public long ConnectionGeneration
+    {
+        get { lock (_sync) return _connectionGeneration; }
+    }
+
+    public int PendingSendBytes
+    {
+        get { lock (_sync) return _sendQueue.PendingByteCount; }
+    }
+
+    public int BufferedReceiveBytes
+    {
+        get { lock (_sync) return _decoder.BufferedByteCount; }
+    }
+
+    /// <summary>
+    /// Starts a fresh connection using the current writer, equivalent to TRunSocket.AddGate creating fresh
+    /// buffers and a fresh TSocketThread. Returns the generation token for this connection.
+    /// </summary>
+    public long OnConnected()
+    {
+        lock (_sync) return ConnectCore(_socket);
+    }
+
+    /// <summary>Starts a fresh connection with a replacement socket and returns its generation token.</summary>
+    public long OnConnected(IRunGateSocketWriter socket)
+    {
+        ArgumentNullException.ThrowIfNull(socket);
+        lock (_sync) return ConnectCore(socket);
+    }
+
+    /// <summary>
+    /// Handles the current socket's close notification, discarding both receive and pending send buffers
+    /// like TRunSocket.CloseGate. Returns true when an active connection was closed.
+    /// </summary>
+    public bool OnDisconnected()
+    {
+        lock (_sync) return DisconnectCore();
+    }
+
+    /// <summary>Handles a close notification only if it belongs to the current connection generation.</summary>
+    public bool OnDisconnected(long connectionGeneration)
+    {
+        lock (_sync)
+        {
+            if (connectionGeneration != _connectionGeneration) return false;
+            return DisconnectCore();
+        }
+    }
 
     public void OnReceived(ReadOnlySpan<byte> bytes)
     {
-        try
-        {
-            foreach (var frame in _decoder.Feed(bytes)) _host.OnRunGateFrame(_gateIndex, frame);
-        }
-        catch (Exception ex)
-        {
-            _host.OnRunGateProtocolError(_gateIndex, ex.Message);
-            _decoder.Reset();
-        }
+        lock (_sync) ReceiveCore(_connectionGeneration, bytes);
+    }
+
+    /// <summary>
+    /// Handles received bytes only if they belong to the current connection generation. Returns false when
+    /// the callback was stale or the socket had already closed (mirroring Gate.Socket = Socket checks).
+    /// </summary>
+    public bool OnReceived(long connectionGeneration, ReadOnlySpan<byte> bytes)
+    {
+        lock (_sync) return ReceiveCore(connectionGeneration, bytes);
     }
 
     public void QueueMessage(ushort identifier, int socket, ushort gateSocketIndex, uint userListIndex,
         RunGateDefaultMessage? message, ReadOnlySpan<byte> payload)
     {
-        _sendQueue.Add(RunGateWireProtocol.CreateOutgoingFrame(identifier, socket, gateSocketIndex, userListIndex, message, payload));
+        lock (_sync)
+        {
+            if (!_active) return;
+            if (!_socket.Connected)
+            {
+                DisconnectCore();
+                return;
+            }
+            _sendQueue.Add(RunGateWireProtocol.CreateOutgoingFrame(
+                identifier, socket, gateSocketIndex, userListIndex, message, payload));
+        }
     }
 
-    public int OnWritable(uint nowTick, Action<string>? log = null) => _sendQueue.SendPending(_socket, nowTick, log);
+    /// <summary>
+    /// Handles TRunSocket.SocketWrite for the current generator: re-enables sending immediately and drains
+    /// pending output. The 100ms retry window is only observed by SendPending, like TSocketThread.SendBuffer.
+    /// </summary>
+    public int OnWritable(uint nowTick, Action<string>? log = null)
+    {
+        lock (_sync) return SendCore(_connectionGeneration, nowTick, log, notifyWritable: true);
+    }
+
+    /// <summary>Handles SocketWrite only for the current connection generation.</summary>
+    public int OnWritable(long connectionGeneration, uint nowTick, Action<string>? log = null)
+    {
+        lock (_sync) return SendCore(connectionGeneration, nowTick, log, notifyWritable: true);
+    }
+
+    /// <summary>
+    /// Periodic TSocketThread.SendBuffer equivalent. Unlike OnWritable, this respects the blocked-state
+    /// age check and clears the blocked state only after more than 100ms have elapsed.
+    /// </summary>
+    public int SendPending(uint nowTick, Action<string>? log = null)
+    {
+        lock (_sync) return SendCore(_connectionGeneration, nowTick, log, notifyWritable: false);
+    }
+
+    /// <summary>Periodic send pump constrained to the current connection generation.</summary>
+    public int SendPending(long connectionGeneration, uint nowTick, Action<string>? log = null)
+    {
+        lock (_sync) return SendCore(connectionGeneration, nowTick, log, notifyWritable: false);
+    }
+
+    private long ConnectCore(IRunGateSocketWriter socket)
+    {
+        _socket = socket;
+        _active = true;
+        _connectionGeneration++;
+        _decoder.Reset();
+        _sendQueue.Clear();
+        return _connectionGeneration;
+    }
+
+    private bool DisconnectCore()
+    {
+        var wasActive = _active;
+        _active = false;
+        _decoder.Reset();
+        _sendQueue.Clear();
+        return wasActive;
+    }
+
+    private bool ReceiveCore(long connectionGeneration, ReadOnlySpan<byte> bytes)
+    {
+        if (connectionGeneration != _connectionGeneration || !_active) return false;
+        if (!_socket.Connected)
+        {
+            DisconnectCore();
+            return false;
+        }
+
+        IReadOnlyList<RunGateInboundFrame> frames;
+        try
+        {
+            frames = _decoder.Feed(bytes);
+        }
+        catch (Exception ex)
+        {
+            _decoder.Reset();
+            _host.OnRunGateProtocolError(_gateIndex, ex.Message);
+            return true;
+        }
+
+        foreach (var frame in frames)
+        {
+            if (connectionGeneration != _connectionGeneration || !_active) break;
+            if (!_socket.Connected)
+            {
+                DisconnectCore();
+                break;
+            }
+            try
+            {
+                _host.OnRunGateFrame(_gateIndex, frame);
+            }
+            catch (Exception ex)
+            {
+                // ExecGateMsg swallows handler failures per message; framing remains aligned for later frames.
+                _host.OnRunGateProtocolError(_gateIndex, $"RunGate frame handler failed: {ex.Message}");
+            }
+        }
+        return true;
+    }
+
+    private int SendCore(long connectionGeneration, uint nowTick, Action<string>? log, bool notifyWritable)
+    {
+        if (connectionGeneration != _connectionGeneration || !_active) return 0;
+        if (!_socket.Connected)
+        {
+            DisconnectCore();
+            return 0;
+        }
+
+        if (notifyWritable) _sendQueue.MarkWritable();
+        var socket = _socket;
+        var sent = _sendQueue.SendPending(socket, nowTick, log);
+        if (connectionGeneration == _connectionGeneration && _active && ReferenceEquals(socket, _socket) &&
+            !_socket.Connected)
+        {
+            DisconnectCore();
+        }
+        return sent;
+    }
 }
 
 /// <summary>
@@ -248,6 +428,7 @@ public sealed class RunGateSendQueue
     private readonly int _maxSendBlock;
     private bool _canSend = true;
     private uint _blockedAt;
+    private long _version;
 
     public RunGateSendQueue(int maxSendBlock)
     {
@@ -263,32 +444,61 @@ public sealed class RunGateSendQueue
         lock (_sync) _pending.AddRange(frame.ToArray());
     }
 
+    /// <summary>Clears all pending output and resets send state after a connection closes or reconnects.</summary>
+    public void Clear()
+    {
+        lock (_sync)
+        {
+            _pending.Clear();
+            _canSend = true;
+            _blockedAt = 0;
+            _version++;
+        }
+    }
+
+    /// <summary>Immediately re-enables sending for a TRunSocket.SocketWrite notification.</summary>
+    public void MarkWritable()
+    {
+        lock (_sync)
+        {
+            _canSend = true;
+            _blockedAt = 0;
+        }
+    }
+
     public int SendPending(IRunGateSocketWriter socket, uint nowTick, Action<string>? log = null)
     {
         ArgumentNullException.ThrowIfNull(socket);
         lock (_sync)
         {
-            if (!_canSend && unchecked(nowTick - _blockedAt) > 100) _canSend = true;
+            var version = _version;
+            if (!_canSend && unchecked(nowTick - _blockedAt) > 100)
+            {
+                _canSend = true;
+                _blockedAt = nowTick;
+            }
             if (!_canSend || !socket.Connected) return 0;
             var sentTotal = 0;
-            while (_pending.Count > 0 && socket.Connected)
+            while (_pending.Count > 0 && version == _version && socket.Connected)
             {
                 var length = Math.Min(_maxSendBlock, _pending.Count);
                 var result = socket.Send(_pending.GetRange(0, length).ToArray());
                 if (result.BytesAccepted < 0 || result.BytesAccepted > length)
                     throw new InvalidOperationException("Socket writer returned an invalid accepted-byte count.");
+                sentTotal += result.BytesAccepted;
+                if (version != _version) return sentTotal;
                 if (result.BytesAccepted > 0)
                 {
                     _pending.RemoveRange(0, result.BytesAccepted);
-                    sentTotal += result.BytesAccepted;
                 }
-                if (result.WouldBlock)
+                var partial = result.BytesAccepted < length;
+                if (result.WouldBlock && partial)
                 {
                     _canSend = false;
                     _blockedAt = nowTick;
                     break;
                 }
-                if (result.BytesAccepted < length)
+                if (partial)
                 {
                     if (result.ErrorCode != 0) log?.Invoke($"RunGate send error {result.ErrorCode}; remaining bytes stay queued.");
                     break;

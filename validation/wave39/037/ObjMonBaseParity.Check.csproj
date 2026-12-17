@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- This source-only checker does not use SQLite; avoid inherited native bundles. -->
+    <DisableSharedSqliteBundle>true</DisableSharedSqliteBundle>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/ObjMon.cs" Link="ObjMon.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/ObjMon.pas" Link="ObjMon.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Share.pas" Link="M2Share.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Definition.pas" Link="M2Definition.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/M2Server.cfg" Link="M2Server.cfg" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

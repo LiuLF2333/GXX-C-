@@ -34,7 +34,7 @@ public interface ISqliteStorageDiagnostics
 /// the original ItemType=0 bulk-load/bulk-delete queries. Packed TUserItem persistence remains
 /// delegated to ISqliteStorageItemAdapter because its layout is compiler/project-specific.
 /// </summary>
-public sealed class SqliteStorageDB
+public sealed class SqliteStorageDB : IStorageDbProvider
 {
     private static readonly string[] ChildTables =
     {
@@ -73,6 +73,9 @@ public sealed class SqliteStorageDB
             ValidateQuery(db, "update StorageEx set humanname = @p0 where humanname = @p1 and not exists (select * from StorageEx t2 where t2.HumanName = @p2)");
         }
     }
+
+    /// <summary>Operations open and close their own connections, so no persistent provider state remains.</summary>
+    public void Shutdown() { }
 
     public void LoadStorageItems(string humanName, IList<object> destination, ref int storageId)
     {
@@ -127,7 +130,7 @@ public sealed class SqliteStorageDB
                     }
                     transaction.Commit();
                 }
-                catch { TryRollback(transaction); }
+                catch { transaction.Rollback(); }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:SaveStorageItems", ex); }
         }
@@ -143,10 +146,9 @@ public sealed class SqliteStorageDB
                 using var db = Open();
                 if (storageId == 0) storageId = ResolveStorageId(db, humanName);
                 if (storageId == 0) return false;
-                object? value = Scalar(db,
+                int itemIndex = TryReadInt(db,
                     "select ifnull(Max(ItemIndex), 0) + 1 from Items where ParentID = @p0 and ItemType = @p1",
-                    storageId, storageItemType);
-                int itemIndex = value is null or DBNull ? 1 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
+                    out int maxItemIndex, storageId, storageItemType) ? maxItemIndex : 1;
                 // Delphi calls Owner.SaveItemToDB here without an enclosing transaction.
                 try { items.SaveItem(db, null, userItem, storageId, storageItemType, itemIndex); }
                 catch (Exception ex) { diagnostics.Report("TM2DataDB:SaveItemToDB", ex); }
@@ -165,11 +167,9 @@ public sealed class SqliteStorageDB
                 using var db = Open();
                 if (storageId == 0) storageId = ResolveExistingStorageId(db, humanName);
                 if (storageId <= 0) return false;
-                object? value = Scalar(db,
+                if (!TryReadInt(db,
                     "select ItemIndex from Items where ParentID = @p0 and MakeIndex = @p1 and DBIndex = @p2 and ItemType = @p3",
-                    storageId, makeIndex, dbIndex, storageItemType);
-                if (value is null or DBNull) return false;
-                int itemIndex = Convert.ToInt32(value, CultureInfo.InvariantCulture);
+                    out int itemIndex, storageId, makeIndex, dbIndex, storageItemType)) return false;
 
                 using var transaction = db.BeginTransaction();
                 try
@@ -178,7 +178,7 @@ public sealed class SqliteStorageDB
                     transaction.Commit();
                     return true;
                 }
-                catch { TryRollback(transaction); return false; }
+                catch { transaction.Rollback(); return false; }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:DeleteStorageItem", ex); return false; }
         }
@@ -202,7 +202,7 @@ public sealed class SqliteStorageDB
                     transaction.Commit();
                     return true;
                 }
-                catch { TryRollback(transaction); return false; }
+                catch { transaction.Rollback(); return false; }
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:ClearStorageItem", ex); return false; }
         }
@@ -217,7 +217,7 @@ public sealed class SqliteStorageDB
                 using var db = Open();
                 Execute(db, null,
                     "update StorageEx set humanname = @p0 where humanname = @p1 and not exists (select * from StorageEx t2 where t2.HumanName = @p2)",
-                    newName, oldName, newName);
+                    BindText(newName), BindText(oldName), BindText(newName));
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:RenameHumanName", ex); }
         }
@@ -234,26 +234,35 @@ public sealed class SqliteStorageDB
                 using var command = Command(db,
                     "select A.StorageID, A.HumanName from StorageEx A WHERE A.StorageID in (select ParentID FROM items where ItemType = 0 and ParentID = A.StorageID)");
                 using var reader = command.ExecuteReader();
-                while (reader.Read()) result.Add(new SqliteStorageHuman(I(reader, 0), Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture) ?? string.Empty));
+                while (reader.Read()) result.Add(new SqliteStorageHuman(ReadInt(reader, 0), ReadText(reader, 1)));
             }
             catch (Exception ex) { diagnostics.Report("TStorageDB:GetAllHumans", ex); }
         }
         return result;
     }
 
-    private int ResolveStorageId(DbConnection db, string humanName)
+    public void GetAllHumans(IList<TStorageHuman> destination)
     {
-        object? existing = Scalar(db, "select StorageID from StorageEx where HumanName = @p0", humanName);
-        if (existing is not null and not DBNull) return Convert.ToInt32(existing, CultureInfo.InvariantCulture);
-        Execute(db, null, "insert into StorageEx(HumanName) values (@p0)", humanName);
-        object? created = Scalar(db, "select StorageID from StorageEx where HumanName = @p0", humanName);
-        return created is null or DBNull ? 0 : Convert.ToInt32(created, CultureInfo.InvariantCulture);
+        ArgumentNullException.ThrowIfNull(destination);
+        destination.Clear();
+        foreach (SqliteStorageHuman human in GetAllHumans())
+            destination.Add(new TStorageHuman(human.StorageId, human.HumanName));
     }
 
-    private static int ResolveExistingStorageId(DbConnection db, string humanName)
+    private static int ResolveStorageId(DbConnection db, string? humanName)
     {
-        object? existing = Scalar(db, "select StorageID from StorageEx where HumanName = @p0", humanName);
-        return existing is null or DBNull ? 0 : Convert.ToInt32(existing, CultureInfo.InvariantCulture);
+        humanName = BindText(humanName);
+        if (TryReadInt(db, "select StorageID from StorageEx where HumanName = @p0", out int storageId, humanName))
+            return storageId;
+        Execute(db, null, "insert into StorageEx(HumanName) values (@p0)", humanName);
+        return TryReadInt(db, "select StorageID from StorageEx where HumanName = @p0", out storageId, humanName)
+            ? storageId : 0;
+    }
+
+    private static int ResolveExistingStorageId(DbConnection db, string? humanName)
+    {
+        return TryReadInt(db, "select StorageID from StorageEx where HumanName = @p0",
+            out int storageId, BindText(humanName)) ? storageId : 0;
     }
 
     private void DeleteChildren(DbConnection db, DbTransaction transaction, int parentId, int itemType)
@@ -307,10 +316,17 @@ public sealed class SqliteStorageDB
         return command;
     }
 
-    private static object? Scalar(DbConnection db, string sql, params object?[] values)
+    private static bool TryReadInt(DbConnection db, string sql, out int value, params object?[] values)
     {
         using var command = Command(db, sql, values);
-        return command.ExecuteScalar();
+        using var reader = command.ExecuteReader();
+        if (!reader.Read())
+        {
+            value = 0;
+            return false;
+        }
+        value = ReadInt(reader, 0);
+        return true;
     }
 
     private static int Execute(DbConnection db, DbTransaction? transaction, string sql, params object?[] values)
@@ -320,6 +336,15 @@ public sealed class SqliteStorageDB
         return command.ExecuteNonQuery();
     }
 
-    private static int I(DbDataReader reader, int column) => Convert.ToInt32(reader.GetValue(column), CultureInfo.InvariantCulture);
-    private static void TryRollback(DbTransaction transaction) { try { transaction.Rollback(); } catch { } }
+    // sqlite3_column_int maps SQL NULL to zero; a returned row remains distinct from no row.
+    private static int ReadInt(DbDataReader reader, int column) =>
+        reader.IsDBNull(column) ? 0 : Convert.ToInt32(reader.GetValue(column), CultureInfo.InvariantCulture);
+
+    private static string ReadText(DbDataReader reader, int column) =>
+        reader.IsDBNull(column)
+            ? string.Empty
+            : Convert.ToString(reader.GetValue(column), CultureInfo.InvariantCulture) ?? string.Empty;
+
+    // Delphi's string parameters bind nil/empty as empty TEXT, never as SQL NULL.
+    private static string BindText(string? value) => value ?? string.Empty;
 }

@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <Compile Include="../../../staged/M2Engine/SqliteM2DataDB.cs" Link="SqliteM2DataDB.cs" />
     <Compile Include="../../../staged/M2Engine/SqliteStorageDB.cs" Link="SqliteStorageDB.cs" />
+    <Compile Include="../../../staged/M2Engine/StorageDbProvider.cs" Link="StorageDbProvider.cs" />
     <Compile Include="../../../staged/M2Engine/SqliteUserShopDB.cs" Link="SqliteUserShopDB.cs" />
     <Compile Include="../../../staged/M2Engine/StringListHelper.cs" Link="StringListHelper.cs" />
     <Compile Include="../../../staged/M2Engine/StruckDamageAbsorbUtils.cs" Link="StruckDamageAbsorbUtils.cs" />

@@ -33,6 +33,7 @@ public static class EHookLIB
     private const uint ImageNtSignature = 0x00004550;
     private const int MaxImportDescriptors = 4096;
     private const int MaxThunkEntries = 65536;
+    private const int MaxImportModuleNameLength = 260;
 
     private readonly record struct VmtKey(nint Vmt, int Index);
     private sealed record VmtPatch(nint Original, nint Replacement);
@@ -42,6 +43,12 @@ public static class EHookLIB
     private static readonly object Gate = new();
     private static readonly Dictionary<VmtKey, VmtPatch> VmtPatches = new();
     private static readonly List<ImportPatch> ImportPatches = new();
+
+    /// <summary>
+    /// Windows ACP used by Delphi AnsiString/PAnsiChar conversions. Non-Windows
+    /// and unavailable-ACP hosts fall back to byte-preserving Latin-1.
+    /// </summary>
+    public static Encoding LegacyAnsiEncoding { get; } = CreateLegacyAnsiEncoding();
 
     /// <summary>Equivalent to Delphi's CriticalError procedure variable.</summary>
     public static Action<string>? CriticalError { get; set; }
@@ -316,7 +323,7 @@ public static class EHookLIB
             nint descriptor = image + checked((int)importRva) + i * 20;
             if (!TryReadUInt32(descriptor + 12, out uint nameRva) || nameRva == 0) break;
             if (!TryReadUInt32(descriptor + 16, out uint thunkRva) || thunkRva == 0) break;
-            string moduleName = ReadAnsiZ(image + checked((int)nameRva), 260);
+            string moduleName = ReadAnsiZ(image + checked((int)nameRva), MaxImportModuleNameLength);
             if (!string.Equals(moduleName, exportModule, StringComparison.OrdinalIgnoreCase)) continue;
 
             for (int j = 0; j < MaxThunkEntries; j++)
@@ -400,15 +407,60 @@ public static class EHookLIB
 
     private static string ReadAnsiZ(nint address, int maxLength)
     {
-        var bytes = new List<byte>();
+        if (maxLength <= 0) return string.Empty;
+        int limit = Math.Min(maxLength, MaxImportModuleNameLength);
+        byte[] bytes = new byte[limit];
+        int length = 0;
         Span<byte> one = stackalloc byte[1];
-        for (int i = 0; i < maxLength; i++)
+        for (int i = 0; i < limit; i++)
         {
             if (!TryReadMemory(address + i, one, out int read) || read != 1 || one[0] == 0) break;
-            bytes.Add(one[0]);
+            bytes[length++] = one[0];
         }
-        return Encoding.Default.GetString(bytes.ToArray());
+        return DecodeAnsiZ(bytes.AsSpan(0, length));
     }
+
+    /// <summary>
+    /// Decodes a bounded Delphi PAnsiChar-style buffer: at most
+    /// <paramref name="maximumBytes"/> bytes are examined and the first NUL
+    /// terminates the string. Callers may supply an explicit ACP encoding.
+    /// </summary>
+    internal static string DecodeAnsiZ(ReadOnlySpan<byte> bytes, Encoding? encoding = null,
+        int maximumBytes = int.MaxValue)
+    {
+        if (maximumBytes < 0) throw new ArgumentOutOfRangeException(nameof(maximumBytes));
+        int count = Math.Min(bytes.Length, maximumBytes);
+        if (count == 0) return string.Empty;
+        ReadOnlySpan<byte> bounded = bytes[..count];
+        int terminator = bounded.IndexOf((byte)0);
+        if (terminator >= 0) bounded = bounded[..terminator];
+        return bounded.IsEmpty ? string.Empty : (encoding ?? LegacyAnsiEncoding).GetString(bounded);
+    }
+
+    internal static Encoding CreateLegacyAnsiEncoding(bool isWindows, Func<int> getAnsiCodePage)
+    {
+        ArgumentNullException.ThrowIfNull(getAnsiCodePage);
+        if (isWindows)
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            try
+            {
+                int codePage = getAnsiCodePage();
+                return Encoding.GetEncoding(codePage,
+                    EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+            }
+            catch (Exception error) when (error is ArgumentException or NotSupportedException or
+                DllNotFoundException or EntryPointNotFoundException)
+            {
+            }
+        }
+        return Encoding.Latin1;
+    }
+
+    private static Encoding CreateLegacyAnsiEncoding() =>
+        CreateLegacyAnsiEncoding(OperatingSystem.IsWindows(), ReadAnsiCodePage);
+
+    private static int ReadAnsiCodePage() => checked((int)GetACP());
 
     private static void EnsureNativeX86()
     {
@@ -447,10 +499,14 @@ public static class EHookLIB
         return checked((byte)result);
     }
 
+    // Native calls are gated by EnsureNativeX86, so CharSet.Ansi uses Windows ACP
+    // here and never reaches .NET's UTF-8 ANSI fallback on non-Windows hosts.
     [DllImport("kernel32.dll", CharSet = CharSet.Ansi, EntryPoint = "GetModuleHandleA", SetLastError = true)]
     private static extern nint GetModuleHandle(string moduleName);
     [DllImport("kernel32.dll", CharSet = CharSet.Ansi, EntryPoint = "GetProcAddress", SetLastError = true)]
     private static extern nint GetProcAddress(nint module, string procName);
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
     [DllImport("kernel32.dll")] private static extern nint GetCurrentProcess();
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)] private static extern bool VirtualProtect(nint address, nuint size, uint protect, out uint oldProtect);

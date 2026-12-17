@@ -22,7 +22,8 @@ public sealed class WindowsM2ThreadRuntime : IM2ThreadRuntime
 
     private WindowsM2ThreadRuntime() { }
 
-    public uint GetTickCount32() => unchecked((uint)Environment.TickCount);
+    public uint GetTickCount32() =>
+        OperatingSystem.IsWindows() ? TimeGetTime() : unchecked((uint)Environment.TickCount);
     public void Sleep(int milliseconds) => Thread.Sleep(milliseconds);
     public void BeginTimerPeriod(int milliseconds)
     {
@@ -82,14 +83,17 @@ public sealed class WindowsM2ThreadRuntime : IM2ThreadRuntime
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseHandle(nint handle);
 
+    [DllImport("winmm.dll", EntryPoint = "timeGetTime")]
+    private static extern uint TimeGetTime();
+
     [DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
     private static extern uint TimeBeginPeriod(uint milliseconds);
 }
 
 /// <summary>
-/// Port of TM2RunThread. The callback is repeatedly invoked, followed by the
-/// source unit's 1 ms sleep; timing statistics use unsigned tick subtraction
-/// so they remain correct across the 32-bit tick counter wrap.
+/// Port of TM2RunThread. Each iteration samples the 32-bit tick before the
+/// callback and twice afterward, preserving the source's comparison and DWORD
+/// wrap arithmetic before the 1 ms sleep.
 /// </summary>
 public sealed class TM2RunThread : IDisposable
 {
@@ -106,6 +110,7 @@ public sealed class TM2RunThread : IDisposable
     private long _cpuPreviousByThread;
     private int _maxThreadCpuUsage;
     private int _terminated;
+    private Exception? _unhandledException;
     private bool _disposed;
 
     public TM2RunThread(bool createSuspended, IM2ThreadRuntime? runtime = null)
@@ -116,7 +121,10 @@ public sealed class TM2RunThread : IDisposable
             Start();
     }
 
-    public string ThreadDesc => _threadDesc;
+    public string ThreadDesc
+    {
+        get { lock (_stateLock) return _threadDesc; }
+    }
     public uint RunTick => unchecked((uint)Volatile.Read(ref _runTick));
     public uint MinRunTick => unchecked((uint)Volatile.Read(ref _minRunTick));
     public uint MaxRunTick => unchecked((uint)Volatile.Read(ref _maxRunTick));
@@ -126,31 +134,43 @@ public sealed class TM2RunThread : IDisposable
         set => Volatile.Write(ref _maxThreadCpuUsage, value);
     }
     public bool IsTerminated => Volatile.Read(ref _terminated) != 0;
-    public Exception? UnhandledException { get; private set; }
+    public Exception? UnhandledException => Volatile.Read(ref _unhandledException);
 
     /// <summary>Matches TThread.Suspended := False / Resume for a new worker.</summary>
     public void Start(string? description = null, Action? runProc = null)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-        if (description is not null)
-            _threadDesc = description;
-        if (runProc is not null)
-            _runProc = runProc;
-        if (_thread is not null)
-            throw new InvalidOperationException("The worker has already been started.");
-
-        _thread = new Thread(Execute)
+        lock (_stateLock)
         {
-            IsBackground = true,
-            Name = string.IsNullOrEmpty(_threadDesc) ? null : _threadDesc
-        };
-        _thread.Start();
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_thread is not null)
+                throw new InvalidOperationException("The worker has already been started.");
+
+            if (description is not null)
+                _threadDesc = description;
+            if (runProc is not null)
+                _runProc = runProc;
+
+            var thread = new Thread(Execute)
+            {
+                IsBackground = true,
+                Name = string.IsNullOrEmpty(_threadDesc) ? null : _threadDesc
+            };
+            thread.Start();
+            _thread = thread;
+        }
     }
 
     /// <summary>Signal termination; the callback must return for the worker to stop.</summary>
     public void Terminate() => Interlocked.Exchange(ref _terminated, 1);
 
-    public void WaitFor() => _thread?.Join();
+    public void WaitFor()
+    {
+        Thread? thread;
+        lock (_stateLock)
+            thread = _thread;
+        if (thread is not null && thread != Thread.CurrentThread)
+            thread.Join();
+    }
 
     public int ThreadCPUUsage()
     {
@@ -186,40 +206,43 @@ public sealed class TM2RunThread : IDisposable
 
     private void Execute()
     {
-        _nativeThreadId = _runtime.CurrentNativeThreadId;
-        while (!IsTerminated)
+        try
         {
-            uint start = _runtime.GetTickCount32();
-            try
+            Volatile.Write(ref _nativeThreadId, _runtime.CurrentNativeThreadId);
+            while (!IsTerminated)
             {
+                uint start = _runtime.GetTickCount32();
                 _runProc?.Invoke();
-            }
-            catch (Exception exception)
-            {
-                UnhandledException = exception;
-                Terminate();
-                break;
-            }
 
-            uint end = _runtime.GetTickCount32();
-            uint elapsed = unchecked(end - start);
-            lock (_stateLock)
-            {
-                _runTick = unchecked((int)elapsed);
-                if (elapsed < unchecked((uint)_minRunTick))
-                    _minRunTick = unchecked((int)elapsed);
-                if (elapsed > unchecked((uint)_maxRunTick))
-                    _maxRunTick = unchecked((int)elapsed);
+                uint afterCallback = _runtime.GetTickCount32();
+                uint elapsed;
+                if (afterCallback >= start)
+                    elapsed = unchecked(_runtime.GetTickCount32() - start);
+                else
+                    elapsed = unchecked(uint.MaxValue - start + _runtime.GetTickCount32());
+
+                lock (_stateLock)
+                {
+                    _runTick = unchecked((int)elapsed);
+                    if (elapsed < unchecked((uint)_minRunTick))
+                        _minRunTick = unchecked((int)elapsed);
+                    if (elapsed > unchecked((uint)_maxRunTick))
+                        _maxRunTick = unchecked((int)elapsed);
+                }
+                _runtime.Sleep(1);
             }
-            _runtime.Sleep(1);
+        }
+        catch (Exception exception)
+        {
+            Volatile.Write(ref _unhandledException, exception);
+            Terminate();
         }
     }
 
     public void Dispose()
     {
-        if (_disposed)
-            return;
-        _disposed = true;
+        lock (_stateLock)
+            _disposed = true;
         Terminate();
         WaitFor();
     }
@@ -246,9 +269,8 @@ public sealed class TM2RunThreadMgr : IDisposable
         get { lock (_sync) return (uint)index < (uint)_threads.Count ? _threads[index] : null; }
     }
 
-    public TM2RunThread AddThread(string threadDesc, Action runProc)
+    public TM2RunThread AddThread(string threadDesc, Action? runProc)
     {
-        ArgumentNullException.ThrowIfNull(runProc);
         var worker = new TM2RunThread(createSuspended: true, _runtime);
         lock (_sync)
         {
@@ -278,25 +300,24 @@ public sealed class TM2RunThreadMgr : IDisposable
     {
         TM2RunThread[] snapshot;
         lock (_sync)
-        {
             snapshot = _threads.ToArray();
-            _threads.Clear();
-        }
 
         foreach (TM2RunThread worker in snapshot)
             worker.Terminate();
         foreach (TM2RunThread worker in snapshot)
             worker.Dispose();
+
+        lock (_sync)
+        {
+            foreach (TM2RunThread worker in snapshot)
+                _threads.Remove(worker);
+        }
     }
 
     public void Dispose()
     {
         lock (_sync)
-        {
-            if (_disposed)
-                return;
             _disposed = true;
-        }
         Clear();
     }
 }

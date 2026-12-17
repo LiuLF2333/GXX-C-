@@ -48,8 +48,8 @@ try
     Check(!NpcConditionCmd.ConditionOfCheck(npc, objectWithFlags, null, pathological) && errors == 1,
         "pathological full-int ranges fail with a script error instead of expanding unboundedly");
     var emptyExpression = new TQuestConditionInfo { Param1 = 0, Param2 = 1, StringParam1 = "," };
-    Check(!NpcConditionCmd.ConditionOfCheck(npc, objectWithFlags, null, emptyExpression) && errors == 2,
-        "an expression containing no flag indexes reports a script error");
+    Check(!NpcConditionCmd.ConditionOfCheck(npc, objectWithFlags, null, emptyExpression) && errors == 1,
+        "an expression containing no flag indexes returns false without reporting a script error");
 
     var player = new QuestConditionPlayer { Permission = 6, Gender = 0, Job = 0, Level = 20 };
     Check(NpcConditionCmd.ConditionOfGender(null, player, null,

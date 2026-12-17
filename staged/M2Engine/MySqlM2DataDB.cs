@@ -91,7 +91,7 @@ public sealed class MySqlM2Item
     public int[] ElementAdd { get; } = new int[30];
     public int[] AddDataByte { get; } = new int[20];
     public int[] AddDataInt { get; } = new int[10];
-    public string[] AddDataText { get; } = new string[2];
+    public string[] AddDataText { get; } = Enumerable.Repeat(string.Empty, 2).ToArray();
     public MySqlM2Flute[] Flutes { get; } = Enumerable.Range(0, 8).Select(_ => new MySqlM2Flute()).ToArray();
     public MySqlM2Progress[] Progress { get; } = Enumerable.Range(0, 2).Select(_ => new MySqlM2Progress()).ToArray();
     public MySqlM2Property[] Properties { get; } = Enumerable.Range(0, 20).Select(_ => new MySqlM2Property()).ToArray();
@@ -129,6 +129,7 @@ public sealed record MySqlM2MigrationReport(int OriginalVersion, IReadOnlyList<M
 /// Exact legacy MySQL schema-version dispatcher. The source only upgrades five exact old
 /// version values; unknown/current versions deliberately do nothing. Every numbered step has
 /// its own transaction, and a failed step is rolled back and swallowed before the next step.
+/// Failure to start or roll back a transaction escapes, matching Delphi's try/except placement.
 /// </summary>
 public static class MySqlM2SchemaMigrator
 {
@@ -170,10 +171,10 @@ public static class MySqlM2SchemaMigrator
         var results = new List<MySqlM2MigrationStepResult>();
         foreach (int step in Plan(oldVersion))
         {
-            DbTransaction? transaction = null;
+            // Delphi calls StartTransaction before entering the step's try block.
+            DbTransaction transaction = connection.BeginTransaction();
             try
             {
-                transaction = connection.BeginTransaction();
                 foreach (string sql in StepSql(step)) Execute(connection, transaction, sql);
                 using (var command = connection.CreateCommand())
                 {
@@ -188,11 +189,12 @@ public static class MySqlM2SchemaMigrator
             }
             catch (Exception error)
             {
-                try { transaction?.Rollback(); } catch { }
+                // Delphi's except block calls RollBack without a nested handler.
+                transaction.Rollback();
                 log?.Invoke(error.Message);
                 results.Add(new(step, false, error.Message));
             }
-            finally { transaction?.Dispose(); }
+            finally { transaction.Dispose(); }
         }
         return new(oldVersion, results);
     }
@@ -248,23 +250,38 @@ public sealed class MySqlM2DataDB : IDisposable
 {
     public const uint KeepAliveIntervalMilliseconds = 10u * 60 * 1000;
     private const string ItemColumns = "MakeIndex,DBIndex,Name,Dura,DuraMax,HeroM2DressEffect,UpgradeCount,IsStartTime,LimitTime,HeroM2Light,Color,IsBind,BindOption,Effect,NewLooks,NewShape,FluteCount,PropertyText,PropertyTextColor,ItemFrom,ItemFromMap,ItemFromMon,ItemFromMaker,ItemFromDate,InsuranceCount,NewExpand3,NewExpand4";
+    private readonly object sync = new();
     private readonly MySqlM2DataHost host;
     private DbConnection? connection;
     private bool disposed;
     private uint lastRequestTick;
 
     public MySqlM2DataDB(MySqlM2DataHost host) => this.host = host ?? throw new ArgumentNullException(nameof(host));
-    public DbConnection? DataBase => connection;
+    public DbConnection? DataBase { get { lock (sync) return connection; } }
     public MySqlM2MigrationReport? MigrationReport { get; private set; }
 
     public void Initialize()
     {
-        ThrowIfDisposed();
-        connection = host.ConnectionFactory() ?? throw new InvalidOperationException("The MySQL connection factory returned null.");
-        if (connection.State != ConnectionState.Open) connection.Open();
-        host.ConfigureConnection?.Invoke(connection); // Delphi sets CharacterSetName to utf8 here.
-        MigrationReport = MySqlM2SchemaMigrator.Upgrade(connection, host.CurrentVersion, host.Log);
-        lastRequestTick = host.TickCount();
+        lock (sync)
+        {
+            ThrowIfDisposed();
+            if (connection is not null)
+                throw new InvalidOperationException("M2Data database is already initialized. Call Final() before reinitializing.");
+            MigrationReport = null;
+            try
+            {
+                connection = host.ConnectionFactory() ?? throw new InvalidOperationException("The MySQL connection factory returned null.");
+                if (connection.State != ConnectionState.Open) connection.Open();
+                host.ConfigureConnection?.Invoke(connection); // Delphi sets CharacterSetName to utf8 here.
+                MigrationReport = MySqlM2SchemaMigrator.Upgrade(connection, host.CurrentVersion, host.Log);
+                lastRequestTick = host.TickCount();
+            }
+            catch
+            {
+                try { DisposeConnection(); } catch { }
+                throw;
+            }
+        }
     }
 
     /// <summary>
@@ -274,14 +291,17 @@ public sealed class MySqlM2DataDB : IDisposable
     /// </summary>
     public bool Run()
     {
-        if (connection is null || connection.State != ConnectionState.Open) return false;
-        uint now = host.TickCount();
-        if (!KeepAliveIsDue(now, lastRequestTick)) return false;
-        using var command = connection.CreateCommand();
-        command.CommandText = "select 1";
-        _ = command.ExecuteScalar();
-        lastRequestTick = host.TickCount();
-        return true;
+        lock (sync)
+        {
+            if (connection is null || connection.State != ConnectionState.Open) return false;
+            uint now = host.TickCount();
+            if (!KeepAliveIsDue(now, lastRequestTick)) return false;
+            using var command = connection.CreateCommand();
+            command.CommandText = "select 1";
+            _ = command.ExecuteScalar();
+            lastRequestTick = host.TickCount();
+            return true;
+        }
     }
 
     public static bool KeepAliveIsDue(uint now, uint lastRequest) =>
@@ -289,32 +309,38 @@ public sealed class MySqlM2DataDB : IDisposable
 
     public IReadOnlyList<MySqlM2ItemRow> LoadItems(int parentId, int itemType, bool sortByDbIndex = false)
     {
-        EnsureOpen();
-        string order = sortByDbIndex ? " ORDER BY DBIndex" : string.Empty;
-        var pending = new List<(int ItemIndex, MySqlM2Item Item)>();
-        using (var command = Command($"SELECT ItemIndex,{ItemColumns} FROM Items WHERE ParentID=@p0 AND ItemType=@p1{order}", parentId, itemType))
-        using (var reader = command.ExecuteReader())
-            while (reader.Read()) pending.Add((I(reader, 0), ReadItem(reader, 1)));
-
-        var result = new List<MySqlM2ItemRow>(pending.Count);
-        foreach (var row in pending)
+        lock (sync)
         {
-            // Preserve source behavior: bulk loading binds ItemType=0 for ItemFlute rows.
-            LoadChildren(row.Item, parentId, itemType, row.ItemIndex, fluteType: 0);
-            result.Add(new(parentId, itemType, row.ItemIndex, row.Item));
+            EnsureOpen();
+            string order = sortByDbIndex ? " ORDER BY DBIndex" : string.Empty;
+            var pending = new List<(int ItemIndex, MySqlM2Item Item)>();
+            using (var command = Command($"SELECT ItemIndex,{ItemColumns} FROM Items WHERE ParentID=@p0 AND ItemType=@p1{order}", parentId, itemType))
+            using (var reader = OpenReader(command))
+                while (reader.Read()) pending.Add((I(reader, 0), ReadItem(reader, 1)));
+
+            var result = new List<MySqlM2ItemRow>(pending.Count);
+            foreach (var row in pending)
+            {
+                // Preserve source behavior: bulk loading binds ItemType=0 for ItemFlute rows.
+                LoadChildren(row.Item, parentId, itemType, row.ItemIndex, fluteType: 0);
+                result.Add(new(parentId, itemType, row.ItemIndex, row.Item));
+            }
+            return result;
         }
-        return result;
     }
 
     public MySqlM2Item LoadItem(int parentId, int itemType, int itemIndex)
     {
-        EnsureOpen();
-        var item = new MySqlM2Item();
-        using (var command = Command($"SELECT {ItemColumns} FROM Items WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parentId, itemType, itemIndex))
-        using (var reader = command.ExecuteReader())
-            if (reader.Read()) item = ReadItem(reader, 0);
-        LoadChildren(item, parentId, itemType, itemIndex, itemType);
-        return item;
+        lock (sync)
+        {
+            EnsureOpen();
+            var item = new MySqlM2Item();
+            using (var command = Command($"SELECT {ItemColumns} FROM Items WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parentId, itemType, itemIndex))
+            using (var reader = OpenReader(command))
+                if (reader.Read()) item = ReadItem(reader, 0);
+            LoadChildren(item, parentId, itemType, itemIndex, itemType);
+            return item;
+        }
     }
 
     /// <summary>
@@ -323,45 +349,57 @@ public sealed class MySqlM2DataDB : IDisposable
     /// </summary>
     public void SaveItem(int parentId, int itemType, int itemIndex, MySqlM2Item item)
     {
-        EnsureOpen();
-        ArgumentNullException.ThrowIfNull(item);
-        Execute($"INSERT INTO Items(ParentID,ItemType,ItemIndex,{ItemColumns}) VALUES({Params(30)})",
-            parentId, itemType, itemIndex, item.MakeIndex, NarrowWord(item.DbIndex), ShortString(item.Name, 60), NarrowWord(item.Dura), NarrowWord(item.DuraMax),
-            item.HeroDressEffect, NarrowByte(item.UpgradeCount), item.StartTime, item.LimitTime, NarrowByte(item.HeroLight), NarrowByte(item.Color),
-            item.IsBind, NarrowByte(item.BindOption), NarrowWord(item.Effect), NarrowWord(item.NewLooks), NarrowWord(item.NewShape), NarrowByte(item.FluteCount),
-            ShortString(item.PropertyText, 128), NarrowByte(item.PropertyTextColor), NarrowByte(item.ItemFromType), ShortString(item.ItemFromMap, 30), ShortString(item.ItemFromMonster, 40),
-            ShortString(item.ItemFromMaker, 14), item.ItemFromDateTime, NarrowWord(item.InsuranceCount), NarrowWord(item.NewExpand3), NarrowWord(item.NewExpand4));
+        lock (sync)
+        {
+            EnsureOpen();
+            ArgumentNullException.ThrowIfNull(item);
+            Execute($"INSERT INTO Items(ParentID,ItemType,ItemIndex,{ItemColumns}) VALUES({Params(30)})",
+                parentId, itemType, itemIndex, item.MakeIndex, NarrowWord(item.DbIndex), ShortString(item.Name, 60), NarrowWord(item.Dura), NarrowWord(item.DuraMax),
+                // Delphi passes dwHeroM2DressEffect to OrderBindParamInt (signed MYSQL_TYPE_LONG).
+                unchecked((int)item.HeroDressEffect), NarrowByte(item.UpgradeCount), item.StartTime, item.LimitTime, NarrowByte(item.HeroLight), NarrowByte(item.Color),
+                item.IsBind, NarrowByte(item.BindOption), NarrowWord(item.Effect), NarrowWord(item.NewLooks), NarrowWord(item.NewShape), NarrowByte(item.FluteCount),
+                ShortString(item.PropertyText, 128), NarrowByte(item.PropertyTextColor), NarrowByte(item.ItemFromType), ShortString(item.ItemFromMap, 30), ShortString(item.ItemFromMonster, 40),
+                ShortString(item.ItemFromMaker, 14), item.ItemFromDateTime, NarrowWord(item.InsuranceCount), NarrowWord(item.NewExpand3), NarrowWord(item.NewExpand4));
 
-        for (int i = 0; i < item.ValueAdd.Length; i++) if (item.ValueAdd[i] != 0) InsertIndexed("ItemValueAdd", parentId, itemType, itemIndex, i, item.ValueAdd[i]);
-        for (int i = 0; i < item.ElementAdd.Length; i++) if (NarrowWord(item.ElementAdd[i]) != 0) InsertIndexed("ItemElementAdd", parentId, itemType, itemIndex, i, NarrowWord(item.ElementAdd[i]));
-        for (int i = 0; i < item.AddDataByte.Length; i++) if (NarrowByte(item.AddDataByte[i]) != 0) InsertIndexed("ItemAddDataByte", parentId, itemType, itemIndex, i, NarrowByte(item.AddDataByte[i]));
-        for (int i = 0; i < item.AddDataInt.Length; i++) if (item.AddDataInt[i] != 0) InsertIndexed("ItemAddDataInt", parentId, itemType, itemIndex, i, item.AddDataInt[i]);
-        for (int i = 0; i < item.AddDataText.Length; i++)
-        {
-            string value = ShortString(item.AddDataText[i], 20);
-            if (value.Length > 0) InsertIndexed("ItemAddDataText", parentId, itemType, itemIndex, i, value);
-        }
-        for (int i = 0; i < item.Flutes.Length; i++)
-            if (NarrowWord(item.Flutes[i].GemIndex) != 0) Execute("INSERT INTO ItemFlute(ParentID,ItemType,ItemIndex,ValueIndex,Value,OverlapCount) VALUES(@p0,@p1,@p2,@p3,@p4,@p5)", parentId, itemType, itemIndex, i, NarrowWord(item.Flutes[i].GemIndex), NarrowWord(item.Flutes[i].GemCount));
-        for (int i = 0; i < item.Progress.Length; i++)
-        {
-            var progress = item.Progress[i];
-            if (progress.Open) Execute("INSERT INTO ItemProgress(ParentID,ItemType,ItemIndex,ValueIndex,IsOpen,NameColor,Count,ShowType,Max,Value,Level,Name) VALUES(" + Params(12) + ")",
-                parentId, itemType, itemIndex, i, progress.Open, NarrowByte(progress.NameColor), NarrowByte(progress.Count), NarrowByte(progress.ShowType), NarrowWord(progress.Max), NarrowWord(progress.Value), NarrowWord(progress.Level), ShortString(progress.Name, 31));
-        }
-        for (int i = 0; i < item.Properties.Length; i++)
-        {
-            var property = item.Properties[i];
-            // Delphi persists a custom-property row only if at least one value is strictly positive.
-            if (property.Values[0] > 0 || property.Values[1] > 0 || property.Values[2] > 0)
-                Execute("INSERT INTO ItemProperty(ParentID,ItemType,ItemIndex,ValueIndex,Color,BindType,ShowFlag,IsPercent,HintModule,Value,Value2,Value3) VALUES(" + Params(12) + ")",
-                    parentId, itemType, itemIndex, i, NarrowByte(property.Color), NarrowByte(property.BindType), NarrowByte(property.ShowFlag), NarrowByte(property.Percent),
-                    NarrowByte(property.HintModule), property.Values[0], property.Values[1], property.Values[2]);
+            for (int i = 0; i < item.ValueAdd.Length; i++) if (item.ValueAdd[i] != 0) InsertIndexed("ItemValueAdd", parentId, itemType, itemIndex, i, item.ValueAdd[i]);
+            for (int i = 0; i < item.ElementAdd.Length; i++) if (NarrowWord(item.ElementAdd[i]) != 0) InsertIndexed("ItemElementAdd", parentId, itemType, itemIndex, i, NarrowWord(item.ElementAdd[i]));
+            for (int i = 0; i < item.AddDataByte.Length; i++) if (NarrowByte(item.AddDataByte[i]) != 0) InsertIndexed("ItemAddDataByte", parentId, itemType, itemIndex, i, NarrowByte(item.AddDataByte[i]));
+            for (int i = 0; i < item.AddDataInt.Length; i++) if (item.AddDataInt[i] != 0) InsertIndexed("ItemAddDataInt", parentId, itemType, itemIndex, i, item.AddDataInt[i]);
+            for (int i = 0; i < item.AddDataText.Length; i++)
+            {
+                string value = ShortString(item.AddDataText[i], 20);
+                if (value.Length > 0) InsertIndexed("ItemAddDataText", parentId, itemType, itemIndex, i, value);
+            }
+            for (int i = 0; i < item.Flutes.Length; i++)
+                if (NarrowWord(item.Flutes[i].GemIndex) != 0) Execute("INSERT INTO ItemFlute(ParentID,ItemType,ItemIndex,ValueIndex,Value,OverlapCount) VALUES(@p0,@p1,@p2,@p3,@p4,@p5)", parentId, itemType, itemIndex, i, NarrowWord(item.Flutes[i].GemIndex), NarrowWord(item.Flutes[i].GemCount));
+            for (int i = 0; i < item.Progress.Length; i++)
+            {
+                var progress = item.Progress[i];
+                if (progress.Open) Execute("INSERT INTO ItemProgress(ParentID,ItemType,ItemIndex,ValueIndex,IsOpen,NameColor,Count,ShowType,Max,Value,Level,Name) VALUES(" + Params(12) + ")",
+                    parentId, itemType, itemIndex, i, progress.Open, NarrowByte(progress.NameColor), NarrowByte(progress.Count), NarrowByte(progress.ShowType), NarrowWord(progress.Max), NarrowWord(progress.Value), NarrowWord(progress.Level), ShortString(progress.Name, 31));
+            }
+            for (int i = 0; i < item.Properties.Length; i++)
+            {
+                var property = item.Properties[i];
+                // Delphi persists a custom-property row only if at least one value is strictly positive.
+                if (property.Values[0] > 0 || property.Values[1] > 0 || property.Values[2] > 0)
+                    Execute("INSERT INTO ItemProperty(ParentID,ItemType,ItemIndex,ValueIndex,Color,BindType,ShowFlag,IsPercent,HintModule,Value,Value2,Value3) VALUES(" + Params(12) + ")",
+                        parentId, itemType, itemIndex, i, NarrowByte(property.Color), NarrowByte(property.BindType), NarrowByte(property.ShowFlag), NarrowByte(property.Percent),
+                        NarrowByte(property.HintModule), property.Values[0], property.Values[1], property.Values[2]);
+            }
         }
     }
 
-    public void Final() => DisposeConnection();
-    public void Dispose() { if (disposed) return; DisposeConnection(); disposed = true; }
+    public void Final() { lock (sync) DisposeConnection(); }
+    public void Dispose()
+    {
+        lock (sync)
+        {
+            if (disposed) return;
+            disposed = true;
+            DisposeConnection();
+        }
+    }
 
     private void LoadChildren(MySqlM2Item item, int parent, int type, int index, int fluteType)
     {
@@ -371,21 +409,21 @@ public sealed class MySqlM2DataDB : IDisposable
         ReadIndexed("ItemAddDataInt", parent, type, index, item.AddDataInt);
         ReadTextIndexed("ItemAddDataText", parent, type, index, item.AddDataText, 20);
         using (var command = Command("SELECT ValueIndex,Value,OverlapCount FROM ItemFlute WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, fluteType, index))
-        using (var reader = command.ExecuteReader()) while (reader.Read())
+        using (var reader = OpenReader(command)) while (reader.Read())
         {
             int n = I(reader, 0); if (!Valid(n, item.Flutes.Length)) continue;
             item.Flutes[n].GemIndex = NarrowWord(I(reader, 1)); item.Flutes[n].GemCount = NarrowWord(I(reader, 2));
             if (item.Flutes[n].GemIndex > 0 && item.Flutes[n].GemCount == 0) item.Flutes[n].GemCount = 1;
         }
         using (var command = Command("SELECT ValueIndex,IsOpen,NameColor,Count,ShowType,Max,Value,Level,Name FROM ItemProgress WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, type, index))
-        using (var reader = command.ExecuteReader()) while (reader.Read())
+        using (var reader = OpenReader(command)) while (reader.Read())
         {
             int n = I(reader, 0); if (!Valid(n, item.Progress.Length)) continue;
             var p = item.Progress[n]; p.Open = B(reader, 1); p.NameColor = NarrowByte(I(reader, 2)); p.Count = NarrowByte(I(reader, 3)); p.ShowType = NarrowByte(I(reader, 4));
             p.Max = NarrowWord(I(reader, 5)); p.Value = NarrowWord(I(reader, 6)); p.Level = NarrowWord(I(reader, 7)); p.Name = ShortString(S(reader, 8), 31);
         }
         using (var command = Command("SELECT ValueIndex,Color,BindType,ShowFlag,IsPercent,HintModule,Value,Value2,Value3 FROM ItemProperty WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, type, index))
-        using (var reader = command.ExecuteReader()) while (reader.Read())
+        using (var reader = OpenReader(command)) while (reader.Read())
         {
             int n = I(reader, 0); if (!Valid(n, item.Properties.Length)) continue;
             var p = item.Properties[n]; p.Color = NarrowByte(I(reader, 1)); p.BindType = NarrowByte(I(reader, 2)); p.ShowFlag = NarrowByte(I(reader, 3)); p.Percent = NarrowByte(I(reader, 4));
@@ -396,12 +434,12 @@ public sealed class MySqlM2DataDB : IDisposable
     private void ReadIndexed(string table, int parent, int type, int index, int[] values, Func<int, int>? narrow = null)
     {
         using var command = Command($"SELECT ValueIndex,Value FROM `{table}` WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, type, index);
-        using var reader = command.ExecuteReader(); while (reader.Read()) { int n = I(reader, 0); if (Valid(n, values.Length)) { int value = I(reader, 1); values[n] = narrow is null ? value : narrow(value); } }
+        using var reader = OpenReader(command); while (reader.Read()) { int n = I(reader, 0); if (Valid(n, values.Length)) { int value = I(reader, 1); values[n] = narrow is null ? value : narrow(value); } }
     }
     private void ReadTextIndexed(string table, int parent, int type, int index, string[] values, int maximumBytes)
     {
         using var command = Command($"SELECT ValueIndex,Value FROM `{table}` WHERE ParentID=@p0 AND ItemType=@p1 AND ItemIndex=@p2", parent, type, index);
-        using var reader = command.ExecuteReader(); while (reader.Read()) { int n = I(reader, 0); if (Valid(n, values.Length)) values[n] = ShortString(S(reader, 1), maximumBytes); }
+        using var reader = OpenReader(command); while (reader.Read()) { int n = I(reader, 0); if (Valid(n, values.Length)) values[n] = ShortString(S(reader, 1), maximumBytes); }
     }
     private void InsertIndexed(string table, int parent, int type, int itemIndex, int valueIndex, object value) =>
         Execute($"INSERT INTO `{table}`(ParentID,ItemType,ItemIndex,ValueIndex,Value) VALUES(@p0,@p1,@p2,@p3,@p4)", parent, type, itemIndex, valueIndex, value);
@@ -416,15 +454,25 @@ public sealed class MySqlM2DataDB : IDisposable
         ItemFromDateTime = D(r, start + 23), InsuranceCount = NarrowWord(I(r, start + 24)), NewExpand3 = NarrowWord(I(r, start + 25)), NewExpand4 = NarrowWord(I(r, start + 26))
     };
 
-    private int Execute(string sql, params object?[] values) { using var command = Command(sql, values); return command.ExecuteNonQuery(); }
+    private int Execute(string sql, params object?[] values)
+    {
+        using var command = Command(sql, values);
+        int affectedRows = command.ExecuteNonQuery();
+        // Delphi OnRequest fires after a successful Step/Exec, not before execution.
+        lastRequestTick = host.TickCount();
+        return affectedRows;
+    }
+    private DbDataReader OpenReader(DbCommand command)
+    {
+        var reader = command.ExecuteReader();
+        lastRequestTick = host.TickCount();
+        return reader;
+    }
     private DbCommand Command(string sql, params object?[] values)
     {
         EnsureOpen();
         var command = connection!.CreateCommand(); command.CommandText = sql;
         for (int i = 0; i < values.Length; i++) MySqlM2SchemaMigrator.AddParameter(command, "@p" + i.ToString(CultureInfo.InvariantCulture), values[i] ?? DBNull.Value);
-        // The original MySQL wrapper raises OnRequest for each request. Refreshing when
-        // the statement is prepared keeps the idle timer from pinging during active calls.
-        lastRequestTick = host.TickCount();
         return command;
     }
     private static string Params(int count) => string.Join(",", Enumerable.Range(0, count).Select(i => "@p" + i.ToString(CultureInfo.InvariantCulture)));
@@ -442,5 +490,10 @@ public sealed class MySqlM2DataDB : IDisposable
     private static double D(DbDataReader reader, int index) => reader.IsDBNull(index) ? 0d : Convert.ToDouble(reader.GetValue(index), CultureInfo.InvariantCulture);
     private void EnsureOpen() { ThrowIfDisposed(); if (connection is null || connection.State != ConnectionState.Open) throw new InvalidOperationException("M2Data database has not been initialized."); }
     private void ThrowIfDisposed() { if (disposed) throw new ObjectDisposedException(nameof(MySqlM2DataDB)); }
-    private void DisposeConnection() { connection?.Dispose(); connection = null; }
+    private void DisposeConnection()
+    {
+        var current = connection;
+        connection = null;
+        current?.Dispose();
+    }
 }

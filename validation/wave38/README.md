@@ -23,7 +23,7 @@ modified.
 | 006 | GameEvent derived tick shadowing, wrapping time arithmetic, Delphi Extended steal rounding/narrowing, unsigned comparisons, attack intervals, and event-manager cleanup. |
 | 007 | DES initialization and block masks, full/partial chaining, known-answer vectors, and intended `KeyA || KeyB` layout. |
 | 008 | SQLite auction attention-before-bid ordering, active/seller/winner/count queries, attention lifecycle, bid/buy-now updates, cancellation, and expiry sweep SQL. |
-| 009 | M2DataCommon packed declarations, owned record-list mutation semantics, copy isolation, wrapper contracts, and the confirmed `GetAllHumans` storage-ID contract gap. |
+| 009 | M2DataCommon packed declarations, owned record-list mutation semantics, copy isolation, and wrapper contracts. This review identified a `GetAllHumans` storage-ID gap subsequently closed by Wave 39/001. |
 | 010 | GamePetEditor tab order, defaults, save-button states across reopen, duplicate-name checking, hexadecimal/NUL experience parsing, scheme cancellation, scoped modal dialog handling, and Delphi suffix trimming. |
 | 011 | DataEngn CRC finalization, keepalive opcode, send-gate recovery, rename opcodes, rank-cache throttling, connection generations/cancellation, and cleanup ordering. |
 | 012 | Castle lifecycle, date formatting, integer-day rollover, non-leap month table, attacker preservation, wall repair, and calendar-day income/war selection. Stored in `validation/m2engine_slices/castle/`. |
@@ -59,9 +59,11 @@ their old expectations encoded the prior managed behavior.
 
 ## Known boundaries
 
-- `M2DataCommon.GetAllHumans` projects `TStringList` names only and therefore
-  drops the `StorageID` stored in `TStringList.Objects`; the direct MySQL and
-  SQLite provider slices retain `(StorageID, Name)`.
+- Wave 38/009 found that `M2DataCommon.GetAllHumans` projected names only and
+  dropped the `StorageID` stored in `TStringList.Objects`. Wave 39/001 closes
+  the gap with a structured hook, MySQL/SQLite provider projections, and a
+  concrete `TStorageDB` bridge. Host-level provider construction and live
+  database integration remain outside the validator boundary.
 - DataEngn deliberately keeps the five-second send throttle for partial or
   missing frames. Response decoding and UserEngine mutations remain host
   responsibilities, and cancellation during a partial socket write keeps the

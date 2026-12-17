@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Text;
 
 namespace GameOfGeeM2.CSharp.M2Engine.MapEnvironment;
 
@@ -66,19 +65,21 @@ public static class EnvirMapDecoder
     private const int EnUnitSize = 15;
     private const int EiUnitSize = 14;
     private const int MaxCellCount = 1_000_000;
-    private static readonly byte[] NewMapTitle = Encoding.ASCII.GetBytes("Map 2010 Ver 1.0");
+    private static ReadOnlySpan<byte> NewMapTitle => "Map 2010 Ver 1.0"u8;
 
     public static DecodedMapFile Decode(ReadOnlySpan<byte> data)
     {
-        if (data.Length < MapHeaderSize)
-            throw new InvalidDataException("Map file is shorter than its 51-byte header.");
-
+        // Envir.pas probes its 28-byte EI header before reading the ordinary
+        // map header, so a valid 1x1 EI file can be shorter than 52 bytes.
         if (TryReadEiHeader(data, out var eiWidth, out var eiHeight, out var eiPayloadOffset))
             return DecodeUnits(data, MapFileFormat.EiMap, eiWidth, eiHeight, eiPayloadOffset, EiUnitSize,
                 isEnMap: false, isEiMap: true);
 
+        if (data.Length < MapHeaderSize)
+            throw new InvalidDataException("Map file is shorter than its 52-byte header.");
+
         if (data.Length < EnMapHeaderSize)
-            throw new InvalidDataException("Map file is shorter than the header probe used by Envir.pas.");
+            throw new InvalidDataException("Map file is shorter than the 54-byte EN header probe.");
 
         if (IsEnMapHeader(data))
         {
@@ -105,26 +106,35 @@ public static class EnvirMapDecoder
     private static bool TryReadEiHeader(ReadOnlySpan<byte> data, out int width, out int height, out int payloadOffset)
     {
         width = height = payloadOffset = 0;
-        if (data.Length < EiMapHeaderSize || !data[..20].SequenceEqual(stackalloc byte[20]))
+        if (data.Length < EiMapHeaderSize)
             return false;
+        for (var index = 0; index < 20; index++)
+        {
+            if (data[index] != 0)
+                return false;
+        }
 
         width = ReadUInt16(data, 22);
         height = ReadUInt16(data, 24);
         var eiCellCount = (long)width * height;
         var validatedTileBytes = eiCellCount * EiMapTileInfoSize / 4;
         var expectedLength = EiMapHeaderSize + validatedTileBytes + eiCellCount * EiUnitSize;
+        // DoLoadMapData selects EI only when the exact file length matches this
+        // layout. Apply that gate before rejecting dimensions or narrowing to int.
+        if (data.Length != expectedLength || expectedLength > int.MaxValue)
+            return false;
+
         // Delphi's EI path allocates a byte-sized nMapSize and then reads from an
         // integer-offset file. Keep its representable-length boundary without
         // applying the fixed one-million-entry cap used by the other map records.
-        if (width <= 0 || height <= 0 || expectedLength > int.MaxValue)
+        if (width <= 0 || height <= 0)
             throw new InvalidDataException($"Invalid EI map dimensions {width}x{height}.");
 
         var cellCount = checked((int)eiCellCount);
         // Preserve the source's slightly different seek calculation in LoadEIMapData.
         var loadTileBytes = checked(cellCount / 4 * EiMapTileInfoSize);
         payloadOffset = checked(EiMapHeaderSize + loadTileBytes);
-        // Delphi uses this exact length test to distinguish EI maps from ordinary maps.
-        return data.Length == (int)expectedLength;
+        return true;
     }
 
     private static bool IsEnMapHeader(ReadOnlySpan<byte> data)

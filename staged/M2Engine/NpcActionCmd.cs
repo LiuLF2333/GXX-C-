@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -330,14 +331,24 @@ public sealed class NpcActionCmd
         return false;
     }
 
-    public static void AddListEntry(string rootDirectory, string relativeFile, string value, Action<string> log)
+    public static void AddListEntry(
+        string rootDirectory,
+        string relativeFile,
+        string value,
+        Action<string> log,
+        Encoding? defaultEncoding = null)
     {
-        UpdateList(rootDirectory, relativeFile, value, remove: false, log);
+        UpdateList(rootDirectory, relativeFile, value, remove: false, log, defaultEncoding);
     }
 
-    public static void RemoveListEntry(string rootDirectory, string relativeFile, string value, Action<string> log)
+    public static void RemoveListEntry(
+        string rootDirectory,
+        string relativeFile,
+        string value,
+        Action<string> log,
+        Encoding? defaultEncoding = null)
     {
-        UpdateList(rootDirectory, relativeFile, value, remove: true, log);
+        UpdateList(rootDirectory, relativeFile, value, remove: true, log, defaultEncoding);
     }
 
     private void SetNumericWithFallback(INpcActionNpc npc, INpcActionPlayer player, QuestActionInfo action, int value)
@@ -451,14 +462,30 @@ public sealed class NpcActionCmd
             : value.Substring(start, end - start + 1);
     }
 
-    private static void UpdateList(string rootDirectory, string relativeFile, string value, bool remove, Action<string> log)
+    private static void UpdateList(
+        string rootDirectory,
+        string relativeFile,
+        string value,
+        bool remove,
+        Action<string> log,
+        Encoding? defaultEncoding)
     {
         string path = Path.Combine(rootDirectory, relativeFile);
         var lines = new List<string>();
+        Encoding fallbackEncoding = defaultEncoding ?? GetDefaultAnsiEncoding();
+        Encoding? listEncoding = null;
         if (File.Exists(path))
         {
-            try { lines.AddRange(File.ReadAllLines(path)); }
-            catch (Exception) { log("读取失败 => " + path); }
+            try
+            {
+                listEncoding = LoadDelphiStringList(path, lines, fallbackEncoding);
+            }
+            catch (Exception)
+            {
+                lines.Clear();
+                listEncoding = null;
+                log("读取失败 => " + path);
+            }
         }
         else if (remove)
         {
@@ -487,10 +514,173 @@ public sealed class NpcActionCmd
                 if (!string.IsNullOrEmpty(directory))
                     Directory.CreateDirectory(directory);
             }
-            File.WriteAllLines(path, lines);
+            SaveDelphiStringList(path, lines, listEncoding ?? fallbackEncoding);
         }
         catch (Exception) { log("保存失败 => " + path); }
     }
+
+    private static Encoding LoadDelphiStringList(string path, List<string> lines, Encoding defaultEncoding)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        long remaining = stream.Length - stream.Position;
+        if (remaining < 0 || remaining > int.MaxValue)
+            throw new IOException("The remaining stream length is outside Delphi's supported Integer range.");
+
+        byte[] buffer = new byte[(int)remaining];
+        _ = stream.Read(buffer, 0, buffer.Length);
+
+        Encoding selected = SelectDelphiListEncoding(
+            buffer,
+            defaultEncoding,
+            out int preambleLength,
+            out bool detectedNoBomUtf8);
+        SetDelphiStringListText(lines, selected.GetString(buffer, preambleLength, buffer.Length - preambleLength));
+
+        // StringListHelper selects TEncoding.NoBomUTF8, then TStrings.SetEncoding
+        // clones it through TUTF8Encoding.Clone. The cloned standard UTF-8
+        // encoding has its BOM flag set, so SaveToFile writes a BOM after a
+        // changed list is saved.
+        return detectedNoBomUtf8 ? Encoding.UTF8 : selected;
+    }
+
+    private static Encoding SelectDelphiListEncoding(
+        ReadOnlySpan<byte> buffer,
+        Encoding defaultEncoding,
+        out int preambleLength,
+        out bool detectedNoBomUtf8)
+    {
+        preambleLength = 0;
+        detectedNoBomUtf8 = false;
+
+        if (StartsWith(buffer, Utf8Preamble))
+        {
+            preambleLength = Utf8Preamble.Length;
+            return Encoding.UTF8;
+        }
+        if (StartsWith(buffer, Utf16LePreamble))
+        {
+            preambleLength = Utf16LePreamble.Length;
+            return Encoding.Unicode;
+        }
+        if (StartsWith(buffer, Utf16BePreamble))
+        {
+            preambleLength = Utf16BePreamble.Length;
+            return Encoding.BigEndianUnicode;
+        }
+        if (IsDelphiUtf8(buffer))
+        {
+            detectedNoBomUtf8 = true;
+            return Utf8NoBom;
+        }
+
+        // TEncoding.GetBufferEncoding returns zero here even if a supplied
+        // custom default encoding has a preamble.
+        return defaultEncoding;
+    }
+
+    // Mirrors EncodingHelper.IsBufferUTF8, including its acceptance of
+    // syntactically valid overlong and legacy 5/6-byte UTF-8 forms.
+    private static bool IsDelphiUtf8(ReadOnlySpan<byte> buffer)
+    {
+        if (buffer.IsEmpty) return false;
+
+        int index = 0;
+        while (index < buffer.Length && buffer[index] <= 0x7F) index++;
+        if (index == buffer.Length) return false;
+
+        while (index < buffer.Length)
+        {
+            byte lead = buffer[index];
+            int length = lead switch
+            {
+                <= 0x7F => 1,
+                >= 0xC0 and <= 0xDF => 2,
+                >= 0xE0 and <= 0xEF => 3,
+                >= 0xF0 and <= 0xF7 => 4,
+                >= 0xF8 and <= 0xFB => 5,
+                >= 0xFC and <= 0xFD => 6,
+                _ => 0
+            };
+            if (length == 0 || index + length > buffer.Length) return false;
+            for (int continuation = 1; continuation < length; continuation++)
+            {
+                if (buffer[index + continuation] is < 0x80 or > 0xBF)
+                    return false;
+            }
+            index += length;
+        }
+
+        return true;
+    }
+
+    private static bool StartsWith(ReadOnlySpan<byte> buffer, ReadOnlySpan<byte> prefix) =>
+        buffer.Length >= prefix.Length && buffer[..prefix.Length].SequenceEqual(prefix);
+
+    // TStrings.SetTextStr splits CRLF, LF, and CR as line breaks when
+    // LineBreak is the Windows default sLineBreak. A trailing terminator
+    // does not create an extra entry.
+    private static void SetDelphiStringListText(List<string> lines, string text)
+    {
+        lines.Clear();
+        int start = 0;
+        for (int index = 0; index < text.Length; index++)
+        {
+            char value = text[index];
+            if (value is not ('\r' or '\n')) continue;
+
+            lines.Add(text[start..index]);
+            if (value == '\r' && index + 1 < text.Length && text[index + 1] == '\n')
+                index++;
+            start = index + 1;
+        }
+        if (start < text.Length)
+            lines.Add(text[start..]);
+    }
+
+    private static void SaveDelphiStringList(string path, IReadOnlyList<string> lines, Encoding encoding)
+    {
+        // TStrings defaults: soWriteBOM and soTrailingLineBreak, with the
+        // Windows target's sLineBreak (#13#10).
+        string text = lines.Count == 0 ? string.Empty : string.Join("\r\n", lines) + "\r\n";
+        byte[] body = encoding.GetBytes(text);
+        byte[] preamble = encoding.GetPreamble();
+        if (preamble.Length == 0)
+        {
+            File.WriteAllBytes(path, body);
+            return;
+        }
+
+        byte[] output = new byte[preamble.Length + body.Length];
+        preamble.CopyTo(output, 0);
+        body.CopyTo(output, preamble.Length);
+        File.WriteAllBytes(path, output);
+    }
+
+    private static Encoding GetDefaultAnsiEncoding()
+    {
+        if (!OperatingSystem.IsWindows())
+            return Encoding.Default;
+
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        try
+        {
+            return Encoding.GetEncoding(
+                0,
+                EncoderFallback.ReplacementFallback,
+                DecoderFallback.ReplacementFallback);
+        }
+        catch (ArgumentException)
+        {
+            return Encoding.Default;
+        }
+    }
+
+    private static readonly byte[] Utf8Preamble = [0xEF, 0xBB, 0xBF];
+    private static readonly byte[] Utf16LePreamble = [0xFF, 0xFE];
+    private static readonly byte[] Utf16BePreamble = [0xFE, 0xFF];
+    private static readonly Encoding Utf8NoBom = new UTF8Encoding(
+        encoderShouldEmitUTF8Identifier: false,
+        throwOnInvalidBytes: false);
 }
 
 /// <remarks>

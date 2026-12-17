@@ -11,12 +11,14 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 public abstract class TM2ReadWriteLock : IDisposable
 {
     private static readonly TimeSpan DiagnosticInterval = TimeSpan.FromSeconds(1);
-    private readonly ReaderWriterLockSlim _lock = new(LockRecursionPolicy.SupportsRecursion);
     private readonly Action<string>? _diagnostic;
     private readonly bool _clearLockIdOnReadUnlock;
     private readonly bool _diagnoseReadTimeout;
+    private int _state;
     private int _lastLockId;
+    private int _activeOperations;
     private int _disposed;
+    private int _disposeCompleted;
 
     protected TM2ReadWriteLock(string name, Action<string>? diagnostic = null,
         bool clearLockIdOnReadUnlock = true, bool diagnoseReadTimeout = true)
@@ -29,50 +31,67 @@ public abstract class TM2ReadWriteLock : IDisposable
 
     public string Name { get; }
     public int LastLockId => Volatile.Read(ref _lastLockId);
-    public bool IsReadLockHeld => _lock.IsReadLockHeld;
-    public bool IsWriteLockHeld => _lock.IsWriteLockHeld;
+    public bool IsReadLockHeld => (PackedState >> 1) != 0;
+    public bool IsWriteLockHeld => (PackedState & 1) != 0;
+    internal int PackedState => Volatile.Read(ref _state);
+    internal int ActiveOperationCount => Volatile.Read(ref _activeOperations);
 
     public void LockR(int lockId) => Enter(read: true, lockId);
     public void LockW(int lockId) => Enter(read: false, lockId);
 
     public void UnLockR()
     {
-        ThrowIfDisposed();
-        // Delphi's BeginRead can time out and the wrapper still returns to its
-        // caller.  Keep the corresponding unlock path fail-open as well: a
-        // failed LockR must not turn the caller's unconditional UnLockR into
-        // SynchronizationLockException.
-        if (!_lock.IsReadLockHeld)
-            return;
-        _lock.ExitReadLock();
-        if (_clearLockIdOnReadUnlock && !_lock.IsReadLockHeld && !_lock.IsWriteLockHeld)
-            Volatile.Write(ref _lastLockId, 0);
+        EnterOperation();
+        try
+        {
+            // Delphi calls EndRead unconditionally, including after a timed-out
+            // LockR. Preserve that packed-state behavior for differential callers.
+            M2Locker.EndRead(ref _state);
+            if (_clearLockIdOnReadUnlock)
+                Volatile.Write(ref _lastLockId, 0);
+        }
+        finally
+        {
+            ExitOperation();
+        }
     }
 
     public void UnLockW()
     {
-        ThrowIfDisposed();
-        if (!_lock.IsWriteLockHeld)
-            return;
-        _lock.ExitWriteLock();
-        if (!_lock.IsReadLockHeld && !_lock.IsWriteLockHeld)
+        EnterOperation();
+        try
+        {
+            M2Locker.EndWrite(ref _state);
             Volatile.Write(ref _lastLockId, 0);
+        }
+        finally
+        {
+            ExitOperation();
+        }
     }
 
     private void Enter(bool read, int lockId)
     {
-        ThrowIfDisposed();
-        bool entered = read
-            ? _lock.TryEnterReadLock(DiagnosticInterval)
-            : _lock.TryEnterWriteLock(DiagnosticInterval);
-        if (entered)
+        bool entered;
+        EnterOperation();
+        try
         {
-            Volatile.Write(ref _lastLockId, lockId);
-            return;
+            entered = read
+                ? M2Locker.BeginRead(ref _state, DiagnosticInterval)
+                : M2Locker.BeginWrite(ref _state, DiagnosticInterval);
+            if (entered)
+                Volatile.Write(ref _lastLockId, lockId);
+        }
+        finally
+        {
+            ExitOperation();
         }
 
-        // BeginRead/BeginWrite in M2Locker.pas make one one-second attempt and
-        // return false on timeout; their wrappers then continue fail-open.
+        if (entered)
+            return;
+
+        // The wrappers continue fail-open after a one-second timeout. These
+        // three call-site types differ in whether read timeouts are diagnosed.
         if (!read || _diagnoseReadTimeout)
             _diagnostic?.Invoke($"发现死锁:{Name}; {LastLockId}, {lockId}");
     }
@@ -82,10 +101,38 @@ public abstract class TM2ReadWriteLock : IDisposable
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
     }
 
+    private void EnterOperation()
+    {
+        ThrowIfDisposed();
+        Interlocked.Increment(ref _activeOperations);
+        if (Volatile.Read(ref _disposed) == 0)
+            return;
+
+        Interlocked.Decrement(ref _activeOperations);
+        throw new ObjectDisposedException(GetType().FullName);
+    }
+
+    private void ExitOperation() => Interlocked.Decrement(ref _activeOperations);
+
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) == 0)
-            _lock.Dispose();
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            var spin = new SpinWait();
+            while (Volatile.Read(ref _disposeCompleted) == 0)
+                spin.SpinOnce();
+            return;
+        }
+
+        var wait = new SpinWait();
+        while (Volatile.Read(ref _activeOperations) != 0)
+            wait.SpinOnce();
+
+        // Delphi's destructor resets the packed lock field. In the managed
+        // wrapper Dispose is idempotent and drains in-flight lock operations
+        // before clearing state; later Lock/UnLock calls throw.
+        Volatile.Write(ref _state, 0);
+        Volatile.Write(ref _disposeCompleted, 1);
     }
 }
 
@@ -93,6 +140,8 @@ public abstract class TM2ReadWriteLock : IDisposable
 public sealed class TSafeList : ArrayList, IDisposable
 {
     private readonly TM2ReadWriteLock _sync;
+    private int _disposed;
+    private int _disposeCompleted;
 
     public TSafeList(string name, Action<string>? diagnostic = null)
     {
@@ -105,10 +154,27 @@ public sealed class TSafeList : ArrayList, IDisposable
     public void UnLockR() => _sync.UnLockR();
     public void LockW(int lockId) => _sync.LockW(lockId);
     public void UnLockW() => _sync.UnLockW();
+    internal int PackedState => _sync.PackedState;
+
     public void Dispose()
     {
-        _sync.Dispose();
-        base.Clear();
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            var spin = new SpinWait();
+            while (Volatile.Read(ref _disposeCompleted) == 0)
+                spin.SpinOnce();
+            return;
+        }
+
+        try
+        {
+            _sync.Dispose();
+            base.Clear();
+        }
+        finally
+        {
+            Volatile.Write(ref _disposeCompleted, 1);
+        }
     }
 
     private sealed class NamedM2Lock(string name, Action<string>? diagnostic)
@@ -123,7 +189,8 @@ public sealed class TSafeStringList : IDisposable, IEnumerable<string>
 {
     private readonly List<string> _items = new();
     private readonly TM2ReadWriteLock _sync;
-    private bool _disposed;
+    private int _disposed;
+    private int _disposeCompleted;
 
     public TSafeStringList(string name, Action<string>? diagnostic = null)
     {
@@ -138,6 +205,7 @@ public sealed class TSafeStringList : IDisposable, IEnumerable<string>
     public void UnLockR() => _sync.UnLockR();
     public void LockW(int lockId) => _sync.LockW(lockId);
     public void UnLockW() => _sync.UnLockW();
+    internal int PackedState => _sync.PackedState;
 
     /// <summary>Adds a line and returns its index, as TStringList.Add does.</summary>
     public int Add(string value)
@@ -161,10 +229,23 @@ public sealed class TSafeStringList : IDisposable, IEnumerable<string>
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
-        _sync.Dispose();
-        _items.Clear();
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            var spin = new SpinWait();
+            while (Volatile.Read(ref _disposeCompleted) == 0)
+                spin.SpinOnce();
+            return;
+        }
+
+        try
+        {
+            _sync.Dispose();
+            _items.Clear();
+        }
+        finally
+        {
+            Volatile.Write(ref _disposeCompleted, 1);
+        }
     }
 
     private sealed class NamedM2Lock(string name, Action<string>? diagnostic) : TM2ReadWriteLock(name, diagnostic);
@@ -237,12 +318,13 @@ public static class M2Locker
     private static bool SpinCompareExchange(ref int target, int value, int comparand, TimeSpan timeout)
     {
         var started = Stopwatch.GetTimestamp();
-        while (Stopwatch.GetElapsedTime(started) < timeout)
+        while (true)
         {
             if (Interlocked.CompareExchange(ref target, value, comparand) == comparand)
                 return true;
             Thread.Yield();
+            if (Stopwatch.GetElapsedTime(started) >= timeout)
+                return false;
         }
-        return false;
     }
 }

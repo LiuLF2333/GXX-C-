@@ -11,6 +11,8 @@ using System.Data.Common;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -33,6 +35,40 @@ public sealed class SqliteM2DataHost
     public Func<Exception, bool> IsCorruptDatabaseError { get; init; } = _ => false;
     /// <summary>Optional override for the historical migrations. The default implementation below handles all recorded versions through 20200813.</summary>
     public Action<DbConnection, int, string, int>? MigrateSchema { get; init; }
+    /// <summary>Windows ANSI encoding used by the source TUserItem ShortString fields.</summary>
+    public Encoding LegacyShortStringEncoding { get; init; } = SqliteM2ShortString.DefaultEncoding;
+}
+
+internal static class SqliteM2ShortString
+{
+    internal static Encoding DefaultEncoding { get; } = CreateDefaultEncoding();
+
+    internal static string Truncate(string? value, Encoding encoding, int maximumBytes)
+    {
+        string text = value ?? string.Empty;
+        byte[] bytes = encoding.GetBytes(text);
+        // Delphi ShortString capacity is measured in ANSI bytes. Decoding the retained prefix
+        // also applies the configured replacement fallback to unrepresentable Unicode and split characters.
+        return encoding.GetString(bytes, 0, Math.Min(bytes.Length, maximumBytes));
+    }
+
+    private static Encoding CreateDefaultEncoding()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            try
+            {
+                return Encoding.GetEncoding(checked((int)GetACP()),
+                    EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+            }
+            catch (Exception error) when (error is ArgumentException or NotSupportedException) { }
+        }
+        return Encoding.Default;
+    }
+
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
 }
 
 public sealed class SqliteM2Item
@@ -69,7 +105,7 @@ public sealed class SqliteM2Item
     public int[] ElementAdd { get; } = new int[30];
     public int[] AddDataByte { get; } = new int[20];
     public int[] AddDataInt { get; } = new int[10];
-    public string[] AddDataText { get; } = new string[2];
+    public string[] AddDataText { get; } = Enumerable.Repeat(string.Empty, 2).ToArray();
     public SqliteM2Flute[] Flutes { get; } = Enumerable.Range(0, 8).Select(_ => new SqliteM2Flute()).ToArray();
     public SqliteM2Progress[] Progress { get; } = Enumerable.Range(0, 2).Select(_ => new SqliteM2Progress()).ToArray();
     public SqliteM2Property[] Properties { get; } = Enumerable.Range(0, 20).Select(_ => new SqliteM2Property()).ToArray();
@@ -106,126 +142,162 @@ public sealed record SqliteM2ItemRow(int ParentId, int ItemType, int ItemIndex, 
 public sealed class SqliteM2DataDB : IDisposable
 {
     private const int ItemColumnCount = 30;
+    private readonly object sync = new();
     private readonly SqliteM2DataHost host;
     private DbConnection? connection;
     private bool disposed;
 
     public SqliteM2DataDB(SqliteM2DataHost host) => this.host = host ?? throw new ArgumentNullException(nameof(host));
-    public DbConnection? DataBase => connection;
+    public DbConnection? DataBase { get { lock (sync) return connection; } }
 
     public void Init()
     {
-        ThrowIfDisposed();
-        string path = Path.GetFullPath(host.DatabasePath);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        bool databaseWasPresent = File.Exists(path);
-        bool seededFromResource = false;
-        if (!databaseWasPresent && host.EmbeddedDatabase is { Length: > 0 } embedded)
+        lock (sync)
         {
-            File.WriteAllBytes(path, embedded);
-            seededFromResource = true;
-        }
+            ThrowIfDisposed();
+            if (connection is not null)
+                throw new InvalidOperationException("M2Data database is already initialized. Call Final() before reinitializing.");
 
-        connection = host.ConnectionFactory(path) ?? throw new InvalidOperationException("The SQLite connection factory returned null.");
-        try
-        {
-            if (connection.State != ConnectionState.Open) connection.Open();
-        }
-        catch (Exception e) when (host.IsCorruptDatabaseError(e))
-        {
-            connection.Dispose(); connection = host.ConnectionFactory(path);
-            TryDelete(path + "-shm"); TryDelete(path + "-wal");
-            if (connection.State != ConnectionState.Open) connection.Open();
-        }
+            string path = Path.GetFullPath(host.DatabasePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            bool databaseExists = File.Exists(path);
+            if (!databaseExists && host.EmbeddedDatabase is { } embedded)
+            {
+                File.WriteAllBytes(path, embedded);
+                databaseExists = true;
+            }
 
-        if ((databaseWasPresent || seededFromResource) && new FileInfo(path).Length > 0)
-        {
-            TryExecute("PRAGMA cache_size = 32768;");
-            TryExecute("PRAGMA mmap_size = 32768;");
-            TryExecute("PRAGMA locking_mode = EXCLUSIVE;");
-            TryExecute("PRAGMA journal_mode = WAL;");
-            RunSchemaMigration();
-        }
-        else if (!TableExists("Items"))
-        {
-            using var transaction = connection!.BeginTransaction();
+            connection = host.ConnectionFactory(path) ?? throw new InvalidOperationException("The SQLite connection factory returned null.");
             try
             {
-                ExecuteScript(host.CreateSchemaSql, transaction);
-                transaction.Commit();
+                if (connection.State != ConnectionState.Open) connection.Open();
             }
-            catch (Exception e)
+            catch (Exception e) when (host.IsCorruptDatabaseError(e))
             {
-                try { transaction.Rollback(); } catch { }
-                // Delphi reports schema-creation errors and continues initialization.
-                // A later statement preparation/backfill can still surface a missing-schema error.
-                host.Log(e.Message);
+                connection.Dispose();
+                connection = host.ConnectionFactory(path) ?? throw new InvalidOperationException("The SQLite connection factory returned null.");
+                TryDelete(path + "-shm"); TryDelete(path + "-wal");
+                if (connection.State != ConnectionState.Open) connection.Open();
+            }
+
+            if (databaseExists)
+            {
+                // Delphi treats every pre-existing path as an initialized database, even when
+                // the file is zero bytes, and runs PRAGMAs, DoUpdate, and name backfill.
+                Execute("PRAGMA cache_size = 32768;");
+                Execute("PRAGMA mmap_size = 32768;");
+                Execute("PRAGMA locking_mode = EXCLUSIVE;");
+                Execute("PRAGMA journal_mode = WAL;");
+                RunSchemaMigration();
+                BackfillNames();
+            }
+            else
+            {
+                using (var transaction = connection!.BeginTransaction())
+                {
+                    try
+                    {
+                        ExecuteScript(host.CreateSchemaSql, transaction);
+                        transaction.Commit();
+                    }
+                    catch (Exception e)
+                    {
+                        // Delphi calls FDB.RollBack directly inside except; a rollback
+                        // failure therefore propagates and skips the original log.
+                        transaction.Rollback();
+                        // Delphi logs schema-creation errors and continues to statement preparation
+                        // outside the transaction handler. A missing first statement target must
+                        // still make Init fail after every DDL change has been rolled back.
+                        host.Log(e.Message);
+                    }
+                }
+
+                // The first delayed Delphi Prepare is FStatementInsertItems. Probe its target so
+                // an invalid or empty new schema fails initialization without running backfill.
+                using var probe = Command("select ParentID,ItemType,ItemIndex from Items limit 0");
+                using var reader = probe.ExecuteReader();
+                while (reader.Read()) { }
             }
         }
-        BackfillNames();
     }
 
-    public void Final() => DisposeConnection();
+    public void Final() { lock (sync) DisposeConnection(); }
 
     public IReadOnlyList<SqliteM2ItemRow> LoadItems(int parentId, int itemType, bool sortByDbIndex = false)
     {
-        EnsureOpen();
-        string order = sortByDbIndex ? " order by DBIndex" : string.Empty;
-        var result = new List<SqliteM2ItemRow>();
-        var pending = new List<(int ItemIndex, SqliteM2Item Item)>();
-        using var cmd = Command("select ItemIndex,MakeIndex,DBIndex,Name,Dura,DuraMax,HeroM2DressEffect,UpgradeCount,IsStartTime,LimitTime,HeroM2Light,Color,IsBind,BindOption,Effect,NewLooks,NewShape,FluteCount,PropertyText,PropertyTextColor,ItemFrom,ItemFromMap,ItemFromMon,ItemFromMaker,ItemFromDate,InsuranceCount,NewExpand3,NewExpand4 from Items where ParentID = @p0 and ItemType = @p1" + order, parentId, itemType);
-        using var reader = cmd.ExecuteReader();
-        while (reader.Read())
+        lock (sync)
         {
-            int itemIndex = I(reader, 0);
-            var item = ReadItemColumns(reader, 1);
-            pending.Add((itemIndex, item));
+            EnsureOpen();
+            string order = sortByDbIndex ? " order by DBIndex" : string.Empty;
+            var result = new List<SqliteM2ItemRow>();
+            var pending = new List<(int ItemIndex, SqliteM2Item Item)>();
+            using var cmd = Command("select ItemIndex,MakeIndex,DBIndex,Name,Dura,DuraMax,HeroM2DressEffect,UpgradeCount,IsStartTime,LimitTime,HeroM2Light,Color,IsBind,BindOption,Effect,NewLooks,NewShape,FluteCount,PropertyText,PropertyTextColor,ItemFrom,ItemFromMap,ItemFromMon,ItemFromMaker,ItemFromDate,InsuranceCount,NewExpand3,NewExpand4 from Items where ParentID = @p0 and ItemType = @p1" + order, parentId, itemType);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                int itemIndex = I(reader, 0);
+                var item = ReadItemColumns(reader, 1);
+                pending.Add((itemIndex, item));
+            }
+            reader.Close();
+            foreach (var row in pending)
+            {
+                LoadChildren(row.Item, parentId, itemType, row.ItemIndex, fluteItemType: 0); // preserve source's ItemType=0 quirk for bulk loads
+                result.Add(new SqliteM2ItemRow(parentId, itemType, row.ItemIndex, row.Item));
+            }
+            return result;
         }
-        reader.Close();
-        foreach (var row in pending)
-        {
-            LoadChildren(row.Item, parentId, itemType, row.ItemIndex, fluteItemType: 0); // preserve source's ItemType=0 quirk for bulk loads
-            result.Add(new SqliteM2ItemRow(parentId, itemType, row.ItemIndex, row.Item));
-        }
-        return result;
     }
 
     public SqliteM2Item LoadItem(int parentId, int itemType, int itemIndex)
     {
-        EnsureOpen();
-        var item = new SqliteM2Item();
-        using (var cmd = Command("select MakeIndex,DBIndex,Name,Dura,DuraMax,HeroM2DressEffect,UpgradeCount,IsStartTime,LimitTime,HeroM2Light,Color,IsBind,BindOption,Effect,NewLooks,NewShape,FluteCount,PropertyText,PropertyTextColor,ItemFrom,ItemFromMap,ItemFromMon,ItemFromMaker,ItemFromDate,InsuranceCount,NewExpand3,NewExpand4 from Items where ParentID = @p0 and ItemType = @p1 and ItemIndex = @p2", parentId, itemType, itemIndex))
-        using (var reader = cmd.ExecuteReader())
-            if (reader.Read()) item = ReadItemColumns(reader, 0);
-        LoadChildren(item, parentId, itemType, itemIndex, itemType);
-        return item;
+        lock (sync)
+        {
+            EnsureOpen();
+            var item = new SqliteM2Item();
+            using (var cmd = Command("select MakeIndex,DBIndex,Name,Dura,DuraMax,HeroM2DressEffect,UpgradeCount,IsStartTime,LimitTime,HeroM2Light,Color,IsBind,BindOption,Effect,NewLooks,NewShape,FluteCount,PropertyText,PropertyTextColor,ItemFrom,ItemFromMap,ItemFromMon,ItemFromMaker,ItemFromDate,InsuranceCount,NewExpand3,NewExpand4 from Items where ParentID = @p0 and ItemType = @p1 and ItemIndex = @p2", parentId, itemType, itemIndex))
+            using (var reader = cmd.ExecuteReader())
+                if (reader.Read()) item = ReadItemColumns(reader, 0);
+            LoadChildren(item, parentId, itemType, itemIndex, itemType);
+            return item;
+        }
     }
 
     public void SaveItem(int parentId, int itemType, int itemIndex, SqliteM2Item item)
     {
-        EnsureOpen();
-        ArgumentNullException.ThrowIfNull(item);
-        Execute("insert into Items(ParentID,ItemType,ItemIndex,MakeIndex,DBIndex,Name,Dura,DuraMax,HeroM2DressEffect,UpgradeCount,IsStartTime,LimitTime,HeroM2Light,Color,IsBind,BindOption,Effect,NewLooks,NewShape,FluteCount,PropertyText,PropertyTextColor,ItemFrom,ItemFromMap,ItemFromMon,ItemFromMaker,ItemFromDate,InsuranceCount,NewExpand3,NewExpand4) values(" + Params(ItemColumnCount) + ")",
-            parentId, itemType, itemIndex, item.MakeIndex, item.DbIndex, item.Name, item.Dura, item.DuraMax, item.HeroDressEffect, item.UpgradeCount, item.StartTime, item.LimitTime, item.HeroLight, item.Color, item.IsBind, item.BindOption, item.Effect, item.NewLooks, item.NewShape, item.FluteCount, item.PropertyText, item.PropertyTextColor, item.ItemFromType, item.ItemFromMap, item.ItemFromMonster, item.ItemFromMaker, item.ItemFromDateTime, item.InsuranceCount, item.NewExpand3, item.NewExpand4);
+        lock (sync)
+        {
+            EnsureOpen();
+            ArgumentNullException.ThrowIfNull(item);
+            Execute("insert into Items(ParentID,ItemType,ItemIndex,MakeIndex,DBIndex,Name,Dura,DuraMax,HeroM2DressEffect,UpgradeCount,IsStartTime,LimitTime,HeroM2Light,Color,IsBind,BindOption,Effect,NewLooks,NewShape,FluteCount,PropertyText,PropertyTextColor,ItemFrom,ItemFromMap,ItemFromMon,ItemFromMaker,ItemFromDate,InsuranceCount,NewExpand3,NewExpand4) values(" + Params(ItemColumnCount) + ")",
+                parentId, itemType, itemIndex, item.MakeIndex, NarrowWord(item.DbIndex), ShortString(item.Name, 60), NarrowWord(item.Dura), NarrowWord(item.DuraMax), unchecked((int)item.HeroDressEffect), NarrowByte(item.UpgradeCount), item.StartTime, item.LimitTime, NarrowByte(item.HeroLight), NarrowByte(item.Color), item.IsBind, NarrowByte(item.BindOption), NarrowWord(item.Effect), NarrowWord(item.NewLooks), NarrowWord(item.NewShape), NarrowByte(item.FluteCount), ShortString(item.PropertyText, 128), NarrowByte(item.PropertyTextColor), NarrowByte(item.ItemFromType), ShortString(item.ItemFromMap, 30), ShortString(item.ItemFromMonster, 40), ShortString(item.ItemFromMaker, 14), item.ItemFromDateTime, NarrowWord(item.InsuranceCount), NarrowWord(item.NewExpand3), NarrowWord(item.NewExpand4));
 
-        for (int i = 0; i < item.ValueAdd.Length; i++) if (item.ValueAdd[i] != 0) InsertIndexed("ItemValueAdd", parentId, itemType, itemIndex, i, item.ValueAdd[i]);
-        for (int i = 0; i < item.ElementAdd.Length; i++) if (item.ElementAdd[i] != 0) InsertIndexed("ItemElementAdd", parentId, itemType, itemIndex, i, item.ElementAdd[i]);
-        for (int i = 0; i < item.AddDataByte.Length; i++) if (item.AddDataByte[i] != 0) InsertIndexed("ItemAddDataByte", parentId, itemType, itemIndex, i, item.AddDataByte[i]);
-        for (int i = 0; i < item.AddDataInt.Length; i++) if (item.AddDataInt[i] != 0) InsertIndexed("ItemAddDataInt", parentId, itemType, itemIndex, i, item.AddDataInt[i]);
-        for (int i = 0; i < item.AddDataText.Length; i++) if (!string.IsNullOrEmpty(item.AddDataText[i])) InsertIndexed("ItemAddDataText", parentId, itemType, itemIndex, i, item.AddDataText[i]);
-        for (int i = 0; i < item.Flutes.Length; i++)
-            if (item.Flutes[i].GemIndex != 0) Execute("insert into ItemFlute(ParentID,ItemType,ItemIndex,ValueIndex,Value,OverlapCount) values(@p0,@p1,@p2,@p3,@p4,@p5)", parentId, itemType, itemIndex, i, item.Flutes[i].GemIndex, item.Flutes[i].GemCount);
-        for (int i = 0; i < item.Progress.Length; i++)
-        {
-            var progress = item.Progress[i];
-            if (progress.Open) Execute("insert into ItemProgress(ParentID,ItemType,ItemIndex,ValueIndex,IsOpen,NameColor,Count,ShowType,Max,Value,Level,Name) values(" + Params(12) + ")", parentId, itemType, itemIndex, i, progress.Open, progress.NameColor, progress.Count, progress.ShowType, progress.Max, progress.Value, progress.Level, progress.Name);
-        }
-        for (int i = 0; i < item.Properties.Length; i++)
-        {
-            var property = item.Properties[i];
-            // Match Delphi's > 0 test. Negative-only custom values are not persisted.
-            if (property.Values[0] > 0 || property.Values[1] > 0 || property.Values[2] > 0)
-                Execute("insert into ItemProperty(ParentID,ItemType,ItemIndex,ValueIndex,Color,BindType,ShowFlag,IsPercent,HintModule,Value,Value2,Value3) values(" + Params(12) + ")", parentId, itemType, itemIndex, i, property.Color, property.BindType, property.ShowFlag, property.Percent, property.HintModule, property.Values[0], property.Values[1], property.Values[2]);
+            for (int i = 0; i < item.ValueAdd.Length; i++) if (item.ValueAdd[i] != 0) InsertIndexed("ItemValueAdd", parentId, itemType, itemIndex, i, item.ValueAdd[i]);
+            for (int i = 0; i < item.ElementAdd.Length; i++) { int value = NarrowWord(item.ElementAdd[i]); if (value != 0) InsertIndexed("ItemElementAdd", parentId, itemType, itemIndex, i, value); }
+            for (int i = 0; i < item.AddDataByte.Length; i++) { int value = NarrowByte(item.AddDataByte[i]); if (value != 0) InsertIndexed("ItemAddDataByte", parentId, itemType, itemIndex, i, value); }
+            for (int i = 0; i < item.AddDataInt.Length; i++) if (item.AddDataInt[i] != 0) InsertIndexed("ItemAddDataInt", parentId, itemType, itemIndex, i, item.AddDataInt[i]);
+            for (int i = 0; i < item.AddDataText.Length; i++)
+            {
+                string value = ShortString(item.AddDataText[i], 20);
+                if (value.Length > 0) InsertIndexed("ItemAddDataText", parentId, itemType, itemIndex, i, value);
+            }
+            for (int i = 0; i < item.Flutes.Length; i++)
+            {
+                int gemIndex = NarrowWord(item.Flutes[i].GemIndex);
+                if (gemIndex != 0) Execute("insert into ItemFlute(ParentID,ItemType,ItemIndex,ValueIndex,Value,OverlapCount) values(@p0,@p1,@p2,@p3,@p4,@p5)", parentId, itemType, itemIndex, i, gemIndex, NarrowWord(item.Flutes[i].GemCount));
+            }
+            for (int i = 0; i < item.Progress.Length; i++)
+            {
+                var progress = item.Progress[i];
+                if (progress.Open) Execute("insert into ItemProgress(ParentID,ItemType,ItemIndex,ValueIndex,IsOpen,NameColor,Count,ShowType,Max,Value,Level,Name) values(" + Params(12) + ")", parentId, itemType, itemIndex, i, progress.Open, NarrowByte(progress.NameColor), NarrowByte(progress.Count), NarrowByte(progress.ShowType), NarrowWord(progress.Max), NarrowWord(progress.Value), NarrowWord(progress.Level), ShortString(progress.Name, 31));
+            }
+            for (int i = 0; i < item.Properties.Length; i++)
+            {
+                var property = item.Properties[i];
+                // Match Delphi's > 0 test. Negative-only custom values are not persisted.
+                if (property.Values[0] > 0 || property.Values[1] > 0 || property.Values[2] > 0)
+                    Execute("insert into ItemProperty(ParentID,ItemType,ItemIndex,ValueIndex,Color,BindType,ShowFlag,IsPercent,HintModule,Value,Value2,Value3) values(" + Params(12) + ")", parentId, itemType, itemIndex, i, NarrowByte(property.Color), NarrowByte(property.BindType), NarrowByte(property.ShowFlag), NarrowByte(property.Percent), NarrowByte(property.HintModule), property.Values[0], property.Values[1], property.Values[2]);
+            }
         }
     }
 
@@ -233,39 +305,60 @@ public sealed class SqliteM2DataDB : IDisposable
     {
         return new SqliteM2Item
         {
-            MakeIndex = I(r, start), DbIndex = I(r, start + 1), Name = S(r, start + 2), Dura = I(r, start + 3), DuraMax = I(r, start + 4),
-            HeroDressEffect = unchecked((uint)I(r, start + 5)), UpgradeCount = I(r, start + 6), StartTime = B(r, start + 7), LimitTime = I(r, start + 8),
-            HeroLight = I(r, start + 9), Color = I(r, start + 10), IsBind = B(r, start + 11), BindOption = I(r, start + 12), Effect = I(r, start + 13),
-            NewLooks = I(r, start + 14), NewShape = I(r, start + 15), FluteCount = I(r, start + 16), PropertyText = S(r, start + 17), PropertyTextColor = I(r, start + 18),
-            ItemFromType = I(r, start + 19), ItemFromMap = S(r, start + 20), ItemFromMonster = S(r, start + 21), ItemFromMaker = S(r, start + 22),
-            ItemFromDateTime = D(r, start + 23), InsuranceCount = I(r, start + 24), NewExpand3 = I(r, start + 25), NewExpand4 = I(r, start + 26)
+            MakeIndex = I(r, start), DbIndex = NarrowWord(I(r, start + 1)), Name = ShortString(S(r, start + 2), 60), Dura = NarrowWord(I(r, start + 3)), DuraMax = NarrowWord(I(r, start + 4)),
+            HeroDressEffect = unchecked((uint)I(r, start + 5)), UpgradeCount = NarrowByte(I(r, start + 6)), StartTime = B(r, start + 7), LimitTime = I(r, start + 8),
+            HeroLight = NarrowByte(I(r, start + 9)), Color = NarrowByte(I(r, start + 10)), IsBind = B(r, start + 11), BindOption = NarrowByte(I(r, start + 12)), Effect = NarrowWord(I(r, start + 13)),
+            NewLooks = NarrowWord(I(r, start + 14)), NewShape = NarrowWord(I(r, start + 15)), FluteCount = NarrowByte(I(r, start + 16)), PropertyText = ShortString(S(r, start + 17), 128), PropertyTextColor = NarrowByte(I(r, start + 18)),
+            ItemFromType = NarrowByte(I(r, start + 19)), ItemFromMap = ShortString(S(r, start + 20), 30), ItemFromMonster = ShortString(S(r, start + 21), 40), ItemFromMaker = ShortString(S(r, start + 22), 14),
+            ItemFromDateTime = D(r, start + 23), InsuranceCount = NarrowWord(I(r, start + 24)), NewExpand3 = NarrowWord(I(r, start + 25)), NewExpand4 = NarrowWord(I(r, start + 26))
         };
     }
 
     private void LoadChildren(SqliteM2Item item, int parentId, int itemType, int itemIndex, int fluteItemType)
     {
         ReadIndexed("ItemValueAdd", parentId, itemType, itemIndex, item.ValueAdd);
-        ReadIndexed("ItemElementAdd", parentId, itemType, itemIndex, item.ElementAdd);
-        ReadIndexed("ItemAddDataByte", parentId, itemType, itemIndex, item.AddDataByte);
+        ReadIndexed("ItemElementAdd", parentId, itemType, itemIndex, item.ElementAdd, NarrowWord);
+        ReadIndexed("ItemAddDataByte", parentId, itemType, itemIndex, item.AddDataByte, NarrowByte);
         ReadIndexed("ItemAddDataInt", parentId, itemType, itemIndex, item.AddDataInt);
-        ReadTextIndexed("ItemAddDataText", parentId, itemType, itemIndex, item.AddDataText);
+        ReadTextIndexed("ItemAddDataText", parentId, itemType, itemIndex, item.AddDataText, 20);
         using (var cmd = Command("select ValueIndex,Value,OverlapCount from ItemFlute where ParentID=@p0 and ItemType=@p1 and ItemIndex=@p2", parentId, fluteItemType, itemIndex))
-        using (var r = cmd.ExecuteReader()) while (r.Read()) { int n = I(r, 0); if (Valid(n, item.Flutes.Length)) { item.Flutes[n].GemIndex = I(r, 1); item.Flutes[n].GemCount = I(r, 2); if (item.Flutes[n].GemIndex > 0 && item.Flutes[n].GemCount == 0) item.Flutes[n].GemCount = 1; } }
+        using (var r = cmd.ExecuteReader()) while (r.Read())
+        {
+            int n = I(r, 0);
+            if (!Valid(n, item.Flutes.Length)) continue;
+            item.Flutes[n].GemIndex = NarrowWord(I(r, 1));
+            item.Flutes[n].GemCount = NarrowWord(I(r, 2));
+            if (item.Flutes[n].GemIndex > 0 && item.Flutes[n].GemCount == 0) item.Flutes[n].GemCount = 1;
+        }
         using (var cmd = Command("select ValueIndex,IsOpen,NameColor,Count,ShowType,Max,Value,Level,Name from ItemProgress where ParentID=@p0 and ItemType=@p1 and ItemIndex=@p2", parentId, itemType, itemIndex))
-        using (var r = cmd.ExecuteReader()) while (r.Read()) { int n = I(r, 0); if (Valid(n, item.Progress.Length)) { var p = item.Progress[n]; p.Open = B(r, 1); p.NameColor = I(r, 2); p.Count = I(r, 3); p.ShowType = I(r, 4); p.Max = I(r, 5); p.Value = I(r, 6); p.Level = I(r, 7); p.Name = S(r, 8); } }
+        using (var r = cmd.ExecuteReader()) while (r.Read())
+        {
+            int n = I(r, 0);
+            if (!Valid(n, item.Progress.Length)) continue;
+            var p = item.Progress[n];
+            p.Open = B(r, 1); p.NameColor = NarrowByte(I(r, 2)); p.Count = NarrowByte(I(r, 3)); p.ShowType = NarrowByte(I(r, 4));
+            p.Max = NarrowWord(I(r, 5)); p.Value = NarrowWord(I(r, 6)); p.Level = NarrowWord(I(r, 7)); p.Name = ShortString(S(r, 8), 31);
+        }
         using (var cmd = Command("select ValueIndex,Color,BindType,ShowFlag,IsPercent,HintModule,Value,Value2,Value3 from ItemProperty where ParentID=@p0 and ItemType=@p1 and ItemIndex=@p2", parentId, itemType, itemIndex))
-        using (var r = cmd.ExecuteReader()) while (r.Read()) { int n = I(r, 0); if (Valid(n, item.Properties.Length)) { var p = item.Properties[n]; p.Color = I(r, 1); p.BindType = I(r, 2); p.ShowFlag = I(r, 3); p.Percent = I(r, 4); p.HintModule = I(r, 5); p.Values[0] = I(r, 6); p.Values[1] = I(r, 7); p.Values[2] = I(r, 8); } }
+        using (var r = cmd.ExecuteReader()) while (r.Read())
+        {
+            int n = I(r, 0);
+            if (!Valid(n, item.Properties.Length)) continue;
+            var p = item.Properties[n];
+            p.Color = NarrowByte(I(r, 1)); p.BindType = NarrowByte(I(r, 2)); p.ShowFlag = NarrowByte(I(r, 3)); p.Percent = NarrowByte(I(r, 4));
+            p.HintModule = NarrowByte(I(r, 5)); p.Values[0] = I(r, 6); p.Values[1] = I(r, 7); p.Values[2] = I(r, 8);
+        }
     }
 
-    private void ReadIndexed(string table, int parentId, int type, int itemIndex, int[] values)
+    private void ReadIndexed(string table, int parentId, int type, int itemIndex, int[] values, Func<int, int>? narrow = null)
     {
         using var cmd = Command($"select ValueIndex,Value from {table} where ParentID=@p0 and ItemType=@p1 and ItemIndex=@p2", parentId, type, itemIndex);
-        using var r = cmd.ExecuteReader(); while (r.Read()) { int n = I(r, 0); if (Valid(n, values.Length)) values[n] = I(r, 1); }
+        using var r = cmd.ExecuteReader(); while (r.Read()) { int n = I(r, 0); if (Valid(n, values.Length)) { int value = I(r, 1); values[n] = narrow is null ? value : narrow(value); } }
     }
-    private void ReadTextIndexed(string table, int parentId, int type, int itemIndex, string[] values)
+    private void ReadTextIndexed(string table, int parentId, int type, int itemIndex, string[] values, int maximumBytes)
     {
         using var cmd = Command($"select ValueIndex,Value from {table} where ParentID=@p0 and ItemType=@p1 and ItemIndex=@p2", parentId, type, itemIndex);
-        using var r = cmd.ExecuteReader(); while (r.Read()) { int n = I(r, 0); if (Valid(n, values.Length)) values[n] = S(r, 1); }
+        using var r = cmd.ExecuteReader(); while (r.Read()) { int n = I(r, 0); if (Valid(n, values.Length)) values[n] = ShortString(S(r, 1), maximumBytes); }
     }
     private void InsertIndexed(string table, int parent, int type, int index, int field, object value) => Execute($"insert into {table}(ParentID,ItemType,ItemIndex,ValueIndex,Value) values(@p0,@p1,@p2,@p3,@p4)", parent, type, index, field, value);
 
@@ -280,7 +373,7 @@ public sealed class SqliteM2DataDB : IDisposable
                     Execute("update UserShopItem set ItemDBName=@p0,ItemName=@p1 where ShopID=@p2 and ItemID=@p3", tx, host.GetStandardItemName(row.DbIndex), host.ProcessItemName(row.Name), row.ParentId, row.ItemIndex);
                 tx.Commit();
             }
-            catch (Exception e) { try { tx.Rollback(); } catch { } host.Log(e.Message); }
+            catch (Exception e) { tx.Rollback(); host.Log(e.Message); }
         }
 
         var auctionRows = ReadNameRows($"select ParentID,ItemIndex,DBIndex,Name from Items where ItemType={host.AuctionItemType}");
@@ -292,7 +385,7 @@ public sealed class SqliteM2DataDB : IDisposable
                     Execute("update AuctionData set ItemDBName=@p0,ItemName=@p1 where AuctionID=@p2", tx, host.GetStandardItemName(row.DbIndex), host.ProcessItemName(row.Name), row.ParentId);
                 tx.Commit();
             }
-            catch (Exception e) { try { tx.Rollback(); } catch { } host.Log(e.Message); }
+            catch (Exception e) { tx.Rollback(); host.Log(e.Message); }
         }
     }
     private IEnumerable<(int ParentId, int ItemIndex, int DbIndex, string Name)> ReadNameRows(string sql)
@@ -309,131 +402,226 @@ public sealed class SqliteM2DataDB : IDisposable
         // existing database (for example, one missing db_constant) aborts initialization;
         // only errors from the later migration transaction are swallowed and logged.
         using (var cmd = Command("select ConstValue from db_constant where ConstName='version'"))
-        {
-            var value = cmd.ExecuteScalar();
-            if (value is not null && value != DBNull.Value)
-                int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out version);
-        }
-        if (version == 0 || version >= int.Parse(host.CurrentVersion, CultureInfo.InvariantCulture)) return;
+        using (var reader = cmd.ExecuteReader())
+            if (reader.Read()) version = I(reader, 0);
+
+        int currentVersion = int.Parse(host.CurrentVersion, CultureInfo.InvariantCulture);
+        if (version >= currentVersion || !HasMigrationBranch(version)) return;
         using var tx = connection!.BeginTransaction();
         try
         {
             if (host.MigrateSchema is null) MigrateLegacySchema(version, tx);
-            else host.MigrateSchema(connection, version, host.CurrentVersion, host.AuctionCurrencyType);
+            else host.MigrateSchema(connection!, version, host.CurrentVersion, host.AuctionCurrencyType);
             tx.Commit();
         }
-        catch (Exception e) { try { tx.Rollback(); } catch { } host.Log(e.Message); }
+        catch (Exception e) { tx.Rollback(); host.Log(e.Message); }
     }
+
+    private static bool HasMigrationBranch(int version) =>
+        version is 20170506 or 20170603 or 20170610 or 20170701 or 20180512 or 20180613 or 20180615 ||
+        version <= 20200813;
 
     private void MigrateLegacySchema(int version, DbTransaction tx)
     {
-        if (version <= 20170701)
+        if (version == 20170506)
         {
-            if (version == 20170506)
-            {
-                EnsureColumn("AuctionData", "ItemColor", "INTEGER DEFAULT 0", tx);
-                EnsureColumn("AuctionData", "IsTopmost", "INTEGER DEFAULT 0", tx);
-            }
-            EnsureColumn("AuctionData", "ItemDBName", "TEXT(60) COLLATE NOCASE", tx);
-            EnsureColumn("AuctionData", "ItemName", "TEXT(60) COLLATE NOCASE", tx);
-            if (version >= 20170610)
-            {
-                EnsureColumn("UserShopItem", "ItemDBName", "TEXT(60) COLLATE NOCASE", tx);
-                if (version == 20170610) EnsureColumn("UserShopItem", "ItemName", "TEXT(60) COLLATE NOCASE", tx);
-            }
-            if (version < 20170610) CreateShopTables(tx);
-            CreateLegacyIndexes(tx);
-            if (version < 20180613) Execute("update AuctionData set CurrencyType=@p0 where CurrencyType=0", tx, host.AuctionCurrencyType);
+            Execute("ALTER TABLE AuctionData ADD COLUMN \"ItemColor\" INTEGER DEFAULT 0", tx);
+            Execute("ALTER TABLE AuctionData ADD COLUMN \"IsTopmost\" INTEGER DEFAULT 0", tx);
+            AddAuctionNameColumns(tx);
+            CreateAuctionDataIndexes(tx);
+            CreateShopTables(tx);
+            CreateShopIndexes(tx);
+            BackfillAuctionCurrency(tx);
+            UpdateSchemaVersion(tx);
+            RunUpdateSteps(tx, 1, 3, 5, 6);
         }
+        else if (version == 20170603)
+        {
+            CreateShopTables(tx);
+            CreateShopIndexes(tx);
+            AddAuctionNameColumns(tx);
+            CreateAuctionDataIndexes(tx);
+            BackfillAuctionCurrency(tx);
+            UpdateSchemaVersion(tx);
+            RunUpdateSteps(tx, 1, 3, 4, 5, 6);
+        }
+        else if (version == 20170610)
+        {
+            Execute("ALTER TABLE UserShopItem ADD COLUMN \"ItemDBName\" TEXT(60) COLLATE NOCASE", tx);
+            Execute("ALTER TABLE UserShopItem ADD COLUMN \"ItemName\" TEXT(60) COLLATE NOCASE", tx);
+            CreateShopIndexes(tx);
+            AddAuctionNameColumns(tx);
+            CreateAuctionDataIndexes(tx);
+            BackfillAuctionCurrency(tx);
+            UpdateSchemaVersion(tx);
+            RunUpdateSteps(tx, 1, 3, 4, 5, 6);
+        }
+        else if (version == 20170701)
+        {
+            Execute("ALTER TABLE UserShopItem ADD COLUMN \"ItemDBName\" TEXT(60) COLLATE NOCASE", tx);
+            CreateShopIndexes(tx);
+            AddAuctionNameColumns(tx);
+            CreateAuctionDataIndexes(tx);
+            BackfillAuctionCurrency(tx);
+            UpdateSchemaVersion(tx);
+            RunUpdateSteps(tx, 1, 2, 3, 4, 5, 6);
+        }
+        else if (version == 20180512)
+        {
+            CreateShopIndexes(tx);
+            AddAuctionNameColumns(tx);
+            CreateAuctionDataIndexes(tx);
+            BackfillAuctionCurrency(tx);
+            UpdateSchemaVersion(tx);
+            RunUpdateSteps(tx, 1, 2, 3, 4, 5, 6);
+        }
+        else if (version == 20180613)
+        {
+            AddAuctionNameColumns(tx);
+            CreateAuctionDataIndexes(tx);
+            UpdateSchemaVersion(tx);
+            RunUpdateSteps(tx, 1, 2, 3, 4, 5, 6);
+        }
+        else if (version == 20180615)
+        {
+            RunUpdateSteps(tx, 1, 2, 3, 4, 5, 6);
+        }
+        else if (version <= 20190318)
+        {
+            RunUpdateSteps(tx, 2, 3, 4, 5, 6);
+        }
+        else if (version <= 20190606)
+        {
+            RunUpdateSteps(tx, 4, 5, 6);
+        }
+        else if (version <= 20190928)
+        {
+            RunUpdateSteps(tx, 5, 6);
+        }
+        else if (version <= 20200813)
+        {
+            RunUpdateSteps(tx, 6);
+        }
+    }
 
-        if (version <= 20180512) CreateLegacyIndexes(tx);
-        if (version >= 20170701 && version <= 20190318) RebuildLegacyMarketTables(tx);
-        if (version <= 20200813)
+    private void RunUpdateSteps(DbTransaction tx, params int[] steps)
+    {
+        foreach (int step in steps)
         {
-            EnsureColumn("ItemProperty", "Value2", "INTEGER DEFAULT 0", tx);
-            EnsureColumn("ItemProperty", "Value3", "INTEGER DEFAULT 0", tx);
-            EnsureColumn("ItemFlute", "OverlapCount", "INTEGER DEFAULT 0", tx);
-            if (version > 20170506 && version <= 20190606)
+            switch (step)
             {
-                EnsureColumn("Items", "NewExpand3", "INTEGER DEFAULT 0", tx);
-                EnsureColumn("Items", "NewExpand4", "INTEGER DEFAULT 0", tx);
+                case 1: UpdateDB_1(tx); break;
+                case 2: UpdateDB_2(tx); break;
+                case 3: UpdateDB_3(tx); break;
+                case 4: UpdateDB_4(tx); break;
+                case 5: UpdateDB_5(tx); break;
+                case 6: UpdateDB_6(tx); break;
+                default: throw new ArgumentOutOfRangeException(nameof(steps), step, "Unknown M2Data migration step.");
             }
-            if (version <= 20190928) EnsureColumn("ItemProperty", "HintModule", "INTEGER DEFAULT 0", tx);
-            if (version <= 20200813) RecreateAddDataTables(tx);
-            Execute("update db_constant set ConstValue=@p0 where ConstName='version'", tx, host.CurrentVersion);
         }
+    }
+
+    private void UpdateDB_1(DbTransaction tx)
+    {
+        Execute("ALTER TABLE ItemProperty ADD COLUMN \"Value2\" INTEGER DEFAULT 0", tx);
+        Execute("ALTER TABLE ItemProperty ADD COLUMN \"Value3\" INTEGER DEFAULT 0", tx);
+        UpdateSchemaVersion(tx);
+    }
+
+    private void UpdateDB_2(DbTransaction tx)
+    {
+        Execute("drop table if EXISTS \"_AuctionData_old_20190318\"", tx);
+        Execute("ALTER TABLE \"AuctionData\" RENAME TO \"_AuctionData_old_20190318\"", tx);
+        Execute("DROP INDEX \"idx_AuctionDataItemDBName\"", tx);
+        Execute("DROP INDEX \"idx_AuctionDataItemGroup\"", tx);
+        Execute("DROP INDEX \"idx_AuctionDataItemName\"", tx);
+        Execute("CREATE TABLE \"AuctionData\" (\"AuctionID\" INTEGER NOT NULL,\"HumanName\" TEXT (14) NOT NULL COLLATE NOCASE,\"ItemGroup\" INTEGER NOT NULL DEFAULT 0,\"ItemColor\" INTEGER DEFAULT 0,\"AddDateTime\" INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),\"AuctionTime\" INTEGER NOT NULL,\"StartingPrice\" INTEGER DEFAULT 0,\"SellingPrice\" INTEGER DEFAULT 0,\"CurrencyType\" INTEGER,\"LastBidder\" TEXT (14) COLLATE NOCASE,\"LastBidPrice\" INTEGER,\"LastBidTime\" INTEGER,\"TradingStatus\" INTEGER NOT NULL DEFAULT 0,\"IsItemGive\" INTEGER NOT NULL DEFAULT 0,\"IsTopmost\" INTEGER NOT NULL DEFAULT 0,\"ItemDBName\" TEXT (60) COLLATE NOCASE,\"ItemName\" TEXT (60) COLLATE NOCASE,PRIMARY KEY (\"AuctionID\" ASC))", tx);
+        Execute("INSERT INTO \"AuctionData\" (\"AuctionID\",\"HumanName\",\"ItemGroup\",\"ItemColor\",\"AddDateTime\",\"AuctionTime\",\"StartingPrice\",\"SellingPrice\",\"CurrencyType\",\"LastBidder\",\"LastBidPrice\",\"LastBidTime\",\"TradingStatus\",\"IsItemGive\",\"IsTopmost\",\"ItemDBName\",\"ItemName\") SELECT \"AuctionID\",\"HumanName\",\"ItemGroup\",\"ItemColor\",\"AddDateTime\",\"AuctionTime\",\"StartingPrice\",\"SellingPrice\",\"CurrencyType\",\"LastBidder\",\"LastBidPrice\",\"LastBidTime\",\"TradingStatus\",\"IsItemGive\",\"IsTopmost\",\"ItemDBName\",\"ItemName\" FROM \"_AuctionData_old_20190318\"", tx);
+        Execute("CREATE INDEX \"idx_AuctionDataItemDBName\" ON \"AuctionData\" (\"ItemDBName\" ASC)", tx);
+        Execute("CREATE INDEX \"idx_AuctionDataItemGroup\" ON \"AuctionData\" (\"ItemGroup\" ASC)", tx);
+        Execute("CREATE INDEX \"idx_AuctionDataItemName\" ON \"AuctionData\" (\"ItemName\" ASC)", tx);
+
+        Execute("drop table if EXISTS \"_UserShopItem_old_20190318\"", tx);
+        Execute("ALTER TABLE \"UserShopItem\" RENAME TO \"_UserShopItem_old_20190318\"", tx);
+        Execute("DROP INDEX \"idx_ItemDBName\"", tx);
+        Execute("DROP INDEX \"idx_ItemName\"", tx);
+        Execute("DROP INDEX \"idx_ItemPrices\"", tx);
+        Execute("CREATE TABLE \"UserShopItem\" (\"ShopID\" INTEGER NOT NULL,\"ItemID\" INTEGER NOT NULL,\"ItemType\" INTEGER,\"CreateDate\" INTEGER,\"IsAllowSell\" INTEGER,\"MoneyType\" INTEGER,\"ItemPrice\" INTEGER,\"IsGetMoney\" INTEGER,\"BuyerName\" TEXT(14),\"ItemDBName\" TEXT(60) COLLATE NOCASE,\"ItemName\" TEXT(60) COLLATE NOCASE,PRIMARY KEY (\"ShopID\" ASC, \"ItemID\" ASC))", tx);
+        Execute("INSERT INTO \"UserShopItem\" (\"ShopID\",\"ItemID\",\"ItemType\",\"CreateDate\",\"IsAllowSell\",\"MoneyType\",\"ItemPrice\",\"IsGetMoney\",\"BuyerName\",\"ItemDBName\",\"ItemName\") SELECT \"ShopID\",\"ItemID\",\"ItemType\",\"CreateDate\",\"IsAllowSell\",\"MoneyType\",\"ItemPrice\",\"IsGetMoney\",\"BuyerName\",\"ItemDBName\",\"ItemName\" FROM \"_UserShopItem_old_20190318\"", tx);
+        Execute("CREATE INDEX \"idx_ItemDBName\" ON \"UserShopItem\" (\"ItemDBName\" ASC)", tx);
+        Execute("CREATE INDEX \"idx_ItemName\" ON \"UserShopItem\" (\"ItemName\" ASC)", tx);
+        Execute("CREATE INDEX \"idx_ItemPrices\" ON \"UserShopItem\" (\"ItemPrice\" ASC)", tx);
+        UpdateSchemaVersion(tx);
+    }
+
+    private void UpdateDB_3(DbTransaction tx)
+    {
+        Execute("ALTER TABLE ItemFlute ADD COLUMN \"OverlapCount\" INTEGER DEFAULT 0", tx);
+        UpdateSchemaVersion(tx);
+    }
+
+    private void UpdateDB_4(DbTransaction tx)
+    {
+        Execute("ALTER TABLE Items ADD COLUMN \"NewExpand3\" INTEGER DEFAULT 0", tx);
+        Execute("ALTER TABLE Items ADD COLUMN \"NewExpand4\" INTEGER DEFAULT 0", tx);
+        UpdateSchemaVersion(tx);
+    }
+
+    private void UpdateDB_5(DbTransaction tx)
+    {
+        Execute("ALTER TABLE ItemProperty ADD COLUMN \"HintModule\" INTEGER DEFAULT 0", tx);
+        UpdateSchemaVersion(tx);
+    }
+
+    private void UpdateDB_6(DbTransaction tx)
+    {
+        Execute("DROP TABLE IF EXISTS \"ItemAddDataByte\"", tx);
+        Execute("CREATE TABLE \"ItemAddDataByte\" (\"ParentID\" INTEGER NOT NULL,\"ItemType\" INTEGER NOT NULL,\"ItemIndex\" INTEGER NOT NULL,\"ValueIndex\" INTEGER NOT NULL,\"Value\" INTEGER,PRIMARY KEY (\"ParentID\", \"ItemType\" ASC, \"ItemIndex\" ASC, \"ValueIndex\" ASC))", tx);
+        Execute("DROP TABLE IF EXISTS \"ItemAddDataInt\"", tx);
+        Execute("CREATE TABLE \"ItemAddDataInt\" (\"ParentID\" INTEGER NOT NULL,\"ItemType\" INTEGER NOT NULL,\"ItemIndex\" INTEGER NOT NULL,\"ValueIndex\" INTEGER NOT NULL,\"Value\" INTEGER,PRIMARY KEY (\"ParentID\", \"ItemType\" ASC, \"ItemIndex\" ASC, \"ValueIndex\" ASC))", tx);
+        Execute("DROP TABLE IF EXISTS \"ItemAddDataText\"", tx);
+        Execute("CREATE TABLE \"ItemAddDataText\" (\"ParentID\" INTEGER NOT NULL,\"ItemType\" INTEGER NOT NULL,\"ItemIndex\" INTEGER NOT NULL,\"ValueIndex\" INTEGER NOT NULL,\"Value\" TEXT,PRIMARY KEY (\"ParentID\", \"ItemType\" ASC, \"ItemIndex\" ASC, \"ValueIndex\" ASC))", tx);
+        UpdateSchemaVersion(tx);
+    }
+
+    private void AddAuctionNameColumns(DbTransaction tx)
+    {
+        Execute("ALTER TABLE AuctionData ADD COLUMN \"ItemDBName\" TEXT(60) COLLATE NOCASE", tx);
+        Execute("ALTER TABLE AuctionData ADD COLUMN \"ItemName\" TEXT(60) COLLATE NOCASE", tx);
+    }
+
+    private void BackfillAuctionCurrency(DbTransaction tx)
+    {
+        Execute("UPDATE AuctionData set CurrencyType = @p0 where CurrencyType = 0", tx, host.AuctionCurrencyType);
+    }
+
+    private void UpdateSchemaVersion(DbTransaction tx)
+    {
+        Execute("UPDATE db_constant set ConstValue = @p0 where ConstName = 'version'", tx, host.CurrentVersion);
     }
 
     private void CreateShopTables(DbTransaction tx)
     {
-        Execute("create table if not exists StorageEx(StorageID integer primary key autoincrement not null default 0,HumanName text(14) not null collate nocase,constraint uk_HumanName unique(HumanName asc))", tx);
-        Execute("create table if not exists UserShop(ShopID integer primary key autoincrement not null,HumanName text(14) collate nocase,ShopName text(14) collate nocase,IsBusiness integer,CreateDate integer default(strftime('%s','now')),CareValue integer default 0,constraint uk_HumanName unique(HumanName asc))", tx);
-        Execute("create table if not exists UserShopItem(ShopID integer not null,ItemID integer not null,ItemType integer,CreateDate integer,IsAllowSell integer,MoneyType integer,ItemPrice integer,IsGetMoney integer,BuyerName text(14),ItemDBName text(60) collate nocase,ItemName text(60) collate nocase,primary key(ShopID asc,ItemID asc))", tx);
+        Execute("CREATE TABLE \"StorageEx\" (\"StorageID\" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL DEFAULT 0,\"HumanName\" TEXT(14) NOT NULL COLLATE NOCASE,CONSTRAINT \"uk_HumanName\" UNIQUE (\"HumanName\" ASC))", tx);
+        Execute("CREATE TABLE \"UserShop\" (\"ShopID\" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\"HumanName\" TEXT(14) COLLATE NOCASE,\"ShopName\" TEXT(14) COLLATE NOCASE,\"IsBusiness\" INTEGER,\"CreateDate\" INTEGER DEFAULT (strftime('%s', 'now')),\"CareValue\" INTEGER DEFAULT 0,CONSTRAINT \"uk_HumanName\" UNIQUE (\"HumanName\" ASC))", tx);
+        Execute("CREATE TABLE \"UserShopItem\" (\"ShopID\" INTEGER NOT NULL,\"ItemID\" INTEGER NOT NULL,\"ItemType\" INTEGER,\"CreateDate\" INTEGER,\"IsAllowSell\" INTEGER,\"MoneyType\" INTEGER,\"ItemPrice\" INTEGER,\"IsGetMoney\" INTEGER,\"BuyerName\" TEXT(14),\"ItemDBName\" TEXT(60) COLLATE NOCASE,\"ItemName\" TEXT(60) COLLATE NOCASE,PRIMARY KEY (\"ShopID\" ASC, \"ItemID\" ASC))", tx);
     }
 
-    private void CreateLegacyIndexes(DbTransaction tx)
+    private void CreateShopIndexes(DbTransaction tx)
     {
-        Execute("create index if not exists idx_AuctionDataItemDBName on AuctionData(ItemDBName asc)", tx);
-        Execute("create index if not exists idx_AuctionDataItemGroup on AuctionData(ItemGroup asc)", tx);
-        Execute("create index if not exists idx_AuctionDataItemName on AuctionData(ItemName asc)", tx);
-        Execute("create index if not exists idx_HumanName on UserShop(HumanName asc)", tx);
-        Execute("create index if not exists idx_ShopName on UserShop(ShopName asc)", tx);
-        Execute("create index if not exists idx_IsBusiness on UserShop(IsBusiness asc)", tx);
-        Execute("create index if not exists idx_ItemPrices on UserShopItem(ItemPrice asc)", tx);
-        Execute("create index if not exists idx_ItemName on UserShopItem(ItemName asc)", tx);
-        Execute("create index if not exists idx_ItemDBName on UserShopItem(ItemDBName asc)", tx);
+        Execute("CREATE INDEX if not exists \"idx_HumanName\" ON \"UserShop\" (\"HumanName\" ASC)", tx);
+        Execute("CREATE INDEX if not exists \"idx_ShopName\" ON \"UserShop\" (\"ShopName\" ASC)", tx);
+        Execute("CREATE INDEX if not exists \"idx_IsBusiness\" ON \"UserShop\" (\"IsBusiness\" ASC)", tx);
+        Execute("CREATE INDEX if not exists \"idx_ItemPrices\" ON \"UserShopItem\" (\"ItemPrice\" ASC)", tx);
+        Execute("CREATE INDEX if not exists \"idx_ItemName\" ON \"UserShopItem\" (\"ItemName\" ASC)", tx);
+        Execute("CREATE INDEX if not exists \"idx_ItemDBName\" ON \"UserShopItem\" (\"ItemDBName\" ASC)", tx);
     }
 
-    private void RebuildLegacyMarketTables(DbTransaction tx)
+    private void CreateAuctionDataIndexes(DbTransaction tx)
     {
-        // Equivalent to UpdateDB_2: preserve rows while replacing old index/table layouts.
-        if (TableExists("AuctionData", tx) && ColumnExists("AuctionData", "ItemDBName", tx) && ColumnExists("AuctionData", "ItemName", tx))
-        {
-            Execute("drop table if exists _AuctionData_old_20190318", tx);
-            Execute("alter table AuctionData rename to _AuctionData_old_20190318", tx);
-            Execute("drop index if exists idx_AuctionDataItemDBName", tx); Execute("drop index if exists idx_AuctionDataItemGroup", tx); Execute("drop index if exists idx_AuctionDataItemName", tx);
-            Execute("create table AuctionData(AuctionID integer not null,HumanName text(14) not null collate nocase,ItemGroup integer not null default 0,ItemColor integer default 0,AddDateTime integer not null default(strftime('%s','now')),AuctionTime integer not null,StartingPrice integer default 0,SellingPrice integer default 0,CurrencyType integer,LastBidder text(14) collate nocase,LastBidPrice integer,LastBidTime integer,TradingStatus integer not null default 0,IsItemGive integer not null default 0,IsTopmost integer not null default 0,ItemDBName text(60) collate nocase,ItemName text(60) collate nocase,primary key(AuctionID asc))", tx);
-            Execute("insert into AuctionData(AuctionID,HumanName,ItemGroup,ItemColor,AddDateTime,AuctionTime,StartingPrice,SellingPrice,CurrencyType,LastBidder,LastBidPrice,LastBidTime,TradingStatus,IsItemGive,IsTopmost,ItemDBName,ItemName) select AuctionID,HumanName,ItemGroup,ItemColor,AddDateTime,AuctionTime,StartingPrice,SellingPrice,CurrencyType,LastBidder,LastBidPrice,LastBidTime,TradingStatus,IsItemGive,IsTopmost,ItemDBName,ItemName from _AuctionData_old_20190318", tx);
-            Execute("create index idx_AuctionDataItemDBName on AuctionData(ItemDBName asc)", tx); Execute("create index idx_AuctionDataItemGroup on AuctionData(ItemGroup asc)", tx); Execute("create index idx_AuctionDataItemName on AuctionData(ItemName asc)", tx);
-        }
-        if (TableExists("UserShopItem", tx) && ColumnExists("UserShopItem", "ItemDBName", tx) && ColumnExists("UserShopItem", "ItemName", tx))
-        {
-            Execute("drop table if exists _UserShopItem_old_20190318", tx);
-            Execute("alter table UserShopItem rename to _UserShopItem_old_20190318", tx);
-            Execute("drop index if exists idx_ItemDBName", tx); Execute("drop index if exists idx_ItemName", tx); Execute("drop index if exists idx_ItemPrices", tx);
-            Execute("create table UserShopItem(ShopID integer not null,ItemID integer not null,ItemType integer,CreateDate integer,IsAllowSell integer,MoneyType integer,ItemPrice integer,IsGetMoney integer,BuyerName text(14),ItemDBName text(60) collate nocase,ItemName text(60) collate nocase,primary key(ShopID asc,ItemID asc))", tx);
-            Execute("insert into UserShopItem(ShopID,ItemID,ItemType,CreateDate,IsAllowSell,MoneyType,ItemPrice,IsGetMoney,BuyerName,ItemDBName,ItemName) select ShopID,ItemID,ItemType,CreateDate,IsAllowSell,MoneyType,ItemPrice,IsGetMoney,BuyerName,ItemDBName,ItemName from _UserShopItem_old_20190318", tx);
-            Execute("create index idx_ItemDBName on UserShopItem(ItemDBName asc)", tx); Execute("create index idx_ItemName on UserShopItem(ItemName asc)", tx); Execute("create index idx_ItemPrices on UserShopItem(ItemPrice asc)", tx);
-        }
-    }
-
-    private void RecreateAddDataTables(DbTransaction tx)
-    {
-        foreach (string name in new[] { "ItemAddDataByte", "ItemAddDataInt", "ItemAddDataText" })
-        {
-            string valueType = name.EndsWith("Text", StringComparison.Ordinal) ? "TEXT" : "INTEGER";
-            Execute($"drop table if exists {name}", tx);
-            Execute($"create table {name}(ParentID integer not null,ItemType integer not null,ItemIndex integer not null,ValueIndex integer not null,Value {valueType},primary key(ParentID,ItemType asc,ItemIndex asc,ValueIndex asc))", tx);
-        }
-    }
-
-    private bool ColumnExists(string table, string column, DbTransaction? tx = null)
-    {
-        using var cmd = Command($"pragma table_info(\"{table}\")"); if (tx is not null) cmd.Transaction = tx; using var r = cmd.ExecuteReader();
-        while (r.Read()) if (string.Equals(S(r, 1), column, StringComparison.OrdinalIgnoreCase)) return true;
-        return false;
-    }
-    private void EnsureColumn(string table, string column, string type, DbTransaction tx)
-    {
-        if (!TableExists(table, tx) || ColumnExists(table, column, tx)) return;
-        Execute($"alter table \"{table}\" add column \"{column}\" {type}", tx);
-    }
-
-    private bool TableExists(string name, DbTransaction? tx = null)
-    {
-        using var cmd = Command("select 1 from sqlite_master where type='table' and name=@p0", name);
-        if (tx is not null) cmd.Transaction = tx;
-        return cmd.ExecuteScalar() is not null;
+        Execute("CREATE INDEX if not exists \"idx_AuctionDataItemGroup\" ON \"AuctionData\" (\"ItemGroup\" ASC)", tx);
+        Execute("CREATE INDEX if not exists \"idx_AuctionDataItemName\" ON \"AuctionData\" (\"ItemName\" ASC)", tx);
+        Execute("CREATE INDEX if not exists \"idx_AuctionDataItemDBName\" ON \"AuctionData\" (\"ItemDBName\" ASC)", tx);
     }
     private void ExecuteScript(string script, DbTransaction transaction)
     {
@@ -448,7 +636,6 @@ public sealed class SqliteM2DataDB : IDisposable
         // Delphi's bundled SQLite accepts this historical DQS string-literal form. Some modern
         // providers disable DQS, so express this one source literal portably without changing identifiers.
         => statement.Replace("values (\"version\",", "values ('version',", StringComparison.OrdinalIgnoreCase);
-    private void TryExecute(string sql) { try { Execute(sql); } catch { /* SQLite-compatible pragmas may vary by provider. */ } }
     private static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch { } }
     private int Execute(string sql, params object?[] values) { using var cmd = Command(sql, values); return cmd.ExecuteNonQuery(); }
     private int Execute(string sql, DbTransaction transaction, params object?[] values) { using var cmd = Command(sql, values); cmd.Transaction = transaction; return cmd.ExecuteNonQuery(); }
@@ -461,15 +648,171 @@ public sealed class SqliteM2DataDB : IDisposable
     }
     private static string Params(int n) => string.Join(",", Enumerable.Range(0, n).Select(i => "@p" + i.ToString(CultureInfo.InvariantCulture)));
     private static bool Valid(int value, int length) => (uint)value < (uint)length;
+    private string ShortString(string? value, int maximumBytes) =>
+        SqliteM2ShortString.Truncate(value, host.LegacyShortStringEncoding, maximumBytes);
+    // The DTO keeps Delphi Byte/Word fields as Int32; narrow at the persistence boundary so a
+    // host-side assignment has the same wrapping as assignment into packed TUserItem fields.
+    private static int NarrowByte(int value) => unchecked((byte)value);
+    private static int NarrowWord(int value) => unchecked((ushort)value);
     // Delphi's sqlite3_column_int path returns the low signed 32 bits. Convert.ToInt32 would
     // throw for valid SQLite INTEGER values outside Int32, including DWORD fields such as
     // HeroM2DressEffect; unchecked narrowing preserves the original reader semantics.
-    private static int I(DbDataReader r, int i) => r.IsDBNull(i) ? 0 : unchecked((int)Convert.ToInt64(r.GetValue(i), CultureInfo.InvariantCulture));
+    private static int I(DbDataReader r, int i)
+    {
+        if (r.IsDBNull(i)) return 0;
+        object value = r.GetValue(i);
+        return value switch
+        {
+            long number => unchecked((int)number),
+            int number => number,
+            short number => number,
+            sbyte number => number,
+            byte number => number,
+            ushort number => number,
+            uint number => unchecked((int)number),
+            ulong number => unchecked((int)number),
+            double number => unchecked((int)TruncateSqliteInteger(number)),
+            float number => unchecked((int)TruncateSqliteInteger(number)),
+            decimal number => unchecked((int)(long)decimal.Truncate(number)),
+            string text => ParseSqliteInteger(text),
+            byte[] bytes => ParseSqliteInteger(Encoding.Latin1.GetString(bytes)),
+            _ => unchecked((int)Convert.ToInt64(value, CultureInfo.InvariantCulture))
+        };
+    }
     private static bool B(DbDataReader r, int i) => I(r, i) != 0;
-    private static string S(DbDataReader r, int i) => r.IsDBNull(i) ? string.Empty : Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture) ?? string.Empty;
-    private static double D(DbDataReader r, int i) => r.IsDBNull(i) ? 0d : Convert.ToDouble(r.GetValue(i), CultureInfo.InvariantCulture);
+    private static string S(DbDataReader r, int i)
+    {
+        if (r.IsDBNull(i)) return string.Empty;
+        object value = r.GetValue(i);
+        string text = value is byte[] bytes
+            ? Encoding.Latin1.GetString(bytes)
+            : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+        // TSQLStatement.GetColumnValueText/OrderGetColumnValueText construct an
+        // AnsiString from PAnsiChar(sqlite3_column_text(...)), so embedded NUL ends the value.
+        int terminator = text.IndexOf('\0');
+        return terminator < 0 ? text : text[..terminator];
+    }
+    private static double D(DbDataReader r, int i)
+    {
+        if (r.IsDBNull(i)) return 0d;
+        object value = r.GetValue(i);
+        return value switch
+        {
+            double number => number,
+            float number => number,
+            long number => number,
+            int number => number,
+            short number => number,
+            decimal number => (double)number,
+            string text => ParseSqliteDouble(text),
+            byte[] bytes => ParseSqliteDouble(Encoding.Latin1.GetString(bytes)),
+            _ => Convert.ToDouble(value, CultureInfo.InvariantCulture)
+        };
+    }
+    private static long TruncateSqliteInteger(double value)
+    {
+        if (double.IsNaN(value)) return 0;
+        if (value >= 9223372036854775808d) return long.MaxValue;
+        if (value <= -9223372036854775808d) return long.MinValue;
+        return (long)Math.Truncate(value);
+    }
+    private static int ParseSqliteInteger(string text)
+    {
+        // sqlite3_column_int on TEXT uses sqlite3Atoi64, which stops at the first
+        // decimal point or exponent marker. It does not evaluate floating-point text.
+        int end = SqliteIntegerPrefixLength(text);
+        if (end == 0) return 0;
+        ReadOnlySpan<char> prefix = text.AsSpan(0, end);
+
+        int index = 0;
+        while (index < prefix.Length && IsSqliteWhitespace(prefix[index])) index++;
+        bool negative = false;
+        if (index < prefix.Length && (prefix[index] == '+' || prefix[index] == '-'))
+        {
+            negative = prefix[index] == '-';
+            index++;
+        }
+
+        ulong magnitude = 0;
+        bool overflow = false;
+        for (; index < prefix.Length; index++)
+        {
+            int digit = prefix[index] - '0';
+            if (magnitude > (ulong.MaxValue - (ulong)digit) / 10UL)
+            {
+                overflow = true;
+                break;
+            }
+            magnitude = magnitude * 10UL + (ulong)digit;
+        }
+        if (overflow)
+            return negative ? unchecked((int)long.MinValue) : unchecked((int)long.MaxValue);
+        if (negative)
+        {
+            if (magnitude >= 9223372036854775808UL) return unchecked((int)long.MinValue);
+            return unchecked((int)(-(long)magnitude));
+        }
+        if (magnitude > (ulong)long.MaxValue) return unchecked((int)long.MaxValue);
+        return unchecked((int)(long)magnitude);
+    }
+    private static int SqliteIntegerPrefixLength(string text)
+    {
+        int index = 0;
+        while (index < text.Length && IsSqliteWhitespace(text[index])) index++;
+        if (index < text.Length && (text[index] == '+' || text[index] == '-')) index++;
+        int firstDigit = index;
+        while (index < text.Length && char.IsAsciiDigit(text[index])) index++;
+        return index > firstDigit ? index : 0;
+    }
+    private static double ParseSqliteDouble(string text)
+    {
+        int end = SqliteNumericPrefixLength(text);
+        return end > 0 && double.TryParse(text.AsSpan(0, end), NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+            ? value
+            : 0d;
+    }
+    private static int SqliteNumericPrefixLength(string text)
+    {
+        int index = 0;
+        while (index < text.Length && IsSqliteWhitespace(text[index])) index++;
+        if (index < text.Length && (text[index] == '+' || text[index] == '-')) index++;
+        int digits = 0;
+        while (index < text.Length && char.IsAsciiDigit(text[index]))
+        {
+            index++;
+            digits++;
+        }
+        if (index < text.Length && text[index] == '.')
+        {
+            index++;
+            while (index < text.Length && char.IsAsciiDigit(text[index]))
+            {
+                index++;
+                digits++;
+            }
+        }
+        if (digits == 0) return 0;
+        if (index < text.Length && (text[index] == 'e' || text[index] == 'E'))
+        {
+            int exponent = index + 1;
+            if (exponent < text.Length && (text[exponent] == '+' || text[exponent] == '-')) exponent++;
+            int exponentDigits = exponent;
+            while (exponent < text.Length && char.IsAsciiDigit(text[exponent])) exponent++;
+            if (exponent > exponentDigits) index = exponent;
+        }
+        return index;
+    }
+    private static bool IsSqliteWhitespace(char value) => value is ' ' or '\t' or '\n' or '\f' or '\r' or '\v';
     private void EnsureOpen() { ThrowIfDisposed(); if (connection is null || connection.State != ConnectionState.Open) throw new InvalidOperationException("M2Data database has not been initialized."); }
     private void ThrowIfDisposed() { if (disposed) throw new ObjectDisposedException(nameof(SqliteM2DataDB)); }
-    private void DisposeConnection() { connection?.Dispose(); connection = null; }
-    public void Dispose() { if (disposed) return; DisposeConnection(); disposed = true; }
+    private void DisposeConnection() { var current = connection; connection = null; current?.Dispose(); }
+    public void Dispose()
+    {
+        lock (sync)
+        {
+            if (disposed) return;
+            disposed = true;
+            DisposeConnection();
+        }
+    }
 }

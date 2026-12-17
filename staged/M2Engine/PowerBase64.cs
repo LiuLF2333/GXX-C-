@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
@@ -5,14 +6,16 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 /// <summary>
 /// Port of M2Engine/PowerBase64.pas. This is a custom little-endian, mutable-
 /// alphabet Base64 variant; it is not interoperable with RFC 4648 Base64.
-/// String overloads treat strings as Delphi AnsiString bytes using the supplied
-/// encoding (Latin-1 by default).
+/// String overloads convert text through the effective ANSI encoding: the
+/// Windows process ACP (GetACP), or a deterministic Latin-1 fallback elsewhere.
+/// Callers can supply an explicit encoding to override the default.
 /// </summary>
 public static class PowerBase64
 {
     private const string EncodeTable = "456789#/opqrstuvQRSTUVWXYZabcdefghijklmnABCDEFGHIJKLMNOPwxyz0123";
     private const byte FillChar = (byte)'+';
     private static readonly byte[] DecodeTable = BuildDecodeTable();
+    private static readonly Encoding DefaultAnsiEncoding = CreateDefaultAnsiEncoding();
     private static readonly byte[] Cipher =
     [
         0xAF, 0xAA, 0xF9, 0x99, 0x55, 0x9F, 0xF6, 0xFA,
@@ -130,20 +133,21 @@ public static class PowerBase64
     public static string EncodeBase64String(string source, Encoding? ansiEncoding = null)
     {
         ArgumentNullException.ThrowIfNull(source);
-        return EncodeBase64((ansiEncoding ?? Encoding.Latin1).GetBytes(source));
+        return EncodeBase64(ToAnsiBytes(source, ansiEncoding));
     }
 
     public static string DecodeBase64String(string encoded, Encoding? ansiEncoding = null)
     {
         ArgumentNullException.ThrowIfNull(encoded);
-        byte[] bytes = ToAnsiBytes(encoded);
+        Encoding encoding = ResolveAnsiEncoding(ansiEncoding);
+        byte[] bytes = ToAnsiBytes(encoded, encoding);
         uint size = DecodeBase64(bytes, Span<byte>.Empty);
         if (size == 0)
             return string.Empty;
         var output = new byte[size];
         if (DecodeBase64(bytes, output) == 0)
             return string.Empty;
-        return (ansiEncoding ?? Encoding.Latin1).GetString(output);
+        return encoding.GetString(output);
     }
 
     public static string EncryptAndEncodeBase64(ReadOnlySpan<byte> data)
@@ -176,7 +180,7 @@ public static class PowerBase64
     public static string EncryptAndEncodeBase64String(string source, Encoding? ansiEncoding = null)
     {
         ArgumentNullException.ThrowIfNull(source);
-        byte[] bytes = (ansiEncoding ?? Encoding.Latin1).GetBytes(source);
+        byte[] bytes = ToAnsiBytes(source, ansiEncoding);
         XorEncrypt(bytes);
         return EncodeBase64(bytes);
     }
@@ -184,7 +188,8 @@ public static class PowerBase64
     public static string DecryptAndDecodeBase64String(string encoded, Encoding? ansiEncoding = null)
     {
         ArgumentNullException.ThrowIfNull(encoded);
-        byte[] encodedBytes = ToAnsiBytes(encoded);
+        Encoding encoding = ResolveAnsiEncoding(ansiEncoding);
+        byte[] encodedBytes = ToAnsiBytes(encoded, encoding);
         uint length = DecodeBase64(encodedBytes, Span<byte>.Empty);
         if (length == 0)
             return string.Empty;
@@ -192,7 +197,7 @@ public static class PowerBase64
         if (DecodeBase64(encodedBytes, bytes) == 0)
             return string.Empty;
         XorEncrypt(bytes);
-        return (ansiEncoding ?? Encoding.Latin1).GetString(bytes);
+        return encoding.GetString(bytes);
     }
 
     /// <summary>Applies the repeating 16-byte XOR transform in place.</summary>
@@ -237,17 +242,35 @@ public static class PowerBase64
         return table;
     }
 
-    private static byte[] ToAnsiBytes(string value)
+    private static byte[] ToAnsiBytes(string value, Encoding? ansiEncoding = null) =>
+        ResolveAnsiEncoding(ansiEncoding).GetBytes(value);
+
+    private static Encoding ResolveAnsiEncoding(Encoding? ansiEncoding) =>
+        ansiEncoding ?? DefaultAnsiEncoding;
+
+    private static Encoding CreateDefaultAnsiEncoding()
     {
-        var bytes = new byte[value.Length];
-        for (int i = 0; i < value.Length; i++)
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        if (OperatingSystem.IsWindows())
         {
-            char ch = value[i];
-            // The Delphi decoder rejects high bytes before indexing its
-            // 128-entry table. Preserve that distinction instead of the
-            // replacement '?' emitted by Encoding.ASCII for non-ASCII chars.
-            bytes[i] = ch <= byte.MaxValue ? (byte)ch : (byte)0x80;
+            try
+            {
+                return Encoding.GetEncoding(
+                    checked((int)GetACP()),
+                    EncoderFallback.ReplacementFallback,
+                    DecoderFallback.ReplacementFallback);
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or EntryPointNotFoundException)
+            {
+            }
         }
-        return bytes;
+
+        return Encoding.GetEncoding(
+            Encoding.Latin1.CodePage,
+            EncoderFallback.ReplacementFallback,
+            DecoderFallback.ReplacementFallback);
     }
+
+    [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
 }

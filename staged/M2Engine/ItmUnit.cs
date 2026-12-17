@@ -12,10 +12,15 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 /// </summary>
 public sealed class ItemUpgradeData
 {
+    private ushort _durability;
+    private ushort _maxDurability;
+
     public int[] Values { get; } = new int[14];
     public ushort[] NewValues { get; } = new ushort[30];
-    public int Durability { get; set; }
-    public int MaxDurability { get; set; }
+    // TUserItem.Dura/DuraMax are Word. Int-facing accessors retain the public
+    // API while narrowing assignments like the Delphi $R- record assignment.
+    public int Durability { get => _durability; set => _durability = unchecked((ushort)value); }
+    public int MaxDurability { get => _maxDurability; set => _maxDurability = unchecked((ushort)value); }
     public bool StartedTime { get; set; }
     public int LimitTime { get; set; }
     public byte Color { get; set; }
@@ -27,12 +32,20 @@ public sealed class ItemUpgradeData
 /// <summary>Mutable subset of Grobal2.TStdItem that ItmUnit actually reads/writes.</summary>
 public sealed class StandardItemData
 {
-    public int StdMode { get; set; }
-    public int Shape { get; set; }
-    public int Weight { get; set; }
+    private byte _stdMode;
+    private ushort _shape;
+    private byte _weight;
+    private ushort _looks;
+    private byte _color;
+
+    // These fields are Byte/Word in TStdItem. Keep int-facing properties for
+    // source compatibility, but wrap assignments like Delphi with $R-.
+    public int StdMode { get => _stdMode; set => _stdMode = unchecked((byte)value); }
+    public int Shape { get => _shape; set => _shape = unchecked((ushort)value); }
+    public int Weight { get => _weight; set => _weight = unchecked((byte)value); }
     public int Source { get; set; }
     public byte Reserved { get; set; }
-    public int Looks { get; set; }
+    public int Looks { get => _looks; set => _looks = unchecked((ushort)value); }
     public int AC1 { get; set; }
     public int AC2 { get; set; }
     public int MAC1 { get; set; }
@@ -45,7 +58,7 @@ public sealed class StandardItemData
     public int SC2 { get; set; }
     public int Need { get; set; }
     public int NeedLevel { get; set; }
-    public int Color { get; set; }
+    public int Color { get => _color; set => _color = unchecked((byte)value); }
 }
 
 public interface IItemUpgradeSettings
@@ -59,7 +72,10 @@ public interface IItemUpgradeSettings
 
 public interface IItemUpgradeRandom
 {
-    /// <summary>Equivalent to Delphi Random(range): returns a value in [0, range).</summary>
+    /// <summary>
+    /// Equivalent to Delphi System.Random(range). Positive ranges return [0, range);
+    /// zero returns 0; negative ranges follow Delphi's unsigned high-product result.
+    /// </summary>
     int Next(int range);
 }
 
@@ -75,7 +91,17 @@ public sealed class SystemItemUpgradeRandom : IItemUpgradeRandom
 {
     private readonly Random _random;
     public SystemItemUpgradeRandom(int? seed = null) => _random = seed.HasValue ? new Random(seed.Value) : Random.Shared;
-    public int Next(int range) => range <= 0 ? 0 : _random.Next(range);
+
+    public int Next(int range)
+    {
+        // Delphi Win32 Random(range) returns the high 32 bits of
+        // UInt64(UInt32(range)) * UInt64(Random32Proc), consuming a sample even
+        // for range 0. Positive ranges match Random.Next(range), while negative
+        // ranges retain Delphi's unsigned behavior instead of collapsing to 0.
+        uint sample = unchecked((uint)_random.NextInt64(0L, 1L << 32));
+        ulong product = (ulong)unchecked((uint)range) * sample;
+        return unchecked((int)(product >> 32));
+    }
 }
 
 public sealed class TItemUnit
@@ -121,7 +147,7 @@ public sealed class TItemUnit
         int maximum = Setting(prefix + stat + "AddValueMaxLimit");
         int amount = GetRandomRange(maximum, Setting(prefix + stat + "AddValueRate"));
         if (Roll(Setting(prefix + stat + "AddRate")))
-            item.Values[index] = Cap(amount + 1, maximum);
+            item.Values[index] = Cap(unchecked(amount + 1), maximum);
     }
 
     private void RandomUpgradeFiveStats(ItemUpgradeData item, string prefix)
@@ -135,6 +161,7 @@ public sealed class TItemUnit
 
     private void RandomUpgradeWeaponCore(ItemUpgradeData item, string prefix)
     {
+        ArgumentNullException.ThrowIfNull(item);
         ApplyStat(item, prefix, "DC", 0);
         if (prefix == "nFashionWeapon")
         {
@@ -142,7 +169,7 @@ public sealed class TItemUnit
             int speed = GetRandomRange(speedMax, Setting(prefix + "HitSpeedAddValueRate"));
             if (Roll(Setting(prefix + "HitSpeedAddRate")))
             {
-                int n14 = (speed + 1) / 3;
+                int n14 = unchecked(speed + 1) / 3;
                 if (n14 > 0) item.Values[6] = n14;
             }
         }
@@ -151,7 +178,7 @@ public sealed class TItemUnit
             int speed = GetRandomRange(Setting(prefix + "HitSpeedAddValueMaxLimit"), Setting(prefix + "HitSpeedAddValueRate"));
             if (Roll(Setting(prefix + "HitSpeedAddRate")))
             {
-                int n14 = (speed + 1) / 3;
+                int n14 = unchecked(speed + 1) / 3;
                 if (n14 > 0) item.Values[6] = n14;
             }
         }
@@ -176,6 +203,7 @@ public sealed class TItemUnit
     private void RandomUpgradeArmor(ItemUpgradeData item, string prefix, int durabilityCount, int durabilityRate,
         int chanceRate, int chanceThreshold, int durabilityScale)
     {
+        ArgumentNullException.ThrowIfNull(item);
         RandomUpgradeFiveStats(item, prefix);
         AddDurability(item, durabilityCount, durabilityRate, chanceRate, chanceThreshold, durabilityScale);
     }
@@ -196,6 +224,7 @@ public sealed class TItemUnit
     /// <summary>Ports the configured per-location new-affix selection; table indices are zero-based.</summary>
     public void ItemNewAbilRandomUpgrade(ItemUpgradeData item, byte where)
     {
+        ArgumentNullException.ThrowIfNull(item);
         if (where > 24) return;
         const int maxIndex = 25;
         if (_settings.GetNewAbility(where, maxIndex))
@@ -228,7 +257,7 @@ public sealed class TItemUnit
 
     private void RandomUpgradeMystery(ItemUpgradeData item, string prefix, MysteryKind kind)
     {
-        int[] values = new int[5];
+        ArgumentNullException.ThrowIfNull(item);
         string[] stats = { "AC", "MAC", "DC", "MC", "SC" };
         int total = 0;
         for (int i = 0; i < stats.Length; i++)
@@ -236,8 +265,7 @@ public sealed class TItemUnit
             int max = Setting(prefix + stats[i] + "AddValueMaxLimit");
             int value = GetRandomRange(max, Setting(prefix + stats[i] + "AddRate"));
             if (value > 0) item.Values[i] = Cap(value, max);
-            values[i] = value;
-            total += value;
+            total = unchecked(total + value);
         }
         int dura = GetRandomRange(6, 30);
         if (dura > 0)
@@ -253,26 +281,26 @@ public sealed class TItemUnit
 
         if (kind == MysteryKind.Helmet)
         {
-            if (item.Values[0] >= 5) { item.Values[5] = 1; item.Values[6] = item.Values[0] * 3 + 25; return; }
-            if (item.Values[2] >= 2) { item.Values[5] = 1; item.Values[6] = item.Values[2] * 4 + 35; return; }
-            if (item.Values[3] >= 2) { item.Values[5] = 2; item.Values[6] = item.Values[3] * 2 + 18; return; }
-            if (item.Values[4] >= 2) { item.Values[5] = 3; item.Values[6] = item.Values[4] * 2 + 18; return; }
-            item.Values[6] = total * 2 + 18;
+            if (item.Values[0] >= 5) { item.Values[5] = 1; item.Values[6] = unchecked(item.Values[0] * 3 + 25); return; }
+            if (item.Values[2] >= 2) { item.Values[5] = 1; item.Values[6] = unchecked(item.Values[2] * 4 + 35); return; }
+            if (item.Values[3] >= 2) { item.Values[5] = 2; item.Values[6] = unchecked(item.Values[3] * 2 + 18); return; }
+            if (item.Values[4] >= 2) { item.Values[5] = 3; item.Values[6] = unchecked(item.Values[4] * 2 + 18); return; }
+            item.Values[6] = unchecked(total * 2 + 18);
         }
         else if (kind == MysteryKind.Ring)
         {
-            if (item.Values[2] >= 3) { item.Values[5] = 1; item.Values[6] = item.Values[2] * 3 + 25; return; }
-            if (item.Values[3] >= 3) { item.Values[5] = 2; item.Values[6] = item.Values[3] * 2 + 18; return; }
-            if (item.Values[4] >= 3) { item.Values[5] = 3; item.Values[6] = item.Values[4] * 2 + 18; return; }
-            item.Values[6] = total * 2 + 18;
+            if (item.Values[2] >= 3) { item.Values[5] = 1; item.Values[6] = unchecked(item.Values[2] * 3 + 25); return; }
+            if (item.Values[3] >= 3) { item.Values[5] = 2; item.Values[6] = unchecked(item.Values[3] * 2 + 18); return; }
+            if (item.Values[4] >= 3) { item.Values[5] = 3; item.Values[6] = unchecked(item.Values[4] * 2 + 18); return; }
+            item.Values[6] = unchecked(total * 2 + 18);
         }
         else
         {
-            if (item.Values[0] >= 3) { item.Values[5] = 1; item.Values[6] = item.Values[0] * 3 + 25; return; }
-            if (item.Values[2] >= 2) { item.Values[5] = 1; item.Values[6] = item.Values[2] * 3 + 30; return; }
-            if (item.Values[3] >= 2) { item.Values[5] = 2; item.Values[6] = item.Values[3] * 2 + 20; return; }
-            if (item.Values[4] >= 2) { item.Values[5] = 3; item.Values[6] = item.Values[4] * 2 + 20; return; }
-            item.Values[6] = total * 2 + 18;
+            if (item.Values[0] >= 3) { item.Values[5] = 1; item.Values[6] = unchecked(item.Values[0] * 3 + 25); return; }
+            if (item.Values[2] >= 2) { item.Values[5] = 1; item.Values[6] = unchecked(item.Values[2] * 3 + 30); return; }
+            if (item.Values[3] >= 2) { item.Values[5] = 2; item.Values[6] = unchecked(item.Values[3] * 2 + 20); return; }
+            if (item.Values[4] >= 2) { item.Values[5] = 3; item.Values[6] = unchecked(item.Values[4] * 2 + 20); return; }
+            item.Values[6] = unchecked(total * 2 + 18);
         }
     }
 

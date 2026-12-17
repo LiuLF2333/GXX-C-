@@ -133,21 +133,31 @@ public sealed class SqliteUserShopDatabase
         bool keywordIsHumanName = false, int sortType = 0)
     {
         var rows = new List<SqliteUserShop>();
+        var hasKeyword = !string.IsNullOrEmpty(keyword);
         // Without a keyword Delphi selects one of six pre-prepared sort statements.
         // An unsupported sort type leaves that statement nil and returns no rows.
         // The keyword-built SQL path has no such guard and remains unsorted.
-        if (string.IsNullOrEmpty(keyword) && sortType is < 0 or > 5) return rows;
+        if (!hasKeyword && sortType is < 0 or > 5) return rows;
         try
         {
             using var db = Open();
             var sql = ShopSelect(includeCounts: true) + " WHERE 1 = 1";
             var args = new List<(string, object?)>();
-            if (!string.IsNullOrEmpty(keyword))
+            if (hasKeyword)
             {
                 sql += keywordIsHumanName ? " AND A.HumanName LIKE @keyword" : " AND A.ShopName LIKE @keyword";
                 args.Add(("@keyword", "%" + keyword + "%"));
             }
-            if (_options.OfflineCloseShops) sql += " AND A.IsBusiness = 1";
+            if (!hasKeyword)
+            {
+                sql += _options.OfflineCloseShops
+                    ? " AND A.IsBusiness BETWEEN 1 AND 1"
+                    : " AND A.IsBusiness BETWEEN 0 AND 1";
+            }
+            else if (_options.OfflineCloseShops)
+            {
+                sql += " AND A.IsBusiness = 1";
+            }
             sql += ShopOrder(sortType) + " LIMIT 8 OFFSET @offset";
             args.Add(("@offset", Math.Max(0, startIndex)));
             using var cmd = CreateCommand(db, null, sql, args.ToArray());
@@ -163,16 +173,26 @@ public sealed class SqliteUserShopDatabase
         try
         {
             using var db = Open();
+            var hasKeyword = !string.IsNullOrEmpty(keyword);
             var sql = "SELECT COUNT(*) FROM UserShop WHERE 1 = 1";
             var args = new List<(string, object?)>();
-            if (!string.IsNullOrEmpty(keyword))
+            if (hasKeyword)
             {
                 sql += keywordIsHumanName ? " AND HumanName LIKE @keyword" : " AND ShopName LIKE @keyword";
                 args.Add(("@keyword", "%" + keyword + "%"));
             }
-            if (_options.OfflineCloseShops) sql += " AND IsBusiness = 1";
+            if (!hasKeyword)
+            {
+                sql += _options.OfflineCloseShops
+                    ? " AND IsBusiness BETWEEN 1 AND 1"
+                    : " AND IsBusiness BETWEEN 0 AND 1";
+            }
+            else if (_options.OfflineCloseShops)
+            {
+                sql += " AND IsBusiness = 1";
+            }
             using var cmd = CreateCommand(db, null, sql, args.ToArray());
-            return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+            return ToSqliteInt32(cmd.ExecuteScalar());
         }
         catch (Exception ex) { Log(ex); return 0; }
     }
@@ -217,7 +237,10 @@ public sealed class SqliteUserShopDatabase
             using var db = Open();
             using var cmd = CreateCommand(db, null, "UPDATE UserShop SET IsBusiness = @business WHERE HumanName = @human",
                 ("@business", isBusiness ? 1 : 0), ("@human", humanName));
-            return cmd.ExecuteNonQuery() > 0;
+            cmd.ExecuteNonQuery();
+            // Delphi compares the UPDATE step with SQLITE_ROW, while a completed UPDATE
+            // returns SQLITE_DONE; the source therefore mutates and still returns false.
+            return false;
         }
         catch (Exception ex) { Log(ex); return false; }
     }
@@ -298,7 +321,7 @@ public sealed class SqliteUserShopDatabase
             var (where, args) = BuildItemFilters(isMyShop, humanName, keyword, itemType, moneyType, minPrice, maxPrice, category,
                 countMode: string.IsNullOrEmpty(keyword));
             using var cmd = CreateCommand(db, null, "SELECT COUNT(A.ShopID) FROM UserShopItem A JOIN UserShop B ON A.ShopID = B.ShopID" + where, args.ToArray());
-            return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+            return ToSqliteInt32(cmd.ExecuteScalar());
         }
         catch (Exception ex) { Log(ex); return 0; }
     }
@@ -314,8 +337,10 @@ public sealed class SqliteUserShopDatabase
             AddCategoryFilter(where, args, isMyShop, category);
             if (string.IsNullOrEmpty(humanName)) where.Add("1 = 1");
             else { where.Add("B.HumanName = @human"); args.Add(("@human", humanName)); }
-            if (category == ShopItemCategory.Selling && !isMyShop)
-                where.Add(_options.OfflineCloseShops ? "B.IsBusiness = 1" : "B.IsBusiness BETWEEN 0 AND 1");
+            if (category == ShopItemCategory.Selling)
+                where.Add(!isMyShop && _options.OfflineCloseShops
+                    ? "B.IsBusiness = 1"
+                    : "B.IsBusiness BETWEEN 0 AND 1");
             var sql = ItemSelect(withItemFields: true) + " AND " + string.Join(" AND ", where);
             using var cmd = CreateCommand(db, null, sql, args.ToArray());
             using var reader = cmd.ExecuteReader();
@@ -345,8 +370,8 @@ public sealed class SqliteUserShopDatabase
         try
         {
             using var db = Open();
+            var itemId = ScalarInt(db, null, "SELECT ifnull(MAX(ItemID), 0) + 1 FROM UserShopItem WHERE ShopID = @shop", ("@shop", shopId));
             using var tx = db.BeginTransaction();
-            var itemId = ScalarInt(db, tx, "SELECT ifnull(MAX(ItemID), 0) + 1 FROM UserShopItem WHERE ShopID = @shop", ("@shop", shopId));
             var changeName = item.ItemName;
             using (var cmd = CreateCommand(db, tx,
                 "INSERT INTO UserShopItem(ShopID, ItemID, ItemType, CreateDate, IsAllowSell, MoneyType, ItemPrice, IsGetMoney, BuyerName, ItemDBName, ItemName) " +
@@ -401,7 +426,7 @@ public sealed class SqliteUserShopDatabase
         try
         {
             using var db = Open();
-            var ageSeconds = checked(_options.TimedListingMinutes * 60);
+            var ageSeconds = unchecked(_options.TimedListingMinutes * 60);
             const string sql = "SELECT A.ShopID, A.ItemID, A.MoneyType, A.ItemType, A.IsAllowSell, A.ItemPrice, A.CreateDate, A.IsGetMoney, " +
                 "A.BuyerName, B.ShopName, B.HumanName, C.MakeIndex, C.DBIndex, C.IsBind, C.BindOption, C.Dura " +
                 "FROM UserShopItem A JOIN UserShop B ON A.ShopID = B.ShopID JOIN Items C ON C.ParentID = A.ShopID AND C.ItemType = 1 AND C.ItemIndex = A.ItemID " +
@@ -415,8 +440,10 @@ public sealed class SqliteUserShopDatabase
             {
                 var store = _options.CanStoreExpiredItem(item) && GetSellItemsCount(false, item.HumanName,
                     itemType: -1, moneyType: -1, minPrice: 0, maxPrice: 0, category: ShopItemCategory.Storage) < _options.MaxStorageItems;
-                UpdateItem(item.ShopId, item.ItemId, item.ItemType, store ? 0 : 2, item.MoneyType, item.Price);
-                if (store) _options.OnExpiredItemMoved(item);
+                var allowSell = store ? (byte)0 : (byte)2;
+                item.AllowSell = allowSell;
+                var updated = UpdateItem(item.ShopId, item.ItemId, item.ItemType, allowSell, item.MoneyType, item.Price);
+                if (updated && store) _options.OnExpiredItemMoved(item);
             }
         }
         catch (Exception ex) { Log(ex); }
@@ -427,21 +454,57 @@ public sealed class SqliteUserShopDatabase
     {
         var where = new List<string>();
         var args = new List<(string, object?)>();
+        var hasKeyword = !string.IsNullOrEmpty(keyword);
         AddCategoryFilter(where, args, isMyShop, category, countMode);
-        if (itemType >= 0) { where.Add("A.ItemType = @itemType"); args.Add(("@itemType", itemType)); }
-        if (moneyType >= 0) { where.Add("A.MoneyType = @moneyType"); args.Add(("@moneyType", moneyType)); }
+        if (itemType >= 0)
+        {
+            where.Add("A.ItemType = @itemType");
+            args.Add(("@itemType", itemType));
+        }
+        else if (!hasKeyword)
+        {
+            where.Add("A.ItemType >= @minItemType AND A.ItemType <= @maxItemType");
+            args.Add(("@minItemType", 0));
+            args.Add(("@maxItemType", byte.MaxValue));
+        }
+        if (moneyType >= 0)
+        {
+            where.Add("A.MoneyType = @moneyType");
+            args.Add(("@moneyType", moneyType));
+        }
+        else if (!hasKeyword)
+        {
+            where.Add("A.MoneyType >= @minMoneyType AND A.MoneyType <= @maxMoneyType");
+            args.Add(("@minMoneyType", 0));
+            args.Add(("@maxMoneyType", 6));
+        }
         if (minPrice <= maxPrice && maxPrice > 0)
         {
             where.Add("A.ItemPrice >= @minPrice AND A.ItemPrice <= @maxPrice");
             args.Add(("@minPrice", minPrice)); args.Add(("@maxPrice", maxPrice));
         }
-        if (!string.IsNullOrEmpty(keyword))
+        else if (!hasKeyword)
+        {
+            where.Add("A.ItemPrice >= @minPrice AND A.ItemPrice <= @maxPrice");
+            args.Add(("@minPrice", 0));
+            args.Add(("@maxPrice", int.MaxValue));
+        }
+        if (hasKeyword)
         {
             where.Add("(A.ItemDBName LIKE @keyword OR A.ItemName LIKE @keyword)");
             args.Add(("@keyword", "%" + keyword + "%"));
         }
         if (!string.IsNullOrEmpty(humanName)) { where.Add("B.HumanName = @human"); args.Add(("@human", humanName)); }
-        if (_options.OfflineCloseShops) where.Add("B.IsBusiness = 1");
+        if (!hasKeyword)
+        {
+            where.Add(_options.OfflineCloseShops
+                ? "B.IsBusiness BETWEEN 1 AND 1"
+                : "B.IsBusiness BETWEEN 0 AND 1");
+        }
+        else if (_options.OfflineCloseShops)
+        {
+            where.Add("B.IsBusiness = 1");
+        }
         return (where.Count == 0 ? string.Empty : " AND " + string.Join(" AND ", where), args);
     }
 
@@ -532,10 +595,13 @@ public sealed class SqliteUserShopDatabase
     { using var cmd = CreateCommand(db, tx, sql, args); return cmd.ExecuteNonQuery(); }
 
     private static int ScalarInt(DbConnection db, DbTransaction? tx, string sql, params (string Name, object? Value)[] args)
-    { using var cmd = CreateCommand(db, tx, sql, args); return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture); }
+    { using var cmd = CreateCommand(db, tx, sql, args); return ToSqliteInt32(cmd.ExecuteScalar()); }
 
     private void Log(Exception ex) { try { _options.LogDatabaseError(ex); } catch { /* logging must not hide DB failures */ } }
-    private static int Int(DbDataReader r, int i) => r.IsDBNull(i) ? 0 : Convert.ToInt32(r.GetValue(i), CultureInfo.InvariantCulture);
+    private static int Int(DbDataReader r, int i) => r.IsDBNull(i) ? 0 : ToSqliteInt32(r.GetValue(i));
+    private static int ToSqliteInt32(object? value) => value is null or DBNull
+        ? 0
+        : value is long integer ? unchecked((int)integer) : Convert.ToInt32(value, CultureInfo.InvariantCulture);
     private static long Long(DbDataReader r, int i) => r.IsDBNull(i) ? 0 : Convert.ToInt64(r.GetValue(i), CultureInfo.InvariantCulture);
     private static bool Bool(DbDataReader r, int i) => Int(r, i) != 0;
     private static string Text(DbDataReader r, int i) => r.IsDBNull(i) ? string.Empty : Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture) ?? string.Empty;

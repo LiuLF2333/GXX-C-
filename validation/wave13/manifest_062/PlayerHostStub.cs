@@ -11,5 +11,4 @@ public class TSmartObject
     protected IObjectRuntime Runtime { get; }
     public string CharacterName { get; set; } = string.Empty;
     public int Permission { get; set; }
-    public uint Gold { get; set; }
 }

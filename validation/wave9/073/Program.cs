@@ -29,15 +29,17 @@ try
     Check(cp936.GetByteCount(stored.MapName) == 30, "the stored production model value must fit exactly 30 CP936 bytes");
     Check(incoming.MapName == new string('中', 16), "insertion should preserve the caller-owned rule");
 
-    // Delphi SysUtils.SameText in the source unit folds ASCII only. Unicode
-    // OrdinalIgnoreCase would incorrectly apply this zero-capacity rule to É/é.
+    // The ShortString assignment converts É through CP936 best-fit to the
+    // same retained bytes as é, while SysUtils.SameText folds ASCII only.
     TDropItemRule unicodeMapRule = item.Add(new TDropItemRule
     {
         MapName = "École", LimitCount = 0, DropedCount = 0
     });
-    Check(manager.CanDropItem(new FakeEnvironment("école"), "Sword"),
-        "non-ASCII map names remain distinct under Delphi SameText");
-    Check(!manager.CanDropItem(new FakeEnvironment("ÉCOLE"), "Sword"),
+    Check(!manager.CanDropItem(new FakeEnvironment("école"), "Sword"),
+        "CP936 best-fit canonicalizes the stored rule before ASCII-only SameText");
+    Check(manager.CanDropItem(new FakeEnvironment("ÉCOLE"), "Sword"),
+        "non-ASCII map-name letters remain case-sensitive under Delphi SameText");
+    Check(!manager.CanDropItem(new FakeEnvironment("éCOLE"), "Sword"),
         "ASCII letters in a non-ASCII map name still compare case-insensitively");
     item.Remove(unicodeMapRule);
 

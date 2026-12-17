@@ -16,7 +16,13 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 /// </summary>
 public readonly record struct MonsterPosition(int X, int Y);
 
-public enum MonsterPowerKind { Physical, Magic, Taoist }
+public enum MonsterPowerKind
+{
+    Physical = 0,
+    Magic = 1,
+    Taoist = 2,
+    FromJob = 3
+}
 public enum MonsterAttackMode { Near, Far }
 public enum CustomMonsterOperationMode { Attack, Protect }
 public enum MonsterTargetShape { Single, Group, Line, SwordWide, Direction8, Direction16 }
@@ -27,7 +33,11 @@ public enum MonsterStatus
     GreenPoison, RedPoison, Paralysis, Frozen, Web, ZeroArmor, ZeroMagicArmor, ForeverFrozen
 }
 
-public sealed record MonsterAdditionalEffect(bool Enabled, int Rate, int Duration);
+/// <summary>Mirrors TAdditionalDamage: Rate is Byte and Duration/Time is Word.</summary>
+public sealed record MonsterAdditionalEffect(bool Enabled = false, int Rate = 3, int Duration = 3)
+{
+    public int Value { get; init; } = 3;
+}
 
 /// <summary>Protection-mode fields from TMonsterServerConfig.</summary>
 public sealed class MonsterProtectionRuntimeConfig
@@ -65,24 +75,25 @@ public sealed class MonsterAttackRuntimeConfig
     public bool Enabled { get; init; }
     public CustomMonsterOperationMode OperationMode { get; init; } = CustomMonsterOperationMode.Attack;
     public MonsterProtectionRuntimeConfig Protection { get; init; } = new();
+    // Compatibility projection; Delphi gates exclusively on OperateMode.
     public bool IsAttackOperation { get; init; } = true;
-    public int HpPercent { get; init; }
-    public int Rate { get; init; }
+    public int HpPercent { get; init; } = 101;
+    public int Rate { get; init; } = 100;
     public int TargetCount { get; init; }
-    public MonsterAttackMode Mode { get; init; }
-    public MonsterTargetShape Shape { get; init; }
-    public MonsterPowerKind PowerKind { get; init; }
+    public MonsterAttackMode Mode { get; init; } = MonsterAttackMode.Near;
+    public MonsterTargetShape Shape { get; init; } = MonsterTargetShape.Single;
+    public MonsterPowerKind PowerKind { get; init; } = MonsterPowerKind.Physical;
     public int PowerRate { get; init; } = 100;
-    public int NearRange { get; init; }
-    public int GroupRange { get; init; }
+    public int NearRange { get; init; } = 1;
+    public int GroupRange { get; init; } = 2;
     public bool GroupAroundPrimaryTarget { get; init; }
     public int PowerIncreasePerTarget { get; init; }
     public bool IgnoreDefense { get; init; }
-    public int DelayMilliseconds { get; init; }
+    public int DelayMilliseconds { get; init; } = 400;
     public bool TeleportRush { get; init; }
-    public int TeleportDistance { get; init; }
+    public int TeleportDistance { get; init; } = 4;
     public bool CanPushHigherLevel { get; init; }
-    public int ImprisonRange { get; init; }
+    public int ImprisonRange { get; init; } = 3;
     public bool MoveTarget { get; init; }
     public int MoveTargetRate { get; init; }
     public bool MoveHigherLevelTarget { get; init; }
@@ -95,7 +106,8 @@ public sealed class CustomMonsterRuntimeConfig
     public int Race { get; init; }
     public MonsterSpecialType Type { get; init; }
     public MonsterMoveMode MoveMode { get; init; }
-    public int ViewRange { get; init; } = 13;
+    public int ViewRange { get; init; } = 8;
+    public int LightRange { get; init; }
     public int ProtectRange { get; init; }
     public int MinimumAttackRange { get; init; } = 1;
     public bool NoAttack { get; init; }
@@ -204,31 +216,75 @@ public interface ICustomMonsterProtectionHost
         ICustomMonsterTarget affectedFriend, MonsterProtectionRuntimeConfig protection);
 }
 
+/// <summary>
+/// Optional facts owned by the inherited actor. Delphi checks m_boAnimal before
+/// SearchTarget and m_Master.m_boSlaveRelax before invoking the search.
+/// </summary>
+public interface ICustomMonsterAiHost
+{
+    bool IsAnimal(CustomMonster monster);
+    bool IsSlaveRelaxed(ICustomMonsterTarget master);
+    bool CanMove(CustomMonster monster);
+}
+
+/// <summary>
+/// Optional damage/map service for the protect-mode SpaceMove in
+/// ObjCustomMon.pas:1013. Existing adapters retain the SetTargetPosition fallback.
+/// </summary>
+public interface ICustomMonsterSpaceMoveHost
+{
+    void SpaceMove(CustomMonster monster, int x, int y);
+}
+
+/// <summary>
+/// Optional inherited TAnimalObject state. The source constructor starts its hit timestamp at
+/// MyGetTickCount and sets the initial hit delay to -Random(3000). Existing adapters keep the
+/// legacy zero defaults unless they implement this capability.
+/// </summary>
+public interface ICustomMonsterInheritedStateHost
+{
+    uint HitTick { get; }
+    int HitDelay { get; }
+}
+
 /// <summary>Custom monster combat and AI state, independent of the Delphi object layout.</summary>
 public sealed class CustomMonster
 {
+    public const int AttackConfigurationCount = 6;
+    private static readonly MonsterAttackRuntimeConfig DefaultFallbackAttack = new();
+    private static readonly int[] DefaultWideAttackOffsets = { 7, 1, 2 };
+
     private readonly ICustomMonsterHost _host;
     private int _attackIndex = -1;
     private uint _lastHitTick;
     private uint _lastSearchTick;
-    private uint _lastWalkTick;
+    private uint _lastRunTick;
     private int _hitDelay;
     private int _targetX = -1;
     private int _targetY;
+    private byte _direction = 4;
+    private byte _imageType;
+    private ushort _hitPoint = 5;
 
     public CustomMonster(ICustomMonsterHost host, CustomMonsterRuntimeConfig config, int x, int y,
-        int protectX, int protectY, int level, int dcMin, int dcMax, int mcMin = 0, int mcMax = 0, int scMin = 0, int scMax = 0)
+        int protectX, int protectY, int level, int dcMin, int dcMax, int mcMin = 1, int mcMax = 2, int scMin = 1, int scMax = 2)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         Config = config ?? throw new ArgumentNullException(nameof(config));
         X = x; Y = y; ProtectPoint = new(protectX, protectY); Level = level;
         DcMin = dcMin; DcMax = dcMax; McMin = mcMin; McMax = mcMax; ScMin = scMin; ScMax = scMax;
+        Hp = 15; MaxHp = 15; Mp = 15; MaxMp = 15;
         StoneMode = config.Type == MonsterSpecialType.Stone;
         FixedHideMode = config.Type == MonsterSpecialType.DigUp;
-        ViewRange = config.ViewRange;
-        NextHitMilliseconds = 50;
+        ViewRange = unchecked((byte)config.ViewRange);
+        LightRange = unchecked((byte)config.LightRange);
+        if (host is ICustomMonsterInheritedStateHost inheritedState)
+        {
+            _lastHitTick = inheritedState.HitTick;
+            _hitDelay = inheritedState.HitDelay;
+        }
         _lastSearchTick = host.TickCount;
-        _lastWalkTick = host.TickCount;
+        _lastRunTick = host.TickCount;
     }
 
     public CustomMonsterRuntimeConfig Config { get; }
@@ -245,12 +301,14 @@ public sealed class CustomMonster
     public int MaxHp { get; set; }
     public int Mp { get; set; }
     public int MaxMp { get; set; }
-    public int HitPoint { get; set; } = 100;
-    public int NextHitMilliseconds { get; set; } = 50;
+    public int HitPoint { get => _hitPoint; set => _hitPoint = unchecked((ushort)value); }
+    public int NextHitMilliseconds { get; set; } = 2000;
     public int ViewRange { get; set; }
-    public int Direction { get; set; }
-    public int Race => Config.Race;
-    public int ImageType { get; set; }
+    public int LightRange { get; }
+    public int Direction { get => _direction; set => _direction = unchecked((byte)value); }
+    public int Race => unchecked((byte)Config.Race);
+    public int ImageType { get => _imageType; set => _imageType = unchecked((byte)value); }
+    public uint LastRunTick => _lastRunTick;
     public MonsterPosition ProtectPoint { get; }
     public ICustomMonsterTarget? Master { get; set; }
     public ICustomMonsterTarget? Target { get; private set; }
@@ -274,23 +332,37 @@ public sealed class CustomMonster
             MonsterPowerKind.Taoist => (ScMin, ScMax),
             _ => (DcMin, DcMax)
         };
-        var span = Math.Max(maximum - minimum, 1);
-        return unchecked(minimum + _host.NextRandom(span));
+        // TBaseObject.GetAttackPower uses Random(nPower + 1), then clamps the
+        // Int64 sum first to zero and then to High(Integer).
+        var span = Math.Max(unchecked(maximum - minimum), 1);
+        var offset = _host.NextRandom(unchecked(span + 1));
+        var value = (long)minimum + offset;
+        if (value < 0)
+            return 0;
+        if (value > int.MaxValue)
+            return int.MaxValue;
+        return (int)value;
     }
 
-    private bool ValidAttackIndex => _attackIndex >= 0 && _attackIndex < Config.Attacks.Count;
+    private int ConfiguredAttackCount => Math.Min(Config.Attacks.Count, AttackConfigurationCount);
+    private bool ValidAttackIndex => _attackIndex >= 0 && _attackIndex < ConfiguredAttackCount;
+    private MonsterAttackRuntimeConfig FallbackAttack =>
+        Config.Attacks.Count > AttackConfigurationCount - 1
+            ? Config.Attacks[AttackConfigurationCount - 1]
+            : DefaultFallbackAttack;
 
     public void SetTarget(ICustomMonsterTarget? target) => Target = target;
 
     /// <summary>Wake this monster and, for stone mode, nearby stone-mode custom monsters.</summary>
     public void DigUp()
     {
-        FixedHideMode = false;
-        StoneMode = false;
+        if (Config.Type == MonsterSpecialType.DigUp && FixedHideMode)
+            FixedHideMode = false;
         _host.SendReferenceMessage(this, CustomMonsterMessages.DigUp, Direction, X, Y, string.Empty);
-        var now = _host.TickCount;
-        _lastWalkTick = unchecked(now + 800);
-        _lastHitTick = unchecked(now + 800);
+        if (Config.Type == MonsterSpecialType.Stone && StoneMode)
+            StoneMode = false;
+        _lastRunTick = unchecked(_host.TickCount + 800);
+        _lastHitTick = unchecked(_host.TickCount + 800);
     }
 
     public void DigUpNearby()
@@ -313,36 +385,57 @@ public sealed class CustomMonster
         if (Race == 159)
             return;
 
-        if (Race == 154) // Mission mobs are nonattacking, detached from masters, and disappear at the endpoint.
+        var aiHost = _host as ICustomMonsterAiHost;
+        var canRun = !IsDead && !IsGhost && (aiHost is null || aiHost.CanMove(this));
+        if (canRun)
         {
-            Target = null;
-            Master = null;
-            _host.RunMissionMonster(this);
-            return;
-        }
-
-        if (IsDead || IsGhost)
-            return;
-
-        if (StoneMode || FixedHideMode)
-        {
-            foreach (var candidate in _host.GetObjectsNear(X, Y, 2))
+            if (StoneMode || FixedHideMode)
             {
-                if (!candidate.IsDead && IsProperTarget(candidate) &&
-                    (!candidate.IsHidden || _host.HasCoolEye(this)))
+                foreach (var candidate in _host.GetObjectsNear(X, Y, 2))
                 {
-                    DigUpNearby();
-                    break;
+                    if (!candidate.IsDead && IsProperTarget(candidate) &&
+                        (!candidate.IsHidden || _host.HasCoolEye(this)))
+                    {
+                        DigUpNearby();
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                // TBaseObject initializes m_boAnimal to False; only an adapter can expose
+                // the game-specific flag when it has been changed elsewhere.
+                var isAnimal = aiHost is not null && aiHost.IsAnimal(this);
+                // Delphi explicitly lets mission monsters (race 154) run this search block
+                // even though animal monsters normally skip it.
+                if (!isAnimal || Race == 154)
+                {
+                    if (Elapsed(_lastSearchTick, _host.TickCount) > 8_000 ||
+                        (Elapsed(_lastSearchTick, _host.TickCount) > 1_000 && Target is null))
+                    {
+                        var slaveRelaxed = Master is not null && aiHost is not null &&
+                                           aiHost.IsSlaveRelaxed(Master);
+                        if (!slaveRelaxed)
+                        {
+                            _host.SearchTarget(this);
+                            _lastSearchTick = _host.TickCount;
+                        }
+                    }
                 }
             }
         }
-        else if (Target is null && elapsed(_host.TickCount, _lastSearchTick) > 1_000)
+
+        if (Race == 154)
         {
-            _lastSearchTick = _host.TickCount;
-            _host.SearchTarget(this);
+            Target = null;
+            Master = null;
+            if (!IsDead && !IsGhost && !FixedHideMode && !StoneMode &&
+                (aiHost is null || aiHost.CanMove(this)))
+                _host.RunMissionMonster(this);
+            return;
         }
 
-        if (Target is not null)
+        if (canRun && Target is not null)
             AttackTarget();
         _host.RunBase(this);
     }
@@ -364,78 +457,98 @@ public sealed class CustomMonster
         if (HolySeizeMode)
             return false;
 
-        for (var index = 0; index < Config.Attacks.Count; index++)
+        for (var index = 0; index < ConfiguredAttackCount; index++)
         {
             var attack = Config.Attacks[index];
-            if (!attack.Enabled || !attack.IsAttackOperation || elapsed(_host.TickCount, _lastHitTick) < (uint)Math.Max(0, NextHitMilliseconds) ||
-                Hp >= MaxHp / 100.0 * attack.HpPercent || attack.Rate <= 0 || _host.NextRandom(100) > attack.Rate)
+            var hpThreshold = (decimal)Unsigned32(MaxHp) / 100m * attack.HpPercent;
+            if (!attack.Enabled ||
+                (long)TickDiff(_lastHitTick, _host.TickCount) < NextHitMilliseconds ||
+                Unsigned32(Hp) >= hpThreshold ||
+                attack.Rate <= 0 ||
+                _host.NextRandom(100) > attack.Rate)
                 continue;
 
-            if (attack.OperationMode == CustomMonsterOperationMode.Protect)
+            var direction = DirectionTo(X, Y, primary.X, primary.Y);
+            if (attack.OperationMode != CustomMonsterOperationMode.Attack)
             {
                 if (_host is not ICustomMonsterProtectionHost protectionHost)
                     return false;
-                if (TryProtect(protectionHost, attack.Protection))
+                if (TryProtect(protectionHost, attack.Protection, index + 1, direction))
                     return true;
-                continue;
-            }
-
-            var direction = DirectionTo(X, Y, primary.X, primary.Y);
-            var nearRange = Math.Max(attack.NearRange, Config.MinimumAttackRange);
-            var inRange = attack.Mode == MonsterAttackMode.Near
-                ? Math.Abs(X - primary.X) <= nearRange && Math.Abs(Y - primary.Y) <= nearRange
-                : Math.Abs(X - primary.X) <= Math.Max(nearRange, _host.MagicAttackRange) && Math.Abs(Y - primary.Y) <= Math.Max(nearRange, _host.MagicAttackRange);
-            if (!inRange)
-            {
-                MoveToward(primary, attack);
                 continue;
             }
 
             var adjacentCount = _host.CountProperTargetsNear(this, primary.X, primary.Y, 1);
             if (adjacentCount <= attack.TargetCount)
-                continue; // Delphi uses strict > here.
+                continue; // Delphi's strict count gate is inside the attack-only branch.
+
+            if (Config.MoveMode == MonsterMoveMode.Protect &&
+                !WithinSquare(primary.X, primary.Y, ProtectPoint.X, ProtectPoint.Y, Config.ProtectRange) &&
+                X != ProtectPoint.X && Y != ProtectPoint.Y)
+            {
+                DeleteCurrentTarget();
+                if (_host is ICustomMonsterSpaceMoveHost spaceMoveHost)
+                    spaceMoveHost.SpaceMove(this, ProtectPoint.X, ProtectPoint.Y);
+                else
+                    SetTargetPosition(ProtectPoint.X, ProtectPoint.Y);
+                return false;
+            }
+
+            var nearRange = Math.Max(attack.NearRange, Config.MinimumAttackRange);
+            var farRange = Math.Max(nearRange, _host.MagicAttackRange);
+            var inRange =
+                (attack.Mode == MonsterAttackMode.Near &&
+                 WithinSquare(X, Y, primary.X, primary.Y, nearRange)) ||
+                (attack.Mode == MonsterAttackMode.Far &&
+                 WithinSquare(X, Y, primary.X, primary.Y, farRange));
+            if (!inRange)
+            {
+                MoveToward(primary, attack, deleteTargetWhenOtherMap: false);
+                return false;
+            }
 
             _attackIndex = index;
             Direction = direction;
-            var power = GetAttackPower();
+            var basePower = GetAttackPower();
             if (attack.PowerRate >= 0)
-                power = (int)Math.Round(power / 100.0 * attack.PowerRate, MidpointRounding.ToEven);
+                basePower = RoundScaled(basePower, attack.PowerRate, 100);
 
-            var targets = SelectTargets(primary, attack, direction);
-            if (attack.PowerIncreasePerTarget > 0 && targets.Count > 2)
-                power = unchecked(power + (targets.Count - 1) * attack.PowerIncreasePerTarget);
             var healthChanged = false;
-            foreach (var target in targets)
-                healthChanged |= SingleAttack(target, attack, power, primary);
+            var secondaryTargets = new List<ICustomMonsterTarget>();
+            healthChanged |= ExecuteShapeAttack(primary, attack, direction, basePower, secondaryTargets);
 
-            if (attack.AdditionalEffects.Count > 11 && Roll(attack.AdditionalEffects[11].Rate, attack.AdditionalEffects[11].Enabled))
-                _host.Imprison(primary, targets, attack.AdditionalEffects[11].Duration * 1000, attack.ImprisonRange);
+            var imprison = Effect(attack, 11);
+            // ImprisonRange itself rejects an already-imprisoned target after the roll;
+            // IsImprisoned on the attacker only gates TeleportRush below.
+            if (Roll(imprison, out var imprisonSeconds))
+                _host.Imprison(primary, secondaryTargets, EffectMilliseconds(imprisonSeconds), attack.ImprisonRange);
 
+            _host.SendAttackAnimation(this, index + 1, direction);
             if (attack.TeleportRush && !IsImprisoned)
                 _host.TryTeleportRush(this, primary, attack.TeleportDistance);
             var push = Effect(attack, 4);
-            if (Roll(push.Rate, push.Enabled))
-                _host.PushTargets(this, targets, push.Duration, attack.CanPushHigherLevel);
+            if (Roll(push, out var pushRange))
+                _host.PushTargets(this, secondaryTargets, pushRange, attack.CanPushHigherLevel);
 
-            _host.SendAttackAnimation(this, index + 1, direction);
             if (attack.MoveTarget && _host.NextRandom(100) < attack.MoveTargetRate &&
-                (primary.Level < Level || attack.MoveHigherLevelTarget))
+                (Unsigned32(primary.Level) < Unsigned32(Level) || attack.MoveHigherLevelTarget))
             {
                 var front = Step(X, Y, Direction, 1);
                 _host.MoveTarget(primary, front.X, front.Y);
             }
             if (healthChanged)
-                _host.SendReferenceMessage(this, CustomMonsterMessages.HealthChanged, 0, 0, 0, string.Empty);
+                _host.SendReferenceMessage(this, CustomMonsterMessages.HealthChanged, 2, 0, 0, string.Empty);
             _lastHitTick = _host.TickCount;
             return true;
         }
 
-        return TryBasicAttack(primary);
+        return TryBasicAttack(primary, FallbackAttack);
     }
 
-    private bool TryProtect(ICustomMonsterProtectionHost protectionHost, MonsterProtectionRuntimeConfig protection)
+    private bool TryProtect(ICustomMonsterProtectionHost protectionHost,
+        MonsterProtectionRuntimeConfig protection, int attackIndexOneBased, int direction)
     {
-        var friends = protectionHost.GetProperFriends(this, X, Y, ViewRange);
+        var friends = protectionHost.GetProperFriends(this, X, Y, unchecked((byte)Config.ViewRange));
         var selfTarget = protectionHost.SelfTarget(this);
         ICustomMonsterTarget protectedTarget;
         if ((protection.SelfRate > 0 && _host.NextRandom(100) <= protection.SelfRate) || friends.Count == 0)
@@ -449,15 +562,17 @@ public sealed class CustomMonster
             protectionHost.ApplyProtectionEffects(this, protectedTarget, friend, protection);
 
         _lastHitTick = _host.TickCount;
+        _host.SendAttackAnimation(this, attackIndexOneBased, direction);
         return true;
     }
 
-    private bool TryBasicAttack(ICustomMonsterTarget target)
+    private bool TryBasicAttack(ICustomMonsterTarget target, MonsterAttackRuntimeConfig fallbackAttack)
     {
         var range = Config.MinimumAttackRange;
-        if (Math.Abs(target.X - X) <= range && Math.Abs(target.Y - Y) <= range)
+        if (WithinSquare(X, Y, target.X, target.Y, range))
         {
-            if (elapsed(_host.TickCount, _lastHitTick) > (uint)Math.Max(0, NextHitMilliseconds + _hitDelay))
+            var threshold = unchecked(NextHitMilliseconds + _hitDelay);
+            if ((long)TickDiff(_lastHitTick, _host.TickCount) > threshold)
             {
                 _attackIndex = -1;
                 _lastHitTick = _host.TickCount;
@@ -467,38 +582,53 @@ public sealed class CustomMonster
             }
             return true;
         }
-        MoveToward(target, null);
+        MoveToward(target, fallbackAttack, deleteTargetWhenOtherMap: true);
         return false;
     }
 
-    private void MoveToward(ICustomMonsterTarget target, MonsterAttackRuntimeConfig? attack)
+    private void MoveToward(ICustomMonsterTarget target, MonsterAttackRuntimeConfig attack,
+        bool deleteTargetWhenOtherMap)
     {
-        if (!_host.IsSameMap(target))
+        if (deleteTargetWhenOtherMap && !_host.IsSameMap(target))
         {
             Target = null;
             _host.DeleteTarget(this);
             return;
         }
-        var insideProtect = Math.Abs(target.X - ProtectPoint.X) <= Config.ProtectRange &&
-                            Math.Abs(target.Y - ProtectPoint.Y) <= Config.ProtectRange;
-        if (Config.MoveMode == MonsterMoveMode.Protect && !insideProtect)
-        {
-            _host.DeleteTarget(this);
-            SetTargetPosition(ProtectPoint.X, ProtectPoint.Y);
-            return;
-        }
 
-        var goal = target;
         var minRange = Math.Max(1, Config.MinimumAttackRange);
-        if (attack?.Mode == MonsterAttackMode.Near && minRange > 1)
+        if (Config.MoveMode == MonsterMoveMode.Normal)
         {
-            var awayDirection = DirectionTo(target.X, target.Y, X, Y);
-            goal = null!;
-            var pos = Step(target.X, target.Y, awayDirection, minRange);
-            SetTargetPosition(pos.X, pos.Y);
+            if (attack.Mode == MonsterAttackMode.Near && minRange > 1)
+            {
+                var forwardDirection = DirectionTo(X, Y, target.X, target.Y);
+                var step = unchecked((byte)minRange);
+                var pos = BackPosition(target, forwardDirection, step);
+                SetTargetPosition(pos.X, pos.Y);
+            }
+            else
+                SetTargetPosition(target.X, target.Y);
         }
-        else
-            SetTargetPosition(goal.X, goal.Y);
+        else if (Config.MoveMode == MonsterMoveMode.Protect)
+        {
+            if (WithinSquare(ProtectPoint.X, ProtectPoint.Y, target.X, target.Y, Config.ProtectRange))
+            {
+                if (attack.Mode == MonsterAttackMode.Near && minRange > 1)
+                {
+                    var forwardDirection = DirectionTo(X, Y, target.X, target.Y);
+                    var step = unchecked((byte)minRange);
+                    var pos = BackPosition(target, forwardDirection, step);
+                    SetTargetPosition(pos.X, pos.Y);
+                }
+                else
+                    SetTargetPosition(target.X, target.Y);
+            }
+            else
+            {
+                DeleteCurrentTarget();
+                SetTargetPosition(ProtectPoint.X, ProtectPoint.Y);
+            }
+        }
     }
 
     private void SetTargetPosition(int x, int y)
@@ -506,6 +636,12 @@ public sealed class CustomMonster
         _targetX = x;
         _targetY = y;
         _host.SetTargetPosition(this, x, y);
+    }
+
+    private void DeleteCurrentTarget()
+    {
+        Target = null;
+        _host.DeleteTarget(this);
     }
 
     public void Wondering()
@@ -519,8 +655,7 @@ public sealed class CustomMonster
         if (Config.MoveMode == MonsterMoveMode.Normal)
             _host.DefaultRun(this);
         else if (Config.MoveMode == MonsterMoveMode.Protect &&
-                 Math.Abs(_targetX - ProtectPoint.X) <= Config.ProtectRange &&
-                 Math.Abs(_targetY - ProtectPoint.Y) <= Config.ProtectRange)
+                 WithinSquare(ProtectPoint.X, ProtectPoint.Y, _targetX, _targetY, Config.ProtectRange))
             _host.DefaultRun(this);
     }
 
@@ -532,81 +667,258 @@ public sealed class CustomMonster
             return false;
         if (Race == 155)
             return IsRace155ProperTarget(candidate.Race, candidate.ImageType);
-        if (candidate.IsDead || candidate.IsGhost)
+        if (!_host.IsBaseProperTarget(this, candidate))
             return false;
-        if (Master is not null && ! _host.SlaveMayAttack(this, candidate))
-            return false;
-        return _host.IsBaseProperTarget(this, candidate);
+        if (Master is not null)
+        {
+            var masterRace = NarrowRace(Master.Race);
+            var targetRace = NarrowRace(candidate.Race);
+            if (Race >= 50 &&
+                (masterRace == 0 || masterRace == 1) && (targetRace == 0 || targetRace == 1) &&
+                !_host.SlaveMayAttack(this, candidate))
+                return false;
+        }
+        return true;
     }
 
     /// <summary>
     /// The Delphi race-155 override only checks the target race/image pair. Death and ghost
     /// filtering is performed by the caller paths, not by TCustomMonster.IsProperTarget itself.
     /// </summary>
-    public static bool IsRace155ProperTarget(int race, int imageType) =>
-        race == 108 || (race == 154 && imageType == 156);
-
-    private List<ICustomMonsterTarget> SelectTargets(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack, int direction)
+    public static bool IsRace155ProperTarget(int race, int imageType)
     {
-        IEnumerable<ICustomMonsterTarget> candidates;
-        var range = Math.Max(0, attack.GroupRange);
+        var narrowedRace = unchecked((byte)race);
+        var narrowedImageType = unchecked((byte)imageType);
+        return narrowedRace == 108 || (narrowedRace == 154 && narrowedImageType == 156);
+    }
+
+    private bool ExecuteShapeAttack(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack,
+        int direction, int basePower, List<ICustomMonsterTarget> secondaryTargets)
+    {
         switch (attack.Shape)
         {
             case MonsterTargetShape.Single:
-                candidates = new[] { primary };
-                break;
-            case MonsterTargetShape.Group:
-                var cx = attack.Mode == MonsterAttackMode.Near && !attack.GroupAroundPrimaryTarget ? X : primary.X;
-                var cy = attack.Mode == MonsterAttackMode.Near && !attack.GroupAroundPrimaryTarget ? Y : primary.Y;
-                candidates = _host.GetObjectsNear(cx, cy, range);
-                break;
-            case MonsterTargetShape.Line:
-                var origin = attack.TeleportRush ? new MonsterPosition(X, Y) : new(primary.X, primary.Y);
-                candidates = Enumerable.Range(1, Math.Max(0, range - 1))
-                    .Select(step => TryStep(origin, direction, step))
-                    .Where(point => point.HasValue)
-                    .Select(point => _host.GetObjectAt(point!.Value.X, point.Value.Y))
-                    .Where(target => target is not null)!;
-                if (!attack.TeleportRush)
-                    candidates = new[] { primary }.Concat(candidates);
-                break;
-            case MonsterTargetShape.SwordWide:
-                var directions = new[] { direction }.Concat(_host.WideAttackOffsets.Take(3).Select(offset => (direction + offset + 8) % 8));
-                candidates = directions.SelectMany(dir => Enumerable.Range(1, range).Select(step => TryStep(new(X, Y), dir, step)))
-                    .Where(point => point.HasValue).Select(point => _host.GetObjectAt(point!.Value.X, point.Value.Y))
-                    .Where(target => target is not null)!;
-                break;
-            case MonsterTargetShape.Direction8:
-                candidates = Enumerable.Range(0, 8).SelectMany(dir => Enumerable.Range(1, range)
-                    .Select(step => TryStep(new(X, Y), dir, step))).Where(point => point.HasValue)
-                    .Select(point => _host.GetObjectAt(point!.Value.X, point.Value.Y)).Where(target => target is not null)!;
-                break;
-            case MonsterTargetShape.Direction16:
-                candidates = Direction16Positions(range).Select(point => _host.GetObjectAt(point.X, point.Y)).Where(target => target is not null)!;
-                break;
-            default:
-                candidates = Array.Empty<ICustomMonsterTarget>();
-                break;
-        }
+                return SingleAttack(primary, attack, basePower, out _);
 
-        var unique = new HashSet<ICustomMonsterTarget>(ReferenceEqualityComparer.Instance);
-        return candidates.OfType<ICustomMonsterTarget>().Where(t => unique.Add(t) && IsProperTarget(t) &&
-            !(_host.DoNotAttackOfflinePlayers && t.IsPlayer && t.IsOffline)).ToList();
+            case MonsterTargetShape.Group:
+                return ExecuteGroupAttack(primary, attack, basePower, secondaryTargets);
+
+            case MonsterTargetShape.Line:
+                return ExecuteLineAttack(primary, attack, direction, basePower, secondaryTargets);
+
+            case MonsterTargetShape.SwordWide:
+                return ExecuteSwordWideAttack(primary, attack, direction, basePower, secondaryTargets);
+
+            case MonsterTargetShape.Direction8:
+                return ExecuteDirection8Attack(primary, attack, basePower, secondaryTargets);
+
+            case MonsterTargetShape.Direction16:
+                return ExecuteDirection16Attack(primary, attack, basePower, secondaryTargets);
+
+            default:
+                return false;
+        }
     }
 
-    private IEnumerable<MonsterPosition> Direction16Positions(int range)
+    private bool ExecuteGroupAttack(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack,
+        int basePower, List<ICustomMonsterTarget> secondaryTargets)
+    {
+        if (attack.GroupRange < 0)
+            return false;
+        var cx = attack.Mode == MonsterAttackMode.Near && !attack.GroupAroundPrimaryTarget ? X : primary.X;
+        var cy = attack.Mode == MonsterAttackMode.Near && !attack.GroupAroundPrimaryTarget ? Y : primary.Y;
+        var near = _host.GetObjectsNear(cx, cy, attack.GroupRange);
+        var targetCount = 0;
+        foreach (var candidate in near)
+        {
+            if (IsEligibleAttackTarget(candidate, requireAlive: true))
+                targetCount++;
+        }
+        var power = BoostPower(basePower, targetCount, attack);
+        var changed = false;
+        foreach (var candidate in near)
+        {
+            if (IsEligibleAttackTarget(candidate, requireAlive: true))
+                changed |= AttackCandidate(candidate!, primary, attack, power, secondaryTargets);
+        }
+        return changed;
+    }
+
+    private bool ExecuteLineAttack(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack,
+        int direction, int basePower, List<ICustomMonsterTarget> secondaryTargets)
+    {
+        var changed = false;
+        MonsterPosition origin;
+        if (attack.TeleportRush)
+        {
+            origin = new(X, Y);
+        }
+        else
+        {
+            changed |= SingleAttack(primary, attack, basePower, out _);
+            origin = new(primary.X, primary.Y);
+        }
+
+        var targetCount = 0;
+        for (var step = 1; step < attack.GroupRange; step++)
+        {
+            var candidate = ObjectAlongRay(origin, direction, step);
+            if (IsEligibleAttackTarget(candidate, requireAlive: true))
+                targetCount++;
+        }
+        var power = BoostPower(basePower, targetCount, attack);
+        for (var step = 1; step < attack.GroupRange; step++)
+        {
+            var candidate = ObjectAlongRay(origin, direction, step);
+            if (IsEligibleAttackTarget(candidate, requireAlive: true))
+                changed |= AttackCandidate(candidate!, primary, attack, power, secondaryTargets);
+        }
+        return changed;
+    }
+
+    private bool ExecuteSwordWideAttack(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack,
+        int direction, int basePower, List<ICustomMonsterTarget> secondaryTargets)
+    {
+        var targetCount = CountRayTargets(direction, attack.GroupRange);
+        for (var offsetIndex = 0; offsetIndex < 3; offsetIndex++)
+            targetCount += CountRayTargets(DirectionWithOffset(direction, WideAttackOffset(offsetIndex)), attack.GroupRange);
+
+        var power = BoostPower(basePower, targetCount, attack);
+        var changed = AttackRayTargets(primary, attack, direction, attack.GroupRange, power, secondaryTargets);
+        for (var offsetIndex = 0; offsetIndex < 3; offsetIndex++)
+        {
+            changed |= AttackRayTargets(primary, attack,
+                DirectionWithOffset(direction, WideAttackOffset(offsetIndex)), attack.GroupRange, power, secondaryTargets);
+        }
+        return changed;
+    }
+
+    private bool ExecuteDirection8Attack(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack,
+        int basePower, List<ICustomMonsterTarget> secondaryTargets)
+    {
+        var targetCount = 0;
+        for (var currentDirection = 0; currentDirection < 8; currentDirection++)
+            targetCount += CountRayTargets(currentDirection, attack.GroupRange, requireAlive: false);
+
+        var power = BoostPower(basePower, targetCount, attack);
+        var changed = false;
+        for (var currentDirection = 0; currentDirection < 8; currentDirection++)
+        {
+            foreach (var step in PositiveSteps(attack.GroupRange))
+            {
+                var point = TryStep(new MonsterPosition(X, Y), currentDirection, step);
+                if (point is null)
+                    continue;
+                var candidate = _host.GetObjectAt(point.Value.X, point.Value.Y);
+                if (IsEligibleAttackTarget(candidate, requireAlive: false))
+                    changed |= AttackCandidate(candidate!, primary, attack, power, secondaryTargets);
+            }
+        }
+        return changed;
+    }
+
+    private bool ExecuteDirection16Attack(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack,
+        int basePower, List<ICustomMonsterTarget> secondaryTargets)
+    {
+        var targets = new List<ICustomMonsterTarget>();
+        var seen = new HashSet<ICustomMonsterTarget>(ReferenceEqualityComparer.Instance);
+        for (var currentDirection = 0; currentDirection < 8; currentDirection++)
+        {
+            foreach (var step in PositiveSteps(attack.GroupRange))
+            {
+                var point = TryStep(new MonsterPosition(X, Y), currentDirection, step);
+                if (point is null)
+                    continue;
+                var candidate = _host.GetObjectAt(point.Value.X, point.Value.Y);
+                if (!IsEligibleAttackTarget(candidate, requireAlive: false))
+                    continue;
+                targets.Add(candidate!);
+                seen.Add(candidate!);
+            }
+        }
+        foreach (var point in Direction16ExtendedPositions(attack.GroupRange))
+        {
+            var candidate = _host.GetObjectAt(point.X, point.Y);
+            if (candidate is null || !IsProperTarget(candidate) || seen.Contains(candidate))
+                continue;
+            if (_host.DoNotAttackOfflinePlayers && candidate.IsPlayer && candidate.IsOffline)
+                continue;
+            targets.Add(candidate);
+            seen.Add(candidate);
+        }
+
+        var power = BoostPower(basePower, targets.Count, attack);
+        var changed = false;
+        foreach (var target in targets)
+            changed |= AttackCandidate(target, primary, attack, power, secondaryTargets);
+        return changed;
+    }
+
+    private int CountRayTargets(int direction, int range, bool requireAlive = true)
+    {
+        var count = 0;
+        foreach (var step in PositiveSteps(range))
+        {
+            var candidate = ObjectAlongRay(new MonsterPosition(X, Y), direction, step);
+            if (IsEligibleAttackTarget(candidate, requireAlive))
+                count++;
+        }
+        return count;
+    }
+
+    private bool AttackRayTargets(ICustomMonsterTarget primary, MonsterAttackRuntimeConfig attack, int direction,
+        int range, int power, List<ICustomMonsterTarget> secondaryTargets)
+    {
+        var changed = false;
+        foreach (var step in PositiveSteps(range))
+        {
+            var candidate = ObjectAlongRay(new MonsterPosition(X, Y), direction, step);
+            if (IsEligibleAttackTarget(candidate, requireAlive: true))
+                changed |= AttackCandidate(candidate!, primary, attack, power, secondaryTargets);
+        }
+        return changed;
+    }
+
+    private ICustomMonsterTarget? ObjectAlongRay(MonsterPosition origin, int direction, int step)
+    {
+        var point = TryStep(origin, direction, step);
+        return point is null ? null : _host.GetObjectAt(point.Value.X, point.Value.Y);
+    }
+
+    private static int BoostPower(int basePower, int targetCount, MonsterAttackRuntimeConfig attack) =>
+        attack.PowerIncreasePerTarget > 0 && targetCount > 2
+            ? unchecked(basePower + unchecked((targetCount - 1) * attack.PowerIncreasePerTarget))
+            : basePower;
+
+    private bool AttackCandidate(ICustomMonsterTarget candidate, ICustomMonsterTarget primary,
+        MonsterAttackRuntimeConfig attack, int power, List<ICustomMonsterTarget> secondaryTargets)
+    {
+        var changed = SingleAttack(candidate, attack, power, out var accepted);
+        if (accepted && !ReferenceEquals(candidate, primary))
+            secondaryTargets.Add(candidate);
+        return changed;
+    }
+
+    private bool IsEligibleAttackTarget(ICustomMonsterTarget? candidate, bool requireAlive)
+    {
+        if (candidate is null)
+            return false;
+        if (requireAlive && (candidate.IsDead || candidate.IsGhost))
+            return false;
+        if (!IsProperTarget(candidate))
+            return false;
+        return !(_host.DoNotAttackOfflinePlayers && candidate.IsPlayer && candidate.IsOffline);
+    }
+
+    private IEnumerable<MonsterPosition> Direction16ExtendedPositions(int range)
     {
         for (var direction = 0; direction < 8; direction++)
-            for (var step = 1; step <= range; step++)
-                if (_host.TryGetPosition(X, Y, direction, step, out var point))
-                    yield return point;
-        for (var direction = 0; direction < 8; direction++)
         {
-            var angle = (direction * 2 + 1) * 22.5 * Math.PI / 180.0;
-            for (var step = 1; step <= range; step++)
+            var angle = (direction * 2 + 1) * 22.5 / 180.0 * Math.PI;
+            foreach (var step in PositiveSteps(range))
             {
-                var x = X + (int)Math.Truncate(step * Math.Cos(angle));
-                var y = Y + (int)Math.Truncate(step * Math.Sin(angle));
+                var x = unchecked(X + (int)Math.Truncate(step * Math.Cos(angle)));
+                var y = unchecked(Y + (int)Math.Truncate(step * Math.Sin(angle)));
                 yield return new(x, y);
             }
         }
@@ -615,19 +927,28 @@ public sealed class CustomMonster
     private MonsterPosition? TryStep(MonsterPosition from, int direction, int distance) =>
         _host.TryGetPosition(from.X, from.Y, direction, distance, out var point) ? point : null;
 
-    private bool SingleAttack(ICustomMonsterTarget target, MonsterAttackRuntimeConfig attack, int basePower, ICustomMonsterTarget primary)
+    private bool SingleAttack(ICustomMonsterTarget target, MonsterAttackRuntimeConfig attack, int basePower,
+        out bool accepted)
     {
-        if (!IsProperTarget(target))
-            return false;
-        if (Master is not null && (target.IsPlayer || target.IsHero) && !_host.SlaveMayAttack(this, target))
-            return false;
+        accepted = false;
+        var targetRace = NarrowRace(target.Race);
+        if (Master is not null)
+        {
+            var masterRace = NarrowRace(Master.Race);
+            if ((masterRace == 0 || masterRace == 1) && (targetRace == 0 || targetRace == 1) &&
+                !_host.SlaveMayAttack(this, target))
+                return false;
+        }
+        accepted = true;
 
         var physical = attack.PowerKind == MonsterPowerKind.Physical;
         var canCloseDefense = _host.CanCloseDefense(this);
         var shieldMode = physical ? (canCloseDefense || attack.IgnoreDefense ? 4 : 0) : (canCloseDefense ? 1 : 0);
         var damage = physical
             ? target.CalculateHitDamage(this, basePower, attack.IgnoreDefense, shieldMode)
-            : target.CalculateMagicDamage(this, basePower, attack.IgnoreDefense, shieldMode);
+            // ObjCustomMon.pas:194-207 keeps GetMagStruckDamage's normal defense
+            // path even when AttackIgnoreDefence is enabled.
+            : target.CalculateMagicDamage(this, basePower, false, shieldMode);
         damage = target.ApplyAbilityPower(physical ? 2 : 3, damage);
         if (damage > 0)
             damage = _host.ApplyAttackerElementBonus(this, damage);
@@ -638,42 +959,73 @@ public sealed class CustomMonster
             return false;
         }
 
-        // Additional 5/6 are life and mana leech. Delphi Round uses bankers' rounding.
+        // Additional 5/6 are life and mana leech. Delphi Round uses bankers' rounding
+        // and the HP/MP ability fields are LongWord values.
         var changed = false;
-        if (RollEffect(attack, 5, out var hpRate))
+        if (RollEffect(attack, 5, out var hpPercent))
         {
-            var amount = (int)Math.Round(damage / 100.0 * hpRate, MidpointRounding.ToEven);
-            if (amount > 0) { Hp = Math.Min(MaxHp, Hp + amount); changed = true; }
+            var amount = RoundScaled(damage, hpPercent, 100);
+            if (amount > 0)
+            {
+                var value = (long)Unsigned32(Hp) + amount;
+                var maxHp = Unsigned32(MaxHp);
+                Hp = unchecked((int)(value <= maxHp ? (uint)value : maxHp));
+                changed = true;
+            }
         }
-        if (RollEffect(attack, 6, out var mpRate))
+        if (RollEffect(attack, 6, out var mpPercent))
         {
-            var amount = Math.Min(target.Mp, (int)Math.Round(damage / 100.0 * mpRate, MidpointRounding.ToEven));
-            if (amount > 0) { Mp = Math.Min(MaxMp, Mp + amount); target.Mp = Math.Max(0, target.Mp - amount); target.HealthSpellChanged(Math.Max(0, attack.DelayMilliseconds - 100)); changed = true; }
+            var rounded = RoundScaled(damage, mpPercent, 100);
+            var targetMp = Unsigned32(target.Mp);
+            var amount = rounded > 0 && targetMp < (uint)rounded
+                ? unchecked((int)targetMp)
+                : rounded;
+            if (amount > 0)
+            {
+                var value = (long)Unsigned32(Mp) + amount;
+                var maxMp = Unsigned32(MaxMp);
+                Mp = unchecked((int)(value <= maxMp ? (uint)value : maxMp));
+                target.Mp = unchecked((int)(targetMp - (uint)amount));
+                target.HealthSpellChanged(Math.Max(0, unchecked(attack.DelayMilliseconds - 100)));
+                changed = true;
+            }
         }
 
         damage = _host.ApplyNextDamageModifier(this, damage);
-        damage = target.AbsorbConfiguredDamage(Name, damage);
-        if (target.DamageAbsorbPoints > 0 && damage > 0 && target.DamageAbsorbRate > 0 &&
-            _host.NextRandom(100) < target.DamageAbsorbProbability)
+        // Only the smart-object races receive configured and point-based damage absorption.
+        if (targetRace is 0 or 1 or 150)
         {
-            var absorbed = Math.Min(target.DamageAbsorbPoints,
-                (int)Math.Round(target.DamageAbsorbRate / 1000.0 * damage, MidpointRounding.ToEven));
-            target.DamageAbsorbPoints -= absorbed;
-            damage = Math.Max(0, damage - absorbed);
+            damage = target.AbsorbConfiguredDamage(Name, damage);
+            if (target.DamageAbsorbPoints > 0 && damage > 0 && target.DamageAbsorbRate > 0 &&
+                _host.NextRandom(100) < target.DamageAbsorbProbability)
+            {
+                var absorbed = Math.Min(target.DamageAbsorbPoints,
+                    RoundScaled(damage, target.DamageAbsorbRate, 1000));
+                target.DamageAbsorbPoints = unchecked(target.DamageAbsorbPoints - absorbed);
+                damage = Math.Max(unchecked(damage - absorbed), 0);
+            }
         }
-        if (_host.NextRandom(target.SpeedPoint) >= HitPoint)
+
+        // TBaseObject stores both accuracy fields as Word values.
+        var speedPoint = unchecked((ushort)target.SpeedPoint);
+        var hitPoint = unchecked((ushort)HitPoint);
+        if (_host.NextRandom(speedPoint) >= hitPoint)
             damage = 0;
+
         if (damage > 0)
         {
             damage = target.CapDamage(damage);
             damage = target.ApplyDamage(damage, this, _attackIndex + 1);
         }
 
+        // Delphi still sends the delayed struck message and asks for rebound power
+        // even when absorption or the accuracy roll reduced nDamage to zero.
         var effect = physical ? (_attackIndex + 1).ToString() : $"MAG:{_attackIndex + 1}";
         target.SendDelayedDamage(this, damage, target.Hp, target.MaxHp, _attackIndex + 1, effect, attack.DelayMilliseconds);
         var rebound = target.GetDamageRebound(damage);
         if (rebound > 0)
             target.ApplyReboundDamage(rebound, this, _attackIndex + 1);
+
         ApplyAdditionalEffects(target, attack);
         return changed;
     }
@@ -682,52 +1034,152 @@ public sealed class CustomMonster
     {
         if (!target.UnPoison)
         {
-            if (Roll(Effect(attack, 0).Rate, Effect(attack, 0).Enabled)) target.ApplyStatus(MonsterStatus.GreenPoison, Effect(attack, 0).Duration * 1000);
-            if (Roll(Effect(attack, 1).Rate, Effect(attack, 1).Enabled)) target.ApplyStatus(MonsterStatus.RedPoison, Effect(attack, 1).Duration * 1000);
+            var green = Effect(attack, 0);
+            if (Roll(green, out var greenSeconds))
+                target.ApplyStatus(MonsterStatus.GreenPoison, EffectMilliseconds(greenSeconds), green.Value);
+            var red = Effect(attack, 1);
+            if (Roll(red, out var redSeconds))
+                target.ApplyStatus(MonsterStatus.RedPoison, EffectMilliseconds(redSeconds));
         }
-        if (!target.UnParalysis && Roll(Effect(attack, 2).Rate, Effect(attack, 2).Enabled)) target.ApplyStatus(MonsterStatus.Paralysis, Effect(attack, 2).Duration * 1000);
-        if (!target.UnFrozen && Roll(Effect(attack, 3).Rate, Effect(attack, 3).Enabled)) target.ApplyStatus(MonsterStatus.Frozen, Effect(attack, 3).Duration * 1000);
-        if (!target.UnWeb && Roll(Effect(attack, 7).Rate, Effect(attack, 7).Enabled)) target.ApplyStatus(MonsterStatus.Web, Effect(attack, 7).Duration * 1000);
-        if (Roll(Effect(attack, 8).Rate, Effect(attack, 8).Enabled)) target.ApplyStatus(MonsterStatus.ZeroArmor, Effect(attack, 8).Duration * 1000);
-        if (Roll(Effect(attack, 9).Rate, Effect(attack, 9).Enabled)) target.ApplyStatus(MonsterStatus.ZeroMagicArmor, Effect(attack, 9).Duration * 1000);
-        if ((!target.UnForeverFrozen || _host.NextRandom(100) >= target.ForeverFrozenResistance) &&
-            Roll(Effect(attack, 10).Rate, Effect(attack, 10).Enabled))
-            target.ApplyStatus(MonsterStatus.ForeverFrozen, Effect(attack, 10).Duration * 1000);
+        var paralysis = Effect(attack, 2);
+        if (!target.UnParalysis && Roll(paralysis, out var paralysisSeconds))
+            target.ApplyStatus(MonsterStatus.Paralysis, EffectMilliseconds(paralysisSeconds));
+        var frozen = Effect(attack, 3);
+        if (!target.UnFrozen && Roll(frozen, out var frozenSeconds))
+            target.ApplyStatus(MonsterStatus.Frozen, EffectMilliseconds(frozenSeconds));
+        var foreverFrozen = Effect(attack, 10);
+        if ((!target.UnForeverFrozen ||
+             unchecked((uint)_host.NextRandom(100)) >= Unsigned32(target.ForeverFrozenResistance)) &&
+            Roll(foreverFrozen, out var foreverSeconds))
+            target.ApplyStatus(MonsterStatus.ForeverFrozen, EffectMilliseconds(foreverSeconds));
+        var web = Effect(attack, 7);
+        if (!target.UnWeb && Roll(web, out var webSeconds))
+            target.ApplyStatus(MonsterStatus.Web, EffectMilliseconds(webSeconds));
+        var zeroArmor = Effect(attack, 8);
+        if (Roll(zeroArmor, out var zeroArmorSeconds))
+            target.ApplyStatus(MonsterStatus.ZeroArmor, EffectMilliseconds(zeroArmorSeconds));
+        var zeroMagicArmor = Effect(attack, 9);
+        if (Roll(zeroMagicArmor, out var zeroMagicArmorSeconds))
+            target.ApplyStatus(MonsterStatus.ZeroMagicArmor, EffectMilliseconds(zeroMagicArmorSeconds));
     }
 
     private MonsterAdditionalEffect Effect(MonsterAttackRuntimeConfig attack, int index) =>
-        index >= 0 && index < attack.AdditionalEffects.Count ? attack.AdditionalEffects[index] : new(false, 0, 0);
+        index >= 0 && index < attack.AdditionalEffects.Count ? attack.AdditionalEffects[index] : new MonsterAdditionalEffect();
 
-    private bool RollEffect(MonsterAttackRuntimeConfig attack, int index, out int rate)
+    private bool RollEffect(MonsterAttackRuntimeConfig attack, int index, out int percent)
     {
         var effect = Effect(attack, index);
-        rate = effect.Duration;
-        return Roll(effect.Rate, effect.Enabled);
+        return Roll(effect, out percent);
     }
 
-    private bool Roll(int rate, bool enabled) => enabled && rate > 0 && _host.NextRandom(rate) == 0;
+    private bool Roll(MonsterAdditionalEffect effect, out int durationSeconds)
+    {
+        durationSeconds = unchecked((ushort)effect.Duration);
+        var rate = unchecked((byte)effect.Rate);
+        return effect.Enabled && _host.NextRandom(rate) == 0 && durationSeconds > 0;
+    }
+
+    private static int EffectMilliseconds(int seconds) => seconds * 1_000;
+
+    private static int RoundScaled(int value, int multiplier, int denominator)
+    {
+        var rounded = Math.Round((decimal)value * multiplier / denominator, MidpointRounding.ToEven);
+        return unchecked((int)(long)rounded);
+    }
+
+    private static IEnumerable<int> PositiveSteps(int range)
+    {
+        if (range < 1)
+            yield break;
+        for (var step = 1; ; step++)
+        {
+            yield return step;
+            if (step == range)
+                yield break;
+        }
+    }
+
+    private int WideAttackOffset(int index)
+    {
+        var offsets = _host.WideAttackOffsets;
+        return offsets is not null && index < offsets.Count
+            ? offsets[index]
+            : DefaultWideAttackOffsets[index];
+    }
+
+    private static int DirectionWithOffset(int direction, int offset) =>
+        (unchecked((byte)direction) + unchecked((byte)offset)) % 8;
 
     private MonsterPosition Step(int x, int y, int direction, int distance) =>
         _host.TryGetPosition(x, y, direction, distance, out var position) ? position : new(x, y);
 
+    private MonsterPosition BackPosition(ICustomMonsterTarget target, int forwardDirection, int step)
+    {
+        if (step == 0)
+            return new(target.X, target.Y);
+        // TBaseObject.GetBackPosition has a cardinal-axis quirk for DR_RIGHT and
+        // DR_DOWN when Step is greater than one: it validates against Step but
+        // decrements the coordinate by only one.
+        if (forwardDirection == 2 && target.X >= step)
+            return new(unchecked(target.X - 1), target.Y);
+        if (forwardDirection == 4 && target.Y >= step)
+            return new(target.X, unchecked(target.Y - 1));
+        var backDirection = (forwardDirection + 4) % 8;
+        return Step(target.X, target.Y, backDirection, step);
+    }
+
     private static int DirectionTo(int x1, int y1, int x2, int y2)
     {
-        var dx = Math.Sign(x2 - x1);
-        var dy = Math.Sign(y2 - y1);
-        return (dx, dy) switch
+        int flagX;
+        if (x1 < x2)
+            flagX = 1;
+        else if (x1 == x2)
+            flagX = 0;
+        else
+            flagX = -1;
+
+        if (DelphiAbs(unchecked(y1 - y2)) > 2 &&
+            x1 >= unchecked(x2 - 1) && x1 <= unchecked(x2 + 1))
+            flagX = 0;
+
+        int flagY;
+        if (y1 < y2)
+            flagY = 1;
+        else if (y1 == y2)
+            flagY = 0;
+        else
+            flagY = -1;
+
+        if (DelphiAbs(unchecked(x1 - x2)) > 2 &&
+            y1 > unchecked(y2 - 1) && y1 <= unchecked(y2 + 1))
+            flagY = 0;
+
+        return (flagX, flagY) switch
         {
             (0, -1) => 0, (1, -1) => 1, (1, 0) => 2, (1, 1) => 3,
             (0, 1) => 4, (-1, 1) => 5, (-1, 0) => 6, (-1, -1) => 7,
-            _ => 0
+            _ => 4
         };
     }
 
-    private static uint elapsed(uint now, uint then) => unchecked(now - then);
+    private static bool WithinSquare(int x, int y, int targetX, int targetY, int range) =>
+        DelphiAbs(unchecked(targetX - x)) <= range && DelphiAbs(unchecked(targetY - y)) <= range;
+
+    private static int DelphiAbs(int value) => value < 0 ? unchecked(-value) : value;
+    private static int NarrowRace(int race) => unchecked((byte)race);
+    private static uint Unsigned32(int value) => unchecked((uint)value);
+
+    // ObjCustomMon.Run uses direct Cardinal subtraction for search timing.
+    private static uint Elapsed(uint start, uint end) => unchecked(end - start);
+
+    // M2Share.tick_diff omits the normal +1 in its wrap branch.
+    private static uint TickDiff(uint start, uint end) =>
+        end >= start ? end - start : unchecked(unchecked(uint.MaxValue - start) + end);
 }
 
 /// <summary>Small optional wrapper for an adapter that exposes nearby custom-monster instances.</summary>
 public static class CustomMonsterMessages
 {
-    public const int DigUp = 0x100;
-    public const int HealthChanged = 0x101;
+    public const int DigUp = 20099; // RM_DIGUP
+    public const int HealthChanged = 20065; // RM_HEALTHSPELLCHANGED
 }

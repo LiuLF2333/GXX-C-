@@ -1,0 +1,308 @@
+{
+  "generatedAtUtc": "2026-12-17T04:14:48.9727828Z",
+  "requestedTasks": [],
+  "taskCount": 50,
+  "allPassed": true,
+  "results": [
+    {
+      "task": "001",
+      "project": "validation/wave39/001/M2DataCommon.GetAllHumans.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.538
+    },
+    {
+      "task": "002",
+      "project": "validation/wave39/002/PowerBase64AnsiEncoding.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.372
+    },
+    {
+      "task": "003",
+      "project": "validation/wave39/003/NpcActionCmdFileEncoding.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.31
+    },
+    {
+      "task": "004",
+      "project": "validation/wave39/004/TxtEditorAcpParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.606
+    },
+    {
+      "task": "005",
+      "project": "validation/wave39/005/EHookLIBAnsiParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.334
+    },
+    {
+      "task": "006",
+      "project": "validation/wave39/006/SndaShopShortString.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.285
+    },
+    {
+      "task": "007",
+      "project": "validation/wave39/007/SqliteAuctionDB.Wave39.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.408
+    },
+    {
+      "task": "008",
+      "project": "validation/wave39/008/CastleFilePersistence.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.419
+    },
+    {
+      "task": "009",
+      "project": "validation/wave39/009/ClientPlugManagerWave39_009.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.707
+    },
+    {
+      "task": "010",
+      "project": "validation/wave39/010/DropLimitMapShortStringParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.338
+    },
+    {
+      "task": "011",
+      "project": "validation/wave39/011/DataEngnResponseBoundary.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 2.546
+    },
+    {
+      "task": "012",
+      "project": "validation/wave39/012/StringListHelperParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.288
+    },
+    {
+      "task": "013",
+      "project": "validation/wave39/013/AsyncCallsParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.735
+    },
+    {
+      "task": "014",
+      "project": "validation/wave39/014/DataManageOwnershipCleanup.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.563
+    },
+    {
+      "task": "015",
+      "project": "validation/wave39/015/EnvirParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.381
+    },
+    {
+      "task": "016",
+      "project": "validation/wave39/016/GrobalItemRecordsParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.382
+    },
+    {
+      "task": "017",
+      "project": "validation/wave39/017/HandleCommandsParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.681
+    },
+    {
+      "task": "018",
+      "project": "validation/wave39/018/HandleNpcCmds.Wave39_018.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.329
+    },
+    {
+      "task": "019",
+      "project": "validation/wave39/019/ItmUnitBoundaries.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.37
+    },
+    {
+      "task": "020",
+      "project": "validation/wave39/020/LocalDbPersistenceParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.745
+    },
+    {
+      "task": "021",
+      "project": "validation/wave39/021/M2LockerParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 10.627
+    },
+    {
+      "task": "022",
+      "project": "validation/wave39/022/M2ThreadsLifecycleAndTick.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.27
+    },
+    {
+      "task": "023",
+      "project": "validation/wave39/023/M2UserMagicParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.364
+    },
+    {
+      "task": "024",
+      "project": "validation/wave39/024/MagicParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.433
+    },
+    {
+      "task": "025",
+      "project": "validation/wave39/025/MySqlAuctionDBParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.615
+    },
+    {
+      "task": "026",
+      "project": "validation/wave39/026/MySqlAuctionResultMapperParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.477
+    },
+    {
+      "task": "027",
+      "project": "validation/wave39/027/MySqlM2DataDB.Persistence.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 2.2
+    },
+    {
+      "task": "028",
+      "project": "validation/wave39/028/MySqlStorageDatabase.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.548
+    },
+    {
+      "task": "029",
+      "project": "validation/wave39/029/MySqlStorageWave39_029.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.351
+    },
+    {
+      "task": "030",
+      "project": "validation/wave39/030/MySqlUserShopDB.Compatibility.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.398
+    },
+    {
+      "task": "031",
+      "project": "validation/wave39/031/NoticeManagerParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.453
+    },
+    {
+      "task": "032",
+      "project": "validation/wave39/032/NpcConditionParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.395
+    },
+    {
+      "task": "033",
+      "project": "validation/wave39/033/ObjAxeMonParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.344
+    },
+    {
+      "task": "034",
+      "project": "validation/wave39/034/ObjBaseWave39_034.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.349
+    },
+    {
+      "task": "035",
+      "project": "validation/wave39/035/ObjCustomMonParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.363
+    },
+    {
+      "task": "036",
+      "project": "validation/wave39/036/ObjHeroParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.471
+    },
+    {
+      "task": "037",
+      "project": "validation/wave39/037/ObjMonBaseParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.413
+    },
+    {
+      "task": "038",
+      "project": "validation/wave39/038/ObjMon2Parity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.35
+    },
+    {
+      "task": "039",
+      "project": "validation/wave39/039/ObjNpcLifecycleParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.446
+    },
+    {
+      "task": "040",
+      "project": "validation/wave39/040/BuildIntegrity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.434
+    },
+    {
+      "task": "041",
+      "project": "validation/wave39/041/ObjSmartMonParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.395
+    },
+    {
+      "task": "042",
+      "project": "validation/wave39/042/PathFindClientParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.383
+    },
+    {
+      "task": "043",
+      "project": "validation/wave39/043/PlayObjectCombatDelegationParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.363
+    },
+    {
+      "task": "044",
+      "project": "validation/wave39/044/PluginImplementParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.385
+    },
+    {
+      "task": "045",
+      "project": "validation/wave39/045/PluginManager.Wave39.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.435
+    },
+    {
+      "task": "046",
+      "project": "validation/wave39/046/RunSockLifecycleParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.33
+    },
+    {
+      "task": "047",
+      "project": "validation/wave39/047/SqliteM2DataDB.Parity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 2.68
+    },
+    {
+      "task": "048",
+      "project": "validation/wave39/048/SqliteStorageParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.448
+    },
+    {
+      "task": "049",
+      "project": "validation/wave39/049/SqliteUserShopDB.Wave39.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.463
+    },
+    {
+      "task": "050",
+      "project": "validation/wave39/050/UserCommandParity.Check.csproj",
+      "exitCode": 0,
+      "durationSeconds": 1.998
+    }
+  ]
+}

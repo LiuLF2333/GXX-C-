@@ -133,6 +133,7 @@ public sealed class TLegendMap : TPathMap
     private readonly LegendMap _legendCore;
     private readonly SearchState _searchState;
     private readonly object _operationGate = new();
+    private readonly object _pendingGate = new();
     private readonly object _cancellationGate = new();
     private readonly HashSet<CancellationTokenSource> _findCancellations = new();
     private bool _excludeMonster;
@@ -188,10 +189,11 @@ public sealed class TLegendMap : TPathMap
     /// <summary>Asynchronous counterpart of the Delphi auto-free TFindPathThread.</summary>
     public void Find(int startX, int startY, int stopX, int stopY, bool excludeMonster = false)
     {
-        lock (_operationGate)
+        // Delphi's Find creates an auto-free worker and returns immediately. Its
+        // Execute calls the four-argument FindPath overload, so PathSpace is 0.
+        lock (_pendingGate)
         {
-            SetLiveConfig();
-            _pendingFind = FindPathAsync(startX, startY, stopX, stopY, PathWidth, excludeMonster);
+            _pendingFind = FindPathAsync(startX, startY, stopX, stopY, 0, excludeMonster);
         }
     }
 
@@ -215,8 +217,8 @@ public sealed class TLegendMap : TPathMap
                     _excludeMonster = excludeMonster;
                     _searchState.Set(operationCancellation);
                     // Only the operation that currently owns the shared LegendMap may
-                    // stop it. Registering before taking _operationGate lets a canceled
-                    // queued request terminate a different request already searching.
+                    // stop it. Registering before taking _operationGate would let a
+                    // canceled queued request terminate another active search.
                     using var cancellationRegistration = operationCancellation.Token.Register(_legendCore.Stop);
                     try
                     {
@@ -292,7 +294,8 @@ public sealed class TLegendMap : TPathMap
         lock (_operationGate)
         {
             _legendCore.Stop();
-            _pendingFind = null;
+            lock (_pendingGate)
+                _pendingFind = null;
         }
     }
 

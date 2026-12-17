@@ -153,6 +153,17 @@ public abstract class TStorageDB
     protected abstract void DoRenameHumanName(string oldName, string newName);
     protected abstract void DoGetAllHumans(IList<string> names);
 
+    /// <summary>
+    /// Structured provider hook preserving StorageID. Existing subclasses keep their legacy
+    /// override; this default projects those names through UnknownStorageId. Providers with an
+    /// ID channel override this member and populate the caller-owned list in query order.
+    /// </summary>
+    protected virtual void DoGetAllHumans(IList<TStorageHuman> humans)
+    {
+        ArgumentNullException.ThrowIfNull(humans);
+        DoGetAllHumans(new LegacyHumanNames(humans));
+    }
+
     public void Init() => DoInit();
     public void Final() => DoFinal();
     public void LoadStorageItems(string humanName, IList<object> list, ref int storageId)
@@ -167,6 +178,79 @@ public abstract class TStorageDB
     public bool ClearStorageItem(int storageId, string humanName) => Owner.Execute(() => DoClearStorageItem(storageId, humanName), false, "TStorageDB:ClearStorageItem");
     public void RenameHumanName(string oldName, string newName) => Owner.Execute(() => DoRenameHumanName(oldName, newName), "TStorageDB:RenameHumanName");
     public void GetAllHumans(IList<string> names) => Owner.Execute(() => DoGetAllHumans(names), "TStorageDB:GetAllHumans");
+    /// <summary>
+    /// Structured overload preserving StorageID carried by Delphi TStringList.Objects.
+    /// Null lists are reported through the same TStorageDB:GetAllHumans wrapper as Delphi's
+    /// catch-all exception handler. Providers clear and populate the list in query order.
+    /// </summary>
+    public void GetAllHumans(IList<TStorageHuman> humans)
+    {
+        Owner.Execute(() =>
+        {
+            ArgumentNullException.ThrowIfNull(humans);
+            DoGetAllHumans(humans);
+        }, "TStorageDB:GetAllHumans");
+    }
+
+    /// <summary>
+    /// Adapts structured cells to the legacy string hook without buffering, so provider-driven
+    /// Clear/Add calls, partial writes, and ordering remain visible on the legacy path.
+    /// </summary>
+    private sealed class LegacyHumanNames : IList<string>
+    {
+        private readonly IList<TStorageHuman> humans;
+
+        internal LegacyHumanNames(IList<TStorageHuman> humans) => this.humans = humans;
+
+        public string this[int index]
+        {
+            get => humans[index].HumanName;
+            set
+            {
+                TStorageHuman current = humans[index];
+                humans[index] = new TStorageHuman(current.StorageId, value);
+            }
+        }
+
+        public int Count => humans.Count;
+        public bool IsReadOnly => humans.IsReadOnly;
+
+        public void Add(string item) => humans.Add(new TStorageHuman(TStorageHuman.UnknownStorageId, item));
+        public void Clear() => humans.Clear();
+        public bool Contains(string item) => IndexOf(item) >= 0;
+        public void CopyTo(string[] array, int arrayIndex)
+        {
+            ArgumentNullException.ThrowIfNull(array);
+            if (arrayIndex < 0 || arrayIndex > array.Length)
+                throw new ArgumentOutOfRangeException(nameof(arrayIndex));
+            if (array.Length - arrayIndex < humans.Count)
+                throw new ArgumentException("Destination array is not long enough.", nameof(array));
+            for (int i = 0; i < humans.Count; i++)
+                array[arrayIndex + i] = humans[i].HumanName;
+        }
+        public IEnumerator<string> GetEnumerator()
+        {
+            for (int i = 0; i < humans.Count; i++)
+                yield return humans[i].HumanName;
+        }
+        public int IndexOf(string item)
+        {
+            for (int i = 0; i < humans.Count; i++)
+                if (string.Equals(humans[i].HumanName, item, StringComparison.Ordinal))
+                    return i;
+            return -1;
+        }
+        public void Insert(int index, string item) => humans.Insert(index, new TStorageHuman(TStorageHuman.UnknownStorageId, item));
+        public bool Remove(string item)
+        {
+            int index = IndexOf(item);
+            if (index < 0) return false;
+            humans.RemoveAt(index);
+            return true;
+        }
+        public void RemoveAt(int index) => humans.RemoveAt(index);
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }
 
 public sealed class TUserShopList

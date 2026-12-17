@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/GrobalItemRecords.cs" Link="GrobalItemRecords.cs" />
+    <Compile Include="../../../staged/M2Engine/M2DataCommon.cs" Link="M2DataCommon.cs" />
+    <Compile Include="../../../staged/M2Engine/StorageDbProvider.cs" Link="StorageDbProvider.cs" />
+    <Compile Include="../../../staged/M2Engine/StorageDbProviderAdapter.cs" Link="StorageDbProviderAdapter.cs" />
+    <Compile Include="../../../staged/M2Engine/MySqlStorageDB.cs" Link="MySqlStorageDB.cs" />
+    <Compile Include="../../../staged/M2Engine/SqliteStorageDB.cs" Link="SqliteStorageDB.cs" />
+    <Compile Include="../../../staged/M2Engine/MySqlStorageDatabase.cs" Link="MySqlStorageDatabase.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/StorageHumanEnumerationPolicy.cs" Link="StorageHumanEnumerationPolicy.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/M2DataCommon.pas" Link="M2DataCommon.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/MySqlStorageDB.pas" Link="MySqlStorageDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/SqliteStorageDB.pas" Link="SqliteStorageDB.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/Forms/uFrmStorageItemsView.pas" Link="uFrmStorageItemsView.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/M2DataCommon.cs" Link="M2DataCommon.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/StorageDbProvider.cs" Link="StorageDbProvider.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/MySqlStorageDB.cs" Link="MySqlStorageDB.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/SqliteStorageDB.cs" Link="SqliteStorageDB.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/MySqlStorageDatabase.cs" Link="MySqlStorageDatabase.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/RecoveredSlices/StorageHumanEnumerationPolicy.cs" Link="StorageHumanEnumerationPolicy.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

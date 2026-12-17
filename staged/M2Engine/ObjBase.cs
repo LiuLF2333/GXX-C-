@@ -24,8 +24,10 @@ public partial class TBaseObject
 
     public const byte RacePlayer = 0;
     public const byte RaceHero = 1;
-    public const byte RaceMonster = 2;
-    public const byte RacePlayerMonster = 3;
+    public const byte RaceAnimal = 50;
+    public const byte RaceMonster = 80;
+    public const byte RacePlayerMonster = 150;
+    public const int MaximumStatusAttributes = 18;
     public const int PoisonStone = 5;
     public const int StateTransparent = 8;
     public const int StateFrozen = 12;
@@ -105,7 +107,9 @@ public partial class TBaseObject
     public TBaseObject(IObjectRuntime runtime, int statusCount = 64)
     {
         _runtime = runtime ?? throw new ArgumentNullException(nameof(runtime));
-        if (statusCount <= 0) throw new ArgumentOutOfRangeException(nameof(statusCount));
+        // Delphi TStatusTime has exactly MAX_STATUS_ATTR (18) entries.  Keep the
+        // optional capacity for compatibility, but never allow an under-sized array.
+        if (statusCount < MaximumStatusAttributes) throw new ArgumentOutOfRangeException(nameof(statusCount));
         _statusSeconds = new int[statusCount];
         _statusTicks = new uint[statusCount];
     }
@@ -129,7 +133,7 @@ public partial class TBaseObject
             else
             {
                 value = (long)basePower + _runtime.NextRandom(power + 1);
-                if (Luck < 0 && _runtime.NextRandom(Math.Max(maxLuck - Math.Min(maxLuck, Math.Max(0, -Luck)) + 1, 1)) == 0)
+                if (Luck < 0 && _runtime.NextRandom(Math.Max(maxLuck - Math.Min(maxLuck, Math.Max(0, unchecked(-Luck))) + 1, 1)) == 0)
                     value = basePower;
             }
         }
@@ -153,7 +157,7 @@ public partial class TBaseObject
                 value = low;
             else
             {
-                int curse = Math.Min(Math.Abs(Luck), maxLuck);
+                int curse = Math.Min(AbsUnchecked(Luck), maxLuck);
                 high = RoundDelphi(high - (double)power / maxLuck * curse);
                 value = PickInclusive(low, high);
             }
@@ -177,6 +181,10 @@ public partial class TBaseObject
     }
 
     private static long RoundDelphi(double value) => checked((long)Math.Round(value, MidpointRounding.ToEven));
+    private static int AbsUnchecked(int value) => value < 0 ? unchecked(-value) : value;
+    private static bool IsWithinOneStep(int fromX, int fromY, int toX, int toY) =>
+        AbsUnchecked(unchecked(fromX - toX)) <= 1 &&
+        AbsUnchecked(unchecked(fromY - toY)) <= 1;
 
     public (int X, int Y) GetFrontPosition() => GetFrontPosition(X, Y, Direction);
 
@@ -266,12 +274,12 @@ public partial class TBaseObject
         _statusSeconds[StateContinuousMagicLock] == 0 && !IsForeverFrozen && !IsTanHuan;
 
     public bool CanMove(int x, int y, bool allowOccupied) =>
-        Math.Abs(X - x) <= 1 && Math.Abs(Y - y) <= 1
+        IsWithinOneStep(X, Y, x, y)
             ? _runtime.CanWalk(this, x, y, allowOccupied)
             : _runtime.CanRun(this, X, Y, x, y);
 
     public bool CanMove(int currentX, int currentY, int x, int y, bool allowOccupied) =>
-        Math.Abs(currentX - x) <= 1 && Math.Abs(currentY - y) <= 1
+        IsWithinOneStep(currentX, currentY, x, y)
             ? _runtime.CanWalk(this, x, y, allowOccupied)
             : _runtime.CanRun(this, currentX, currentY, x, y);
 
@@ -296,17 +304,19 @@ public partial class TBaseObject
         return result;
     }
 
-    public int GetStatusSeconds(int status) => (uint)status < _statusSeconds.Length ? _statusSeconds[status] : 0;
-    public uint GetStatusTick(int status) => (uint)status < _statusTicks.Length ? _statusTicks[status] : 0;
+    public int GetStatusSeconds(int status) => status >= 0 && status < _statusSeconds.Length ? _statusSeconds[status] : 0;
+    public uint GetStatusTick(int status) => status >= 0 && status < _statusTicks.Length ? _statusTicks[status] : 0;
 
     public bool MakePoison(int type, int timeSeconds, int point, bool keepLonger = true)
     {
-        if ((uint)type >= _statusSeconds.Length) return false;
+        if (type < 0 || type >= MaximumStatusAttributes) return false;
         if (Race is RacePlayer or RaceHero && type == PoisonStone && _runtime.ShouldResistParalysis(this)) return false;
         timeSeconds = Math.Max(timeSeconds, 0);
         int oldStatus = CharacterStatus;
+        // Delphi compares Integer nTime first, then narrows into Word with range checks off.
+        ushort storedTime = unchecked((ushort)timeSeconds);
         if (!keepLonger || _statusSeconds[type] <= 0 || _statusSeconds[type] < timeSeconds)
-            _statusSeconds[type] = timeSeconds;
+            _statusSeconds[type] = storedTime;
         _statusTicks[type] = _runtime.TickCount;
         CharacterStatus = _runtime.CalculateCharacterStatus(this);
         if (type == 0) _runtime.OnGreenPoisonApplied(this, Math.Max(0, _runtime.GetAttackPowerMax(this, point) - 1));
@@ -320,8 +330,9 @@ public partial class TBaseObject
         if (StateFrozen >= _statusSeconds.Length) return false;
         int oldStatus = CharacterStatus;
         timeSeconds = Math.Max(timeSeconds, 0);
+        ushort storedTime = unchecked((ushort)timeSeconds);
         if (!keepLonger || _statusSeconds[StateFrozen] <= 0 || _statusSeconds[StateFrozen] < timeSeconds)
-            _statusSeconds[StateFrozen] = timeSeconds;
+            _statusSeconds[StateFrozen] = storedTime;
         _statusTicks[StateFrozen] = _runtime.TickCount;
         CharacterStatus = _runtime.CalculateCharacterStatus(this);
         if (oldStatus != CharacterStatus) _runtime.OnStatusChanged(this);
@@ -370,7 +381,8 @@ public partial class TBaseObject
     {
         long result = RoundDelphi((double)power / 100 * NextDamageRate);
         NextDamageRate = 100;
-        return (int)Math.Clamp(result, int.MinValue, int.MaxValue);
+        // Delphi caps only the upper bound; smaller Int64 values narrow to the low 32 bits.
+        return result >= int.MaxValue ? int.MaxValue : unchecked((int)result);
     }
 
     public bool IsEnoughBag(int currentItemCount, int maxBagCount) => currentItemCount < maxBagCount;
@@ -397,8 +409,14 @@ public partial class TBaseObject
         _runtime.AddBodyLuck(this, 0);
     }
 
-    public virtual bool IsProperTarget(TBaseObject? target) =>
-        target is not null && !ReferenceEquals(target, this) && _runtime.IsProperTarget(this, target);
+    public virtual bool IsProperTarget(TBaseObject? target)
+    {
+        if (target is null || ReferenceEquals(target, this)) return false;
+        TBaseObject? master = Master;
+        if (master is not null && ReferenceEquals(master, target)) return false;
+        if (SlaveAttackHumanPowerRate == 0 && master is not null && target.Race == RacePlayer) return false;
+        return _runtime.IsProperTarget(this, target);
+    }
 
     /// <summary>
     /// Animal pickup traverses map items, ownership, and bag rules. Delegate that source
@@ -431,8 +449,9 @@ public partial class TBaseObject
             _runtime.AddToMap(this, oldX, oldY);
             return false;
         }
-        if (IsTransparent && IsHidden && (Race is RacePlayer or RaceHero) &&
-            !IsExtendedHidden && _statusSeconds[StateTransparent] > 0)
+        // Only players and heroes consult m_nHideModeEx; other races always cancel transparency.
+        bool mayCancelTransparent = Race is not (RacePlayer or RaceHero) || !IsExtendedHidden;
+        if (IsTransparent && IsHidden && mayCancelTransparent && _statusSeconds[StateTransparent] > 0)
         {
             _statusSeconds[StateTransparent] = 0;
             IsHidden = false;

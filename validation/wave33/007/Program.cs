@@ -42,21 +42,21 @@ var safeListDiagnostics = new ConcurrentQueue<string>();
 using (var list = new TSafeList("safe-list-timeout", safeListDiagnostics.Enqueue))
 {
     await CheckReadTimeout(list.LockW, list.LockR, list.UnLockW, list.UnLockR, () => list.LastLockId,
-        safeListDiagnostics, shouldReport: false, expectedName: "safe-list-timeout");
+        safeListDiagnostics, shouldReport: false, expectedName: "safe-list-timeout", expectedOwnerId: 41);
 }
 
 var stringListDiagnostics = new ConcurrentQueue<string>();
 using (var list = new TSafeStringList("safe-string-timeout", stringListDiagnostics.Enqueue))
 {
     await CheckReadTimeout(list.LockW, list.LockR, list.UnLockW, list.UnLockR, () => list.LastLockId,
-        stringListDiagnostics, shouldReport: true, expectedName: "safe-string-timeout");
+        stringListDiagnostics, shouldReport: true, expectedName: "safe-string-timeout", expectedOwnerId: 0);
 }
 
 var criticalDiagnostics = new ConcurrentQueue<string>();
 using (var critical = new TM2CriticalSection("critical-timeout", criticalDiagnostics.Enqueue))
 {
     await CheckReadTimeout(critical.LockW, critical.LockR, critical.UnLockW, critical.UnLockR,
-        () => critical.LastLockId, criticalDiagnostics, shouldReport: true, expectedName: "critical-timeout");
+        () => critical.LastLockId, criticalDiagnostics, shouldReport: true, expectedName: "critical-timeout", expectedOwnerId: 0);
 }
 
 Console.WriteLine("M2Locker read-lock diagnostic and owner-id checks passed.");
@@ -71,7 +71,7 @@ static string Slice(string text, string start, string end)
 
 static async Task CheckReadTimeout(Action<int> lockWrite, Action<int> lockRead,
     Action unlockWrite, Action unlockRead, Func<int> readOwnerId,
-    ConcurrentQueue<string> diagnostics, bool shouldReport, string expectedName)
+    ConcurrentQueue<string> diagnostics, bool shouldReport, string expectedName, int expectedOwnerId)
 {
     using var held = new ManualResetEventSlim();
     using var release = new ManualResetEventSlim();
@@ -92,7 +92,8 @@ static async Task CheckReadTimeout(Action<int> lockWrite, Action<int> lockRead,
             unlockRead();
         });
         await reader.WaitAsync(TimeSpan.FromSeconds(3));
-        Check(readOwnerId() == 41, $"{expectedName} failed read leaves prior lock id intact");
+        Check(readOwnerId() == expectedOwnerId,
+            $"{expectedName} unlock keeps Delphi owner-id policy ({expectedOwnerId})");
         Check(diagnostics.Count == (shouldReport ? 1 : 0), $"{expectedName} read-timeout diagnostic policy");
         if (shouldReport)
             Check(diagnostics.TryPeek(out string? message) && message == $"发现死锁:{expectedName}; 41, 42",

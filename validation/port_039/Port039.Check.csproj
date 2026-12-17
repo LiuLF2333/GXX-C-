@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
     <Compile Include="../../staged/M2Engine/MySqlStorageDatabase.cs" Link="MySqlStorageDatabase.cs" />
+    <Compile Include="../../staged/M2Engine/StorageDbProvider.cs" Link="StorageDbProvider.cs" />
     <Compile Include="Program.cs" />
   </ItemGroup>
 </Project>

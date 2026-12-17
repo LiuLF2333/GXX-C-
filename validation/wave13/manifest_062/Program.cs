@@ -69,7 +69,7 @@ Has(mon2Pas, "tick_diff(m_dwHitTick, MyGetTickCount) > m_nNextHitTime + m_nHitDe
 Has(mon2Pas, "nPower := SmallInt(WAbil.DC2 - WAbil.DC1) + 1;", "Delphi BigHeart damage uses signed 16-bit range width");
 Has(mon2Pas, "procedure TCentipedeKingMonster.Run;", "Delphi ObjMon2 contains centipede behavior source");
 Has(mon2Cs, "public sealed class TBigHeartMonster", "ObjMon2 candidate ports BigHeart behavior");
-Has(mon2Cs, "Elapsed(State.HitTick, _runtime.TickCount) <= State.NextHitTime + State.HitDelay", "ObjMon2 candidate keeps the source strict cooldown gate");
+Has(mon2Cs, "if (ObjMon2Rules.Elapsed(State.HitTick, now) <=", "ObjMon2 candidate keeps the source strict cooldown gate");
 Has(mon2Cs, "unchecked((short)(actor.DamageHigh - actor.DamageLow)) + 1", "ObjMon2 candidate keeps Delphi SmallInt damage-range width");
 Has(mon2Cs, "public sealed class TCentipedeKingMonster", "ObjMon2 candidate ports centipede behavior");
 
@@ -156,14 +156,14 @@ var stickState = new MonsterActor { FixedHideMode = true, CoolEye = true, Attack
 var hiddenTarget = new MonsterActor { Hidden = true, Position = new MonsterPoint(1, 0) };
 stickRuntime.Visible = [hiddenTarget];
 new TStickMonster(stickRuntime, stickState).Run();
-Check(!stickState.FixedHideMode && stickRuntime.RefMessages.Contains(1),
+Check(!stickState.FixedHideMode && stickRuntime.RefMessages.Contains(ObjMon2Rules.RM_DIGUP),
     "stick monster reveals for a hidden target visible through cool eye");
 
 var blindStickRuntime = new Mon2Runtime { TickCount = 10 };
 var blindStickState = new MonsterActor { FixedHideMode = true, AttackRangeX = 4, AttackRangeY = 4 };
 blindStickRuntime.Visible = [hiddenTarget];
 new TStickMonster(blindStickRuntime, blindStickState).Run();
-Check(blindStickState.FixedHideMode && !blindStickRuntime.RefMessages.Contains(1),
+Check(blindStickState.FixedHideMode && !blindStickRuntime.RefMessages.Contains(ObjMon2Rules.RM_DIGUP),
     "stick monster does not reveal to a hidden target without cool eye");
 
 var explosionRuntime = new Mon2Runtime { TickCount = 100, AttackDirection = true };

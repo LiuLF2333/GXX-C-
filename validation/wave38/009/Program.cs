@@ -12,7 +12,7 @@ CheckRecoveredOwnedRecordList();
 CheckWrappersAndLifecycle();
 
 Console.WriteLine("Wave 38/009 M2DataCommon parity checks passed.");
-Console.WriteLine("Confirmed source gap: TStorageDB.GetAllHumans drops Delphi TStringList.Objects storage IDs.");
+Console.WriteLine("Historical Wave 38 finding: GetAllHumans dropped Delphi StorageID values; Wave 39/001 adds and validates the provider bridge.");
 
 static void Check(bool condition, string message)
 {

@@ -4,13 +4,39 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 
 /// <summary>
 /// Explicit state consumed by the first-pass TMonster targeting and duplicate-tile
-/// behavior port. It intentionally does not pretend to model the full TAnimalObject.
+/// behavior port. It intentionally does not pretend to model the full TAnimalObject:
+/// status arrays, map identity and host-owned runtime state stay outside this class.
 /// </summary>
 public sealed class MonsterTargetState
 {
+    private MonsterTargetState? _master;
+
     public MonsterTargetState? Target { get; set; }
-    public MonsterTargetState? Master { get; set; }
-    public byte RaceServer { get; set; }
+
+    /// <summary>
+    /// Direct m_Master storage. Delphi's public Master property resolves the root of
+    /// this chain through GetMaster, while several TMonster checks inspect m_Master.
+    /// </summary>
+    public MonsterTargetState? DirectMaster
+    {
+        get => _master;
+        set => _master = value;
+    }
+
+    /// <summary>Delphi TBaseObject.Master: follows m_Master links to the root owner.</summary>
+    public MonsterTargetState? Master
+    {
+        get
+        {
+            MonsterTargetState? root = _master;
+            while (root?._master is not null)
+                root = root._master;
+            return root;
+        }
+        set => _master = value;
+    }
+
+    public byte RaceServer { get; set; } = ObjMonRules.MonsterRaceServer;
     public int Appearance { get; set; }
     public string MapName { get; set; } = string.Empty;
     public int X { get; set; }
@@ -24,9 +50,9 @@ public sealed class MonsterTargetState
     public uint ThinkTick { get; set; }
     public uint HitTick { get; set; }
     public uint TargetFocusTick { get; set; }
-    public int NextHitTime { get; set; }
+    public int NextHitTime { get; set; } = ObjMonRules.DefaultNextHitTime;
     public int HitDelay { get; set; }
-    public int SlaveAttackHumanPowerRate { get; set; }
+    public int SlaveAttackHumanPowerRate { get; set; } = ObjMonRules.DefaultSlaveAttackHumanPowerRate;
 }
 
 /// <summary>
@@ -38,6 +64,7 @@ public interface IMonsterTargetRuntime
 {
     uint TickCount { get; }
     int PlayerRaceServer { get; }
+    /// <summary>Retained host hook; TMonster.AttackTarget uses fixed POISON_STONE = 5.</summary>
     int StonePoisonType { get; }
     bool IsProperTarget(MonsterTargetState monster, MonsterTargetState? target);
     bool AreOnSameMap(MonsterTargetState first, MonsterTargetState second);
@@ -46,6 +73,10 @@ public interface IMonsterTargetRuntime
     int NextRandom(int exclusiveUpperBound);
     bool WalkTo(MonsterTargetState monster, int direction, bool allowOccupied);
     bool TryGetAttackDirection(MonsterTargetState monster, MonsterTargetState target, out byte direction);
+    /// <summary>
+    /// Clears TBaseObject.m_TargetCret. The rules layer applies the additional
+    /// TAnimalObject.DelTargetCreat coordinate reset after this call.
+    /// </summary>
     void ClearTarget(MonsterTargetState monster);
     void SetTargetPosition(MonsterTargetState monster, int x, int y);
     void Attack(MonsterTargetState monster, MonsterTargetState target, byte direction);
@@ -56,14 +87,18 @@ public interface IMonsterTargetRuntime
 /// <summary>
 /// Behavioral slice of M2Engine/ObjMon.pas. The source unit contains over 9,500 lines
 /// of subclass-specific combat and run loops; only TMonster.Think and the shared
-/// TMonster.AttackTarget rule are covered here. Subclass magic, movement, spawning,
+/// TMonster.AttackTarget rule are covered here. Subclass magic, full Run movement, spawning,
 /// damage calculation, serialization, and the full TAnimalObject hierarchy remain
 /// outside this port.
 /// </summary>
 public static class ObjMonRules
 {
     public const int ThinkIntervalMilliseconds = 3_000;
+    public const byte MonsterRaceServer = 80;
+    public const int DefaultNextHitTime = 2_000;
+    public const int DefaultSlaveAttackHumanPowerRate = 100;
     public const int PoisonStoneAppearance = 622;
+    public const int StonePoisonType = 5;
 
     /// <summary>Delphi Cardinal subtraction wraps, including across tick rollover.</summary>
     public static uint Elapsed(uint then, uint now) => unchecked(now - then);
@@ -73,8 +108,29 @@ public static class ObjMonRules
     /// High(Cardinal) - start + end, which is one less than ordinary unsigned subtraction.
     /// TMonster.Think uses direct Cardinal subtraction and continues to use Elapsed.
     /// </summary>
-    private static uint TickDiff(uint then, uint now) =>
-        now >= then ? now - then : unchecked(uint.MaxValue - then + now);
+    public static uint TickDiff(uint then, uint now) =>
+        unchecked(now >= then ? now - then : uint.MaxValue - then + now);
+
+    /// <summary>
+    /// Delphi widens tick_diff's Cardinal and the Integer sum m_nNextHitTime +
+    /// m_nHitDelay to a signed 64-bit comparison. M2Server.cfg disables overflow
+    /// checking (-$Q-), so the 32-bit sum wraps before it is sign-extended. In
+    /// particular, the negative initial HitDelay intentionally bypasses cooldown.
+    /// </summary>
+    public static bool HasAttackCooldownElapsed(
+        uint hitTick, uint now, int nextHitTime, int hitDelay)
+    {
+        uint elapsed = TickDiff(hitTick, now);
+        int threshold = unchecked(nextHitTime + hitDelay);
+        return (long)elapsed > threshold;
+    }
+
+    private static void DeleteTarget(MonsterTargetState monster, IMonsterTargetRuntime runtime)
+    {
+        runtime.ClearTarget(monster);
+        monster.TargetX = -1;
+        monster.TargetY = -1;
+    }
 
     /// <summary>
     /// Port of TMonster.Think: periodically detect stacked actors/NPCs, drop an invalid
@@ -88,8 +144,8 @@ public static class ObjMonRules
         if (Elapsed(monster.ThinkTick, runtime.TickCount) > ThinkIntervalMilliseconds)
         {
             monster.ThinkTick = runtime.TickCount;
-            bool masterAbsentOrNotPlayer = monster.Master is null || !monster.InSafeZone ||
-                monster.Master.RaceServer != runtime.PlayerRaceServer;
+            bool masterAbsentOrNotPlayer = monster.DirectMaster is null || !monster.InSafeZone ||
+                monster.Master?.RaceServer != runtime.PlayerRaceServer;
 
             if (masterAbsentOrNotPlayer)
             {
@@ -102,7 +158,7 @@ public static class ObjMonRules
             }
 
             if (!runtime.IsProperTarget(monster, monster.Target))
-                runtime.ClearTarget(monster);
+                DeleteTarget(monster, runtime);
         }
 
         if (!monster.DuplicateTileMode)
@@ -134,13 +190,14 @@ public static class ObjMonRules
         if (monster.SlaveAttackHumanPowerRate == 0 && monster.Master is not null &&
             target.RaceServer == runtime.PlayerRaceServer)
         {
-            runtime.ClearTarget(monster);
+            DeleteTarget(monster, runtime);
             return false;
         }
 
         if (runtime.TryGetAttackDirection(monster, target, out byte direction))
         {
-            if (TickDiff(monster.HitTick, runtime.TickCount) > unchecked((uint)(monster.NextHitTime + monster.HitDelay)))
+            if (HasAttackCooldownElapsed(
+                    monster.HitTick, runtime.TickCount, monster.NextHitTime, monster.HitDelay))
             {
                 monster.HitTick = runtime.TickCount;
                 monster.HitDelay = 0;
@@ -149,7 +206,7 @@ public static class ObjMonRules
                 runtime.BreakHolySeizeMode(monster);
 
                 if (monster.Appearance == PoisonStoneAppearance && runtime.NextRandom(10) == 0)
-                    runtime.ApplyPoison(target, runtime.StonePoisonType, runtime.NextRandom(3) + 2, 0);
+                    runtime.ApplyPoison(target, StonePoisonType, runtime.NextRandom(3) + 2, 0);
             }
 
             return true;
@@ -158,7 +215,7 @@ public static class ObjMonRules
         if (runtime.AreOnSameMap(target, monster))
             runtime.SetTargetPosition(monster, target.X, target.Y);
         else
-            runtime.ClearTarget(monster);
+            DeleteTarget(monster, runtime);
         return false;
     }
 }

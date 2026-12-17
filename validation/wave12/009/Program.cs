@@ -22,7 +22,10 @@ Check(aliceShop is { ShopId: 1, IsBusiness: true }, "shop info maps the inserted
 database.Initialize();
 Check(database.GetUserShopInfo("Alice") is { IsBusiness: false }, "initialization closes every shop");
 Check(database.GetAllShopCount() == 0, "offline-close option hides closed shops from counts");
-Check(database.UpdateHumanBusiness("Alice", true), "business state can be reopened");
+Check(!database.UpdateHumanBusiness("Alice", true),
+    "business update reports false when SQLite UPDATE finishes with SQLITE_DONE");
+Check(database.GetUserShopInfo("Alice") is { IsBusiness: true },
+    "business update still mutates the row despite returning false");
 
 var firstItem = NewItem(itemType: 3, allowSell: 1, price: 40, name: "Silver Ring");
 var secondItem = NewItem(itemType: 4, allowSell: 2, price: 90, name: "Golden Ring");
@@ -46,12 +49,18 @@ Check(database.GetAllShop(0).Single().SellingItemCount == 1, "shop summary count
 var exactItem = database.GetHumanItemWithMakeIndex(true, "Alice", ShopItemCategory.Selling, makeIndex: 101);
 Check(exactItem is { ItemId: 1, MakeIndex: 101, ItemIndex: 1, Durability: 900 },
     "make-index lookup joins and maps the item detail row");
-Check(database.UpdateHumanBusiness("Alice", false), "shop closes before owner item lookup");
+Check(!database.UpdateHumanBusiness("Alice", false),
+    "closing business update reports the source SQLITE_ROW comparison result");
+Check(database.GetUserShopInfo("Alice") is { IsBusiness: false },
+    "shop closes before owner item lookup");
 Check(database.GetHumanItemWithMakeIndex(true, "Alice", ShopItemCategory.Selling, makeIndex: 101) is not null,
     "owner make-index lookup sees own listing in closed shop");
 Check(database.GetHumanItemWithMakeIndex(false, "Alice", ShopItemCategory.Selling, makeIndex: 101) is null,
     "public make-index lookup hides listing in closed shop");
-Check(database.UpdateHumanBusiness("Alice", true), "shop reopens after owner item lookup");
+Check(!database.UpdateHumanBusiness("Alice", true),
+    "reopening business update reports false after completing the mutation");
+Check(database.GetUserShopInfo("Alice") is { IsBusiness: true },
+    "shop reopens after owner item lookup");
 
 Check(database.BuyItem(1, 1, "Buyer"), "unowned listing can be bought");
 Check(database.UpdateItem(1, 1, 3, 1, 0, 50), "zero-row item updates keep the legacy successful-step result");

@@ -17,12 +17,13 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 public static class NpcConditionCmd
 {
     private static readonly ConcurrentDictionary<string, string[]> TextFileCache =
-        new(StringComparer.OrdinalIgnoreCase);
+        new(StringComparer.Ordinal);
+    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false);
 
     /// <summary>
-    /// Delphi TStringList.LoadFromFile used the active ANSI code page for these legacy
-    /// files. .NET's default encoding differs, so the host should set this to the server's
-    /// legacy code page (typically Windows-936 for a Simplified-Chinese installation).
+    /// Fallback encoding for list files that are neither BOM-marked nor syntactically
+    /// valid BOM-less UTF-8. The Delphi StringListHelper ultimately falls back to the
+    /// active ANSI code page (typically Windows-936 for a Simplified-Chinese installation).
     /// </summary>
     public static Encoding TextFileEncoding { get; set; } = CreateDefaultTextFileEncoding();
     public static string EnvironmentDirectory { get; set; } = string.Empty;
@@ -50,10 +51,7 @@ public static class NpcConditionCmd
             return false;
         }
         if (indexes.Count == 0)
-        {
-            npc?.ScriptConditionError(playObject, info);
             return false;
-        }
 
         foreach (var index in indexes)
             if (baseObject.GetQuestFlagStatus(index) != info.Param2)
@@ -64,18 +62,16 @@ public static class NpcConditionCmd
     private static bool TryParseFlagExpression(string expression, out List<int> indexes)
     {
         indexes = new List<int>();
-        // ExtractStrings skips empty tokens and treats spaces as ignorable delimiter chars.
-        foreach (var rawToken in expression.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        // Mirrors Classes.ExtractStrings([','], [' '], PChar(expression), SL):
+        // spaces are skipped only at the start of each item, quotes toggle and remain
+        // in the emitted token, and the PChar input stops at an embedded NUL.
+        foreach (var token in SplitFlagTokens(expression))
         {
-            var token = rawToken.Replace(" ", string.Empty, StringComparison.Ordinal);
-            if (token.Length == 0)
-                continue; // ExtractStrings ignores runs of delimiter spaces.
-
             var dash = token.IndexOf('-');
             if (dash >= 0)
             {
-                if (!int.TryParse(token[..dash], NumberStyles.Integer, CultureInfo.InvariantCulture, out var first) ||
-                    !int.TryParse(token[(dash + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out var last))
+                if (!TryParseFlagInteger(token[..dash], out var first) ||
+                    !TryParseFlagInteger(token[(dash + 1)..], out var last))
                     return false;
                 // A malformed script must not make the server spend billions of
                 // iterations expanding an accidental full-int range. Delphi's
@@ -93,7 +89,7 @@ public static class NpcConditionCmd
                         break;
                 }
             }
-            else if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            else if (TryParseFlagInteger(token, out var value))
             {
                 indexes.Add(value);
             }
@@ -105,30 +101,167 @@ public static class NpcConditionCmd
         return true;
     }
 
+    private static List<string> SplitFlagTokens(string text)
+    {
+        var fields = new List<string>();
+        if (text.Length == 0 || text[0] == '\0')
+            return fields;
+
+        var tail = 0;
+        var inQuote = false;
+        var quoteChar = '\0';
+        while (true)
+        {
+            while (tail < text.Length && text[tail] is ' ' or '\r' or '\n')
+                tail++;
+
+            var head = tail;
+            while (true)
+            {
+                while (tail < text.Length &&
+                    ((inQuote && text[tail] != '\0' && text[tail] != quoteChar) ||
+                     (!inQuote && !IsExtractStringsSeparator(text[tail]))))
+                {
+                    tail++;
+                }
+
+                if (tail < text.Length && text[tail] is '\'' or '"')
+                {
+                    if (quoteChar != '\0' && quoteChar == text[tail])
+                        quoteChar = '\0';
+                    else if (quoteChar == '\0')
+                        quoteChar = text[tail];
+                    inQuote = quoteChar != '\0';
+                    tail++;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            var eos = tail >= text.Length || text[tail] == '\0';
+            if (head != tail && text[head] != '\0')
+                fields.Add(text[head..tail]);
+            if (eos)
+                break;
+            tail++;
+        }
+
+        return fields;
+    }
+
+    private static bool IsExtractStringsSeparator(char value) =>
+        value is '\0' or '\r' or '\n' or '\'' or '"' or ',';
+
+    private static bool TryParseFlagInteger(string text, out int value)
+    {
+        // Mirrors System._ValLong used by SysUtils.TryStrToInt: only leading
+        // ordinary spaces are skipped, the sign precedes hexadecimal prefixes,
+        // trailing characters are not trimmed, and NUL terminates after at least
+        // one digit.
+        ReadOnlySpan<char> input = text.AsSpan();
+        var index = 0;
+        while (index < input.Length && input[index] == ' ')
+            index++;
+
+        var negative = false;
+        if (index < input.Length && input[index] is '+' or '-')
+        {
+            negative = input[index] == '-';
+            index++;
+        }
+
+        var result = 0;
+        var empty = true;
+        var hexadecimal = index < input.Length &&
+            (((input[index] == '0') && (index + 1 < input.Length) && (input[index + 1] is 'x' or 'X')) ||
+             (input[index] == '$') ||
+             (input[index] is 'x' or 'X'));
+        if (hexadecimal)
+        {
+            index += input[index] == '0' ? 2 : 1;
+            while (index < input.Length)
+            {
+                var digit = HexDigit(input[index]);
+                if (digit < 0)
+                    break;
+                if (result < 0 || result > (int.MaxValue >> 3))
+                    break;
+                result = unchecked((result << 4) + digit);
+                index++;
+                empty = false;
+            }
+
+            if (negative)
+                result = unchecked(-result);
+        }
+        else
+        {
+            while (index < input.Length)
+            {
+                var digit = input[index] - '0';
+                if ((uint)digit > 9)
+                    break;
+                if (result < 0 || result > int.MaxValue / 10)
+                    break;
+                result = unchecked(result * 10 + digit);
+                index++;
+                empty = false;
+            }
+
+            if (negative)
+                result = unchecked(-result);
+            if (result != 0 && negative != (result < 0))
+                index--;
+        }
+
+        if (empty || (index < input.Length && input[index] != '\0'))
+        {
+            value = 0;
+            return false;
+        }
+
+        value = result;
+        return true;
+    }
+
+    private static int HexDigit(char value)
+    {
+        if (value is >= '0' and <= '9')
+            return value - '0';
+        if (value is >= 'A' and <= 'F')
+            return value - 'A' + 10;
+        if (value is >= 'a' and <= 'f')
+            return value - 'a' + 10;
+        return -1;
+    }
+
     public static bool ConditionOfRandom(TNormNpc? npc, QuestConditionObject? baseObject, QuestConditionPlayer? playObject,
-        TQuestConditionInfo info) => info.Param1 < 0
-            ? false
-            : info.Param1 == 0
-                // Delphi Random(0) produces an unrestricted integer, rather than
-                // making the condition unconditionally true.
-                ? Random.Shared.Next() == 0
-                : Random.Shared.Next(info.Param1) == 0;
+        TQuestConditionInfo info) => NextDelphiRandom(info.Param1) == 0;
 
     public static bool ConditionOfRandomEx(TNormNpc? npc, QuestConditionObject? baseObject, QuestConditionPlayer? playObject,
-        TQuestConditionInfo info) => info.Param2 == 0
-            ? 0 < info.Param1
-            : info.Param2 > 0 && Random.Shared.Next(info.Param2) < info.Param1;
+        TQuestConditionInfo info) => NextDelphiRandom(info.Param2) < info.Param1;
+
+    private static int NextDelphiRandom(int range)
+    {
+        if (range == 0)
+            return 0;
+
+        var sample = (uint)Random.Shared.NextInt64(1L << 32);
+        return unchecked((int)(((ulong)(uint)range * sample) >> 32));
+    }
 
     public static bool ConditionOfGender(TNormNpc? npc, QuestConditionObject? baseObject, QuestConditionPlayer? playObject,
         TQuestConditionInfo info) => baseObject is not null &&
-        (string.Equals(info.StringParam1, "MAN", StringComparison.OrdinalIgnoreCase)
+        (EqualsDelphiText(info.StringParam1, "MAN", caseSensitive: false)
             ? baseObject.Gender == 0
             : baseObject.Gender == 1);
 
     public static bool ConditionOfDateTime(TNormNpc? npc, QuestConditionObject? baseObject, QuestConditionPlayer? playObject,
         TQuestConditionInfo info, int gameTime)
     {
-        var desired = info.StringParam1?.ToUpperInvariant() switch
+        var desired = ToUpperAscii(info.StringParam1 ?? string.Empty) switch
         {
             "SUNRAISE" => 0,
             "DAY" => 1,
@@ -151,10 +284,9 @@ public static class NpcConditionCmd
     private static bool JobMatches(string? value, int job)
     {
         if (value is null) return false;
-        // Delphi CompareLStr compares the first three characters, case-insensitively.
-        if (value.StartsWith("WAR", StringComparison.OrdinalIgnoreCase) || value == "战士") return job == 0;
-        if (value.StartsWith("WIZ", StringComparison.OrdinalIgnoreCase) || value == "法师") return job == 1;
-        if (value.StartsWith("TAO", StringComparison.OrdinalIgnoreCase) || value == "道士") return job == 2;
+        if (CompareLStr(value, "WARRIOR", 3) || EqualsDelphiText(value, "战士", caseSensitive: false)) return job == 0;
+        if (CompareLStr(value, "WIZARD", 3) || EqualsDelphiText(value, "法师", caseSensitive: false)) return job == 1;
+        if (CompareLStr(value, "TAOIST", 3) || EqualsDelphiText(value, "道士", caseSensitive: false)) return job == 2;
         return false;
     }
 
@@ -195,13 +327,13 @@ public static class NpcConditionCmd
         TQuestConditionInfo info, DateTime? now = null)
     {
         var value = info.StringParam1 ?? string.Empty;
-        var expected = value.StartsWith("SUN", StringComparison.OrdinalIgnoreCase) ? DayOfWeek.Sunday :
-            value.StartsWith("MON", StringComparison.OrdinalIgnoreCase) ? DayOfWeek.Monday :
-            value.StartsWith("TUE", StringComparison.OrdinalIgnoreCase) ? DayOfWeek.Tuesday :
-            value.StartsWith("WED", StringComparison.OrdinalIgnoreCase) ? DayOfWeek.Wednesday :
-            value.StartsWith("THU", StringComparison.OrdinalIgnoreCase) ? DayOfWeek.Thursday :
-            value.StartsWith("FRI", StringComparison.OrdinalIgnoreCase) ? DayOfWeek.Friday :
-            value.StartsWith("SAT", StringComparison.OrdinalIgnoreCase) ? DayOfWeek.Saturday : (DayOfWeek?)null;
+        var expected = CompareLStr(value, "SUN", 3) ? DayOfWeek.Sunday :
+            CompareLStr(value, "MON", 3) ? DayOfWeek.Monday :
+            CompareLStr(value, "TUE", 3) ? DayOfWeek.Tuesday :
+            CompareLStr(value, "WED", 3) ? DayOfWeek.Wednesday :
+            CompareLStr(value, "THU", 3) ? DayOfWeek.Thursday :
+            CompareLStr(value, "FRI", 3) ? DayOfWeek.Friday :
+            CompareLStr(value, "SAT", 3) ? DayOfWeek.Saturday : (DayOfWeek?)null;
         return expected.HasValue && (now ?? DateTime.Now).DayOfWeek == expected.Value;
     }
 
@@ -264,7 +396,7 @@ public static class NpcConditionCmd
             info.StringParam2 ?? string.Empty, info.Param2);
         info.StringParam2 = second.Text;
         info.Param2 = second.Number;
-        return string.Equals(info.StringParam1, info.StringParam2, StringComparison.OrdinalIgnoreCase) &&
+        return EqualsDelphiText(info.StringParam1, info.StringParam2, caseSensitive: false) &&
                info.Param1 == info.Param2;
     }
 
@@ -282,12 +414,12 @@ public static class NpcConditionCmd
 
     public static bool CheckStringList(string value, string fileName, bool absolutePath, bool caseSensitive)
     {
-        if (!TryResolveListPath(fileName, absolutePath, out fileName)) return false;
+        fileName = ResolveListPath(fileName, absolutePath);
         if (!File.Exists(fileName)) { LogMessage?.Invoke("file not found => " + fileName); return false; }
         try
         {
-            var comparison = caseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-            return ReadLines(fileName).Any(line => string.Equals(line.Trim(), value, comparison));
+            return ReadLines(fileName).Any(line =>
+                EqualsDelphiText(TrimDelphi(line), value, caseSensitive));
         }
         catch (Exception exception) when (IsListFileFailure(exception))
         { LogMessage?.Invoke("loading fail.... => " + fileName); return false; }
@@ -296,14 +428,13 @@ public static class NpcConditionCmd
     public static bool CheckStringListEx(string value1, string value2, string fileName,
         bool absolutePath, bool caseSensitive)
     {
-        if (!TryResolveListPath(fileName, absolutePath, out fileName)) return false;
+        fileName = ResolveListPath(fileName, absolutePath);
         if (!File.Exists(fileName)) { LogMessage?.Invoke("file not found => " + fileName); return false; }
         try
         {
-            var comparison = caseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
             foreach (var line in ReadLines(fileName))
             {
-                if (MatchesTextListPair(line, value1, value2, comparison)) return true;
+                if (MatchesTextListPair(line, value1, value2, caseSensitive)) return true;
             }
         }
         catch (Exception exception) when (IsListFileFailure(exception))
@@ -313,50 +444,50 @@ public static class NpcConditionCmd
 
     public static bool CheckCacheStringList(string value, string fileName, bool absolutePath, bool caseSensitive)
     {
-        if (!TryResolveListPath(fileName, absolutePath, out fileName)) return false;
+        fileName = ResolveListPath(fileName, absolutePath);
         if (!TryGetCachedLines(fileName, out var lines))
         {
             LogMessage?.Invoke("file not found => " + fileName);
             return false;
         }
-        var comparison = caseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-        return lines.Any(line => string.Equals(line.Trim(), value, comparison));
+        return lines.Any(line => EqualsDelphiText(TrimDelphi(line), value, caseSensitive));
     }
 
     public static bool CheckCacheStringListEx(string value1, string value2, string fileName,
         bool absolutePath, bool caseSensitive)
     {
-        if (!TryResolveListPath(fileName, absolutePath, out fileName)) return false;
+        fileName = ResolveListPath(fileName, absolutePath);
         if (!TryGetCachedLines(fileName, out var lines))
         {
             LogMessage?.Invoke("file not found => " + fileName);
             return false;
         }
-        var comparison = caseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
         foreach (var line in lines)
         {
-            if (MatchesTextListPair(line, value1, value2, comparison)) return true;
+            if (MatchesTextListPair(line, value1, value2, caseSensitive)) return true;
         }
         return false;
     }
 
     private static bool MatchesTextListPair(string line, string value1, string value2,
-        StringComparison comparison)
+        bool caseSensitive)
     {
-        var fields = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (fields.Length == 0 || !string.Equals(fields[0], value1, comparison)) return false;
+        var remaining = TrimDelphi(line);
+        if (remaining.Length == 0) return false;
+        remaining = GetValidStr3Ex(remaining, out var field1, ' ');
+        _ = GetValidStr3Ex(remaining, out var field2, ' ');
+        if (field1.Length == 0) return false;
 
         // Delphi's Ex helpers contain a duplicated first-field emptiness check. As a
         // result, a single-field line is treated as an empty second field when value2 is empty.
-        return fields.Length == 1
-            ? value2.Length == 0
-            : string.Equals(fields[1], value2, comparison);
+        return EqualsDelphiText(field1, value1, caseSensitive) &&
+               EqualsDelphiText(field2, value2, caseSensitive);
     }
 
     public static bool CheckAnsiContainsTextList(string value, string fileName)
     {
         // Delphi prefixes the environment directory unconditionally for this helper.
-        if (!TryResolveEnvironmentListPath(fileName, out fileName)) return false;
+        fileName = EnvironmentDirectory + fileName;
         if (!File.Exists(fileName))
         {
             LogMessage?.Invoke("file not found => " + fileName);
@@ -364,13 +495,105 @@ public static class NpcConditionCmd
         }
         try
         {
-            return ReadLines(fileName).Any(line => line.Trim().ToLowerInvariant().Contains(value.ToLowerInvariant(), StringComparison.Ordinal));
+            var needle = ToLowerAscii(value ?? string.Empty);
+            return ReadLines(fileName).Any(line =>
+            {
+                var candidate = ToLowerAscii(TrimDelphi(line));
+                return needle.Length != 0 && candidate.Contains(needle, StringComparison.Ordinal);
+            });
         }
         catch (Exception exception) when (IsListFileFailure(exception))
         { LogMessage?.Invoke("loading fail.... => " + fileName); return false; }
     }
 
-    private static string[] ReadLines(string fileName) => File.ReadAllLines(fileName, TextFileEncoding);
+    private static string[] ReadLines(string fileName)
+    {
+        var fallback = TextFileEncoding ?? CreateDefaultTextFileEncoding();
+        var buffer = File.ReadAllBytes(fileName);
+        Encoding? selected = null;
+        var preambleLength = GetBufferEncoding(buffer, ref selected, fallback);
+        var encoding = selected ?? fallback;
+        var text = encoding.GetString(buffer, preambleLength, buffer.Length - preambleLength);
+        return SplitText(text);
+    }
+
+    private static int GetBufferEncoding(ReadOnlySpan<byte> buffer, ref Encoding? encoding,
+        Encoding defaultEncoding)
+    {
+        if (encoding is null)
+        {
+            if (HasPrefix(buffer, Encoding.UTF8.GetPreamble()))
+                encoding = Encoding.UTF8;
+            else if (HasPrefix(buffer, Encoding.Unicode.GetPreamble()))
+                encoding = Encoding.Unicode;
+            else if (HasPrefix(buffer, Encoding.BigEndianUnicode.GetPreamble()))
+                encoding = Encoding.BigEndianUnicode;
+            else if (IsDelphiUtf8(buffer))
+                encoding = Utf8NoBom;
+            else
+            {
+                encoding = defaultEncoding;
+                return 0;
+            }
+
+            return encoding.GetPreamble().Length;
+        }
+
+        var preamble = encoding.GetPreamble();
+        return HasPrefix(buffer, preamble) ? preamble.Length : 0;
+    }
+
+    private static bool HasPrefix(ReadOnlySpan<byte> buffer, ReadOnlySpan<byte> prefix) =>
+        prefix.Length <= buffer.Length && buffer[..prefix.Length].SequenceEqual(prefix);
+
+    // Mirrors EncodingHelper.IsBufferUTF8 as used by StringListHelper.LoadFromFile.
+    private static bool IsDelphiUtf8(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.IsEmpty) return false;
+        var index = 0;
+        while (index < bytes.Length && bytes[index] <= 0x7f) index++;
+        if (index == bytes.Length) return false;
+
+        while (index < bytes.Length)
+        {
+            var lead = bytes[index];
+            var length = lead switch
+            {
+                <= 0x7f => 1,
+                >= 0xc0 and <= 0xdf => 2,
+                >= 0xe0 and <= 0xef => 3,
+                >= 0xf0 and <= 0xf7 => 4,
+                >= 0xf8 and <= 0xfb => 5,
+                >= 0xfc and <= 0xfd => 6,
+                _ => 0
+            };
+            if (length == 0 || index + length > bytes.Length) return false;
+            for (var offset = 1; offset < length; offset++)
+                if (bytes[index + offset] is < 0x80 or > 0xbf) return false;
+            index += length;
+        }
+
+        return true;
+    }
+
+    // TStringList.SetTextStr splits CR, LF, and CRLF; a final terminator does not
+    // add another row, while empty rows between terminators are retained.
+    private static string[] SplitText(string text)
+    {
+        var lines = new List<string>();
+        var start = 0;
+        for (var index = 0; index < text.Length; index++)
+        {
+            var ch = text[index];
+            if (ch is not ('\r' or '\n')) continue;
+            lines.Add(text[start..index]);
+            if (ch == '\r' && index + 1 < text.Length && text[index + 1] == '\n')
+                index++;
+            start = index + 1;
+        }
+        if (start < text.Length) lines.Add(text[start..]);
+        return lines.ToArray();
+    }
 
     private static Encoding CreateDefaultTextFileEncoding()
     {
@@ -388,61 +611,128 @@ public static class NpcConditionCmd
     [DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
     private static extern uint GetACP();
 
-    private static string ResolveListPath(string fileName, bool absolutePath)
-    {
-        if (absolutePath) return fileName;
-        var environmentDirectory = EnvironmentDirectory;
-        return Path.GetFullPath(environmentDirectory + fileName);
-    }
-
-    private static bool TryResolveListPath(string fileName, bool absolutePath, out string resolvedPath)
-    {
-        try
-        {
-            resolvedPath = ResolveListPath(fileName, absolutePath);
-            return true;
-        }
-        catch (Exception exception) when (IsListFileFailure(exception))
-        {
-            resolvedPath = fileName;
-            LogMessage?.Invoke("file not found => " + fileName);
-            return false;
-        }
-    }
-
-    private static bool TryResolveEnvironmentListPath(string fileName, out string resolvedPath)
-    {
-        try
-        {
-            resolvedPath = Path.GetFullPath(EnvironmentDirectory + fileName);
-            return true;
-        }
-        catch (Exception exception) when (IsListFileFailure(exception))
-        {
-            resolvedPath = fileName;
-            LogMessage?.Invoke("file not found => " + fileName);
-            return false;
-        }
-    }
+    private static string ResolveListPath(string fileName, bool absolutePath) =>
+        absolutePath ? fileName : EnvironmentDirectory + fileName;
 
     private static bool IsListFileFailure(Exception exception) =>
         exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
 
     private static bool TryGetCachedLines(string fileName, out string[] lines)
     {
-        if (TextFileCache.TryGetValue(fileName, out lines!)) return true;
-        try
+        var cacheKey = ToUpperAscii(fileName);
+        if (TextFileCache.TryGetValue(cacheKey, out lines!)) return true;
+        if (!File.Exists(cacheKey))
         {
-            if (!File.Exists(fileName)) using (File.Create(fileName)) { }
-            var loaded = ReadLines(fileName);
-            lines = TextFileCache.GetOrAdd(fileName, loaded);
-            return true;
+            try
+            {
+                using (File.Create(cacheKey)) { }
+            }
+            catch (Exception exception) when (IsListFileFailure(exception))
+            {
+                lines = Array.Empty<string>();
+                return false;
+            }
         }
-        catch (Exception exception) when (IsListFileFailure(exception))
+
+        var loaded = ReadLines(cacheKey);
+        lines = TextFileCache.GetOrAdd(cacheKey, loaded);
+        return true;
+    }
+
+    private static string TrimDelphi(string value)
+    {
+        // SysUtils.Trim removes only UTF-16 code units U+0000 through U+0020.
+        var start = 0;
+        var end = value.Length;
+        while (start < end && value[start] <= '\u0020') start++;
+        while (end > start && value[end - 1] <= '\u0020') end--;
+        return value[start..end];
+    }
+
+    private static string GetValidStr3Ex(string source, out string field, char divider)
+    {
+        field = source;
+        var length = source.Length;
+        if (length == 0) return string.Empty;
+
+        var isStart = false;
+        var startIndex = 0;
+        for (var index = 0; index < length; index++)
         {
-            lines = Array.Empty<string>();
+            var current = source[index];
+            if (current == divider)
+            {
+                if (isStart)
+                {
+                    field = source[startIndex..index];
+                    return source[(index + 1)..];
+                }
+
+                startIndex = index + 1;
+            }
+            else if (!isStart)
+            {
+                isStart = true;
+                startIndex = index;
+            }
+        }
+
+        if (startIndex > 0)
+            field = source[startIndex..];
+        return string.Empty;
+    }
+
+    private static bool EqualsDelphiText(string? left, string? right, bool caseSensitive)
+    {
+        left ??= string.Empty;
+        right ??= string.Empty;
+        if (caseSensitive)
+            return string.Equals(left, right, StringComparison.Ordinal);
+        if (left.Length != right.Length)
             return false;
-        }
+        for (var index = 0; index < left.Length; index++)
+            if (UpCaseAscii(left[index]) != UpCaseAscii(right[index]))
+                return false;
+        return true;
+    }
+
+    private static bool CompareLStr(string? source, string target, int count)
+    {
+        if (source is null || count <= 0 || source.Length < count || target.Length < count)
+            return false;
+        for (var index = 0; index < count; index++)
+            if (UpCaseAscii(source[index]) != UpCaseAscii(target[index]))
+                return false;
+        return true;
+    }
+
+    private static char UpCaseAscii(char value) =>
+        value is >= 'a' and <= 'z' ? (char)(value - ('a' - 'A')) : value;
+
+    private static string ToUpperAscii(string value)
+    {
+        var first = 0;
+        while (first < value.Length && value[first] is not (>= 'a' and <= 'z')) first++;
+        if (first == value.Length) return value;
+
+        var characters = value.ToCharArray();
+        for (var index = first; index < characters.Length; index++)
+            if (characters[index] is >= 'a' and <= 'z')
+                characters[index] = (char)(characters[index] - ('a' - 'A'));
+        return new string(characters);
+    }
+
+    private static string ToLowerAscii(string value)
+    {
+        var first = 0;
+        while (first < value.Length && value[first] is not (>= 'A' and <= 'Z')) first++;
+        if (first == value.Length) return value;
+
+        var characters = value.ToCharArray();
+        for (var index = first; index < characters.Length; index++)
+            if (characters[index] is >= 'A' and <= 'Z')
+                characters[index] = (char)(characters[index] + ('a' - 'A'));
+        return new string(characters);
     }
 }
 

@@ -99,6 +99,8 @@
     <Compile Include="staged\M2Engine\RecoveredSlices\Wave9_083_GroupItemNameComparisonPolicy.cs" />
     <Compile Include="staged\M2Engine\GrobalItemRecords.cs" />
     <Compile Include="staged\M2Engine\M2DataCommon.cs" />
+    <Compile Include="staged\M2Engine\StorageDbProvider.cs" />
+    <Compile Include="staged\M2Engine\StorageDbProviderAdapter.cs" />
     <Compile Include="staged\M2Engine\UserShopDB_Old.cs" />
     <Compile Include="staged\RunGate-NewIOCP2\DesUtils.cs" />
     <Compile Include="staged\RunGate-NewIOCP2\DesNew2.cs" />

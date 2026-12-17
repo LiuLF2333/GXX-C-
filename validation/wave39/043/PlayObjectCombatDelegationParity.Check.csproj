@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="ValidatorStubs.cs" />
+    <Compile Include="../../../staged/M2Engine/DummyInventoryRuntime.cs" Link="DummyInventoryRuntime.cs" />
+    <Compile Include="../../../staged/M2Engine/DummyMapEnvironment.cs" Link="DummyMapEnvironment.cs" />
+    <Compile Include="../../../staged/M2Engine/DummyNpcPluginRuntime.cs" Link="DummyNpcPluginRuntime.cs" />
+    <Compile Include="../../../staged/M2Engine/DummyObjectConfiguration.cs" Link="DummyObjectConfiguration.cs" />
+    <Compile Include="../../../staged/M2Engine/DummyPickupTargetPolicy.cs" Link="DummyPickupTargetPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/M2LegacyTypeAliases.cs" Link="M2LegacyTypeAliases.cs" />
+    <Compile Include="../../../staged/M2Engine/M2UserMagic.cs" Link="M2UserMagic.cs" />
+    <Compile Include="../../../staged/M2Engine/ObjDummy.cs" Link="ObjDummy.cs" />
+    <Compile Include="../../../staged/M2Engine/PlayObjectCombatDelegation.cs" Link="PlayObjectCombatDelegation.cs" />
+    <Compile Include="../../../staged/M2Engine/TPlayObjectSessionIdentity.cs" Link="TPlayObjectSessionIdentity.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/BaseObjectLegacyState.cs" Link="BaseObjectLegacyState.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/BaseObjectPickupState.cs" Link="BaseObjectPickupState.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/DummyPathMovementPolicy.cs" Link="DummyPathMovementPolicy.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/M2GameplayConstants.cs" Link="M2GameplayConstants.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ObjDummyCombatConstants.cs" Link="ObjDummyCombatConstants.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ObjDummyItemExistence.cs" Link="ObjDummyItemExistence.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ObjDummyMovementState.cs" Link="ObjDummyMovementState.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ObjDummyPickupFind.cs" Link="ObjDummyPickupFind.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ObjDummyPickupOperations.cs" Link="ObjDummyPickupOperations.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/ObjDummyPickupPriority.cs" Link="ObjDummyPickupPriority.cs" />
+    <Compile Include="../../../staged/M2Engine/RecoveredSlices/TBaseObjectCombatSkillFields.cs" Link="TBaseObjectCombatSkillFields.cs" />
+    <None Include="../../../../M2Engine/ObjBase.pas" Link="ObjBase.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjDummy.pas" Link="ObjDummy.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/ObjPlayer.pas" Link="ObjPlayer.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../staged/M2Engine/ObjDummy.cs" Link="ObjDummy.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

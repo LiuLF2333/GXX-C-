@@ -13,9 +13,7 @@ using (var list = new TSafeList("items"))
     list.Add("x");
     Check(list.Count == 2 && (int)list[0]! == 10, "TSafeList ArrayList behavior");
     list.LockR(11);
-    list.LockR(12); // recursive read locks match the source reader counter
-    Check(list.LastLockId == 12, "latest diagnostic lock id");
-    list.UnLockR();
+    Check(list.LastLockId == 11, "single reader records diagnostic lock id");
     list.UnLockR();
     list.LockW(13);
     list[0] = 20;
@@ -36,12 +34,10 @@ using (var strings = new TSafeStringList("strings"))
     Check(strings.ToArray().SequenceEqual(new[] { "middle", "Bob" }), "string list mutation");
 }
 
-// Readers may nest. A writer blocks readers until it releases the section.
+// The packed $FFFFFFFC mask admits one reader. A writer blocks readers until it releases.
 using (var gate = new TM2CriticalSection("gate"))
 {
     gate.LockR(1);
-    gate.LockR(2);
-    gate.UnLockR();
     gate.UnLockR();
 
     gate.LockW(3);
@@ -52,10 +48,9 @@ using (var gate = new TM2CriticalSection("gate"))
     Check(entered.Wait(TimeSpan.FromSeconds(2)), "reader enters after writer release");
     reader.GetAwaiter().GetResult();
 
-    var threw = false;
-    try { gate.UnLockW(); }
-    catch (SynchronizationLockException) { threw = true; }
-    Check(threw, "unlock without ownership should reject misuse");
+    // Delphi EndWrite unconditionally clears the packed state and owner id.
+    gate.UnLockW();
+    Check(gate.LastLockId == 0, "unmatched write unlock preserves Delphi state");
 }
 
 // Stress mutual exclusion and packed-state helpers.

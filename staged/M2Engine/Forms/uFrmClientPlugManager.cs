@@ -73,17 +73,7 @@ public sealed class ClientPlugManifest
     }
 
     internal static Encoding GetWindowsAnsiEncoding()
-    {
-        if (!OperatingSystem.IsWindows()) return Encoding.Latin1;
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        // Delphi's unqualified ShortString uses the Windows system ANSI code page,
-        // independently of a thread's CurrentCulture.
-        return Encoding.GetEncoding(checked((int)GetACP()),
-            EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
-    }
-
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
-    private static extern uint GetACP();
+        => ClientPlugShortStringPolicy.GetWindowsAnsiEncoding();
 
     public void Reload()
     {
@@ -98,14 +88,21 @@ public sealed class ClientPlugManifest
         bool isFirstResult = true;
         foreach (string file in _host.EnumerateDllFiles(directory))
         {
-            if (!isFirstResult && _host.IsTerminated)
-                break;
+            if (!isFirstResult)
+            {
+                if (_host.IsTerminated)
+                    break;
+
+                // FindNext increments the count and may pump before the current result is stored.
+                findNextCount = unchecked(findNextCount + 1);
+                if (findNextCount % 100 == 0)
+                    _host.ProcessMessages();
+            }
+
             // TPlugClientInfo stores sFileName in a 255-byte Delphi ShortString.
-            string shortFileName = ToShortString(file, 255, _legacyEncoding);
+            string shortFileName = ToShortString(
+                file, ClientPlugShortStringPolicy.FileNameCapacityBytes, _legacyEncoding);
             _plugins.Add(new PlugClientInfo(shortFileName, ComputeMd5(shortFileName)));
-            // FindFirst does not increment nFileCount; only successful FindNext calls do.
-            if (!isFirstResult && ++findNextCount % 100 == 0)
-                _host.ProcessMessages();
             isFirstResult = false;
         }
 
@@ -128,24 +125,148 @@ public sealed class ClientPlugManifest
                 FileShare.ReadWrite | FileShare.Delete);
             return Convert.ToHexString(MD5.HashData(stream)).ToLowerInvariant();
         }
-        catch (IOException)
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException
+            or ArgumentException
+            or NotSupportedException
+            or System.Security.SecurityException)
         {
             // The Delphi helper's MD5File finalizes an untouched context when opening fails.
             return Convert.ToHexString(MD5.HashData(ReadOnlySpan<byte>.Empty)).ToLowerInvariant();
         }
-        catch (UnauthorizedAccessException)
+    }
+
+    internal static string ToShortString(string? value, int maximumBytes, Encoding encoding)
+        => ClientPlugShortStringPolicy.Fit(value, maximumBytes, encoding);
+}
+
+/// <summary>
+/// Delphi ShortString assignment in the active Windows ANSI code page. Conversion
+/// uses Win32 flags-zero best fit, caps the stored payload in bytes, and decodes
+/// the retained bytes again; an incomplete trailing DBCS sequence becomes '?'.
+/// </summary>
+internal static class ClientPlugShortStringPolicy
+{
+    internal const int FileNameCapacityBytes = 255;
+
+    internal static Encoding GetWindowsAnsiEncoding()
+    {
+        if (!OperatingSystem.IsWindows())
+            return Encoding.Latin1;
+
+        uint activeCodePage;
+        try
         {
-            return Convert.ToHexString(MD5.HashData(ReadOnlySpan<byte>.Empty)).ToLowerInvariant();
+            activeCodePage = GetACP();
+        }
+        catch (Exception exception) when (exception is DllNotFoundException
+            or EntryPointNotFoundException
+            or BadImageFormatException)
+        {
+            return Encoding.Latin1;
+        }
+
+        return ResolveWindowsAnsiEncoding(activeCodePage);
+    }
+
+    internal static Encoding ResolveWindowsAnsiEncoding(uint activeCodePage)
+    {
+        if (activeCodePage <= int.MaxValue &&
+            TryCreateAnsiEncoding(checked((int)activeCodePage), out Encoding encoding))
+        {
+            return encoding;
+        }
+
+        return Encoding.Latin1;
+    }
+
+    internal static bool TryCreateAnsiEncoding(int codePage, out Encoding encoding)
+    {
+        encoding = Encoding.Latin1;
+        if (codePage is <= 0 or > ushort.MaxValue)
+            return false;
+
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        try
+        {
+            encoding = Encoding.GetEncoding(
+                codePage, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
         }
     }
 
-    private static string ToShortString(string value, int maximumBytes, Encoding encoding)
+    internal static string Fit(string? value, int maximumBytes, Encoding encoding)
     {
-        byte[] bytes = encoding.GetBytes(value);
-        if (bytes.Length <= maximumBytes)
-            return value;
-        return encoding.GetString(bytes.AsSpan(0, maximumBytes));
+        ArgumentNullException.ThrowIfNull(encoding);
+        ArgumentOutOfRangeException.ThrowIfNegative(maximumBytes);
+
+        string text = value ?? string.Empty;
+        if (text.Length == 0 || maximumBytes == 0)
+            return string.Empty;
+
+        // _UStrToString first bounds the UTF-16 source to MaxLen code units.
+        string source = text.Length <= maximumBytes ? text : text.Substring(0, maximumBytes);
+        byte[] bytes;
+        if (OperatingSystem.IsWindows() &&
+            encoding.CodePage > 0 &&
+            TryEncodeWindowsAnsi(source, encoding.CodePage, out byte[] nativeBytes))
+        {
+            bytes = nativeBytes;
+        }
+        else
+        {
+            bytes = encoding.GetBytes(source);
+        }
+
+        return encoding.GetString(bytes, 0, Math.Min(bytes.Length, maximumBytes));
     }
+
+    private static bool TryEncodeWindowsAnsi(string source, int codePage, out byte[] bytes)
+    {
+        uint nativeCodePage = checked((uint)codePage);
+        int required = WideCharToMultiByte(
+            nativeCodePage, 0, source, source.Length, null, 0, IntPtr.Zero, IntPtr.Zero);
+        if (required <= 0)
+        {
+            bytes = Array.Empty<byte>();
+            return false;
+        }
+
+        byte[] buffer = new byte[required];
+        int written = WideCharToMultiByte(
+            nativeCodePage, 0, source, source.Length, buffer, buffer.Length, IntPtr.Zero, IntPtr.Zero);
+        if (written != required)
+        {
+            bytes = Array.Empty<byte>();
+            return false;
+        }
+
+        bytes = buffer;
+        return true;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetACP", ExactSpelling = true)]
+    private static extern uint GetACP();
+
+    [System.Runtime.InteropServices.DllImport(
+        "kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling = true)]
+    private static extern int WideCharToMultiByte(
+        uint codePage,
+        uint flags,
+        string wideChars,
+        int wideCharCount,
+        [System.Runtime.InteropServices.Out] byte[]? multiBytes,
+        int multiByteCount,
+        IntPtr defaultChar,
+        IntPtr usedDefaultChar);
 }
 
 /// <summary>WinForms port of uFrmClientPlugManager.pas.</summary>
@@ -154,25 +275,48 @@ public sealed class TFrmClientPlugManager : Form
     private readonly IClientPlugManagerHost _host;
     private readonly ClientPlugManifest _manifest;
 
-    public ListBox ListBoxPlugin { get; } = new();
-    public Button ButtonRef { get; } = new();
+    public ListBox ListBoxPlugin { get; }
+    public Button ButtonRef { get; }
     public ClientPlugManifest Manifest => _manifest;
 
     public TFrmClientPlugManager(IClientPlugManagerHost host, ClientPlugManifest? manifest = null)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _manifest = manifest ?? new ClientPlugManifest(host);
+        Name = "FrmClientPlugManager";
         Text = "客户端插件管理";
+        BackColor = System.Drawing.SystemColors.Control;
+        ForeColor = System.Drawing.SystemColors.WindowText;
+        AutoScaleMode = AutoScaleMode.None;
+        Font = new System.Drawing.Font(
+            "Tahoma", 8.25f, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
         ClientSize = new System.Drawing.Size(625, 243);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
         MinimizeBox = false;
 
+        ListBoxPlugin = new ListBox
+        {
+            Name = "ListBoxPlugin",
+            Font = Font,
+            Enabled = true,
+            Visible = true,
+            TabIndex = 0,
+            IntegralHeight = false,
+            ItemHeight = 13
+        };
         ListBoxPlugin.SetBounds(9, 9, 518, 217);
-        ListBoxPlugin.IntegralHeight = false;
+        ButtonRef = new Button
+        {
+            Name = "ButtonRef",
+            Font = Font,
+            Text = "刷新(&R)",
+            Enabled = true,
+            Visible = true,
+            TabIndex = 1
+        };
         ButtonRef.SetBounds(534, 9, 81, 27);
-        ButtonRef.Text = "刷新(&R)";
         ButtonRef.Click += (_, _) => RefreshPlugins();
         Controls.Add(ListBoxPlugin);
         Controls.Add(ButtonRef);

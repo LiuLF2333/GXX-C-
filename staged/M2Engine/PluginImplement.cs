@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -15,11 +14,81 @@ namespace GameOfGeeM2.CSharp.M2Engine;
 /// </summary>
 public static class PluginImplement
 {
+    private static readonly byte[] ZeroBytes = new byte[4096];
+
+    public static nint TMemoryAlloc(int size)
+    {
+        if (size <= 0) return 0;
+        nint result = 0;
+        try
+        {
+            result = Marshal.AllocHGlobal(size);
+            ClearNativeMemory(result, size);
+            return result;
+        }
+        catch (Exception)
+        {
+            if (result != 0)
+            {
+                try
+                {
+                    Marshal.FreeHGlobal(result);
+                }
+                catch (Exception)
+                {
+                }
+            }
+            return 0;
+        }
+    }
+
+    public static void TMemoryFree(nint pointer)
+    {
+        if (pointer == 0) return;
+        try
+        {
+            Marshal.FreeHGlobal(pointer);
+        }
+        catch (Exception)
+        {
+            // Delphi logs the exception and returns; this managed slice has no log sink.
+        }
+    }
+
+    public static void TMemoryRealloc(nint pointer, int size)
+    {
+        try
+        {
+            if (size <= 0)
+            {
+                if (pointer != 0) Marshal.FreeHGlobal(pointer);
+                return;
+            }
+            // The Delphi declaration passes P by value and drops ReallocMem's result.
+            _ = Marshal.ReAllocHGlobal(pointer, size);
+        }
+        catch (Exception)
+        {
+            // Delphi catches allocation failures and leaves the caller's P unchanged.
+        }
+    }
+
+    private static void ClearNativeMemory(nint pointer, int length)
+    {
+        int offset = 0;
+        while (offset < length)
+        {
+            int count = Math.Min(ZeroBytes.Length, length - offset);
+            Marshal.Copy(ZeroBytes, 0, pointer + offset, count);
+            offset += count;
+        }
+    }
+
     public static PluginTList TListCreate() => new();
-    public static void TListFree(PluginTList list) => list.Dispose();
+    public static void TListFree(PluginTList? list) => list?.Dispose();
     public static int TListCount(PluginTList list) => list.Count;
     public static void TListClear(PluginTList list) => list.Clear();
-    public static int TListAdd(PluginTList list, nint item) => list.Add(item);
+    public static void TListAdd(PluginTList list, nint item) { _ = list.Add(item); }
     public static void TListInsert(PluginTList list, int index, nint item) => list.Insert(index, item);
     public static void TListRemove(PluginTList list, nint item) => list.Remove(item);
     public static void TListDelete(PluginTList list, int index) => list.Delete(index);
@@ -29,9 +98,10 @@ public static class PluginImplement
     public static void TListExchange(PluginTList list, int first, int second) => list.Exchange(first, second);
     public static void TListCopyTo(PluginTList source, PluginTList destination) => destination.Assign(source);
 
+    public static PluginStringList TStringListCreate() => new();
     public static PluginStringList TStringListCreate(Encoding ansiEncoding, StringComparer? comparer = null) =>
         new(ansiEncoding, comparer);
-    public static void TStringListFree(PluginStringList list) => list.Dispose();
+    public static void TStringListFree(PluginStringList? list) => list?.Dispose();
     public static bool TStringListGetCaseSensitive(PluginStringList list) => list.CaseSensitive;
     public static void TStringListSetCaseSensitive(PluginStringList list, bool value) => list.CaseSensitive = value;
     public static bool TStringListGetSorted(PluginStringList list) => list.Sorted;
@@ -43,8 +113,8 @@ public static class PluginImplement
     public static bool TStringListGetText(PluginStringList list, Span<byte> destination, ref uint destinationLength) =>
         list.CopyTextTo(destination, ref destinationLength);
     public static void TStringListSetText(PluginStringList list, ReadOnlySpan<byte> source) => list.SetText(source);
-    public static int TStringListAdd(PluginStringList list, string value) => list.Add(value);
-    public static int TStringListAddObject(PluginStringList list, string value, nint obj) => list.Add(value, obj);
+    public static void TStringListAdd(PluginStringList list, string value) { _ = list.Add(value); }
+    public static void TStringListAddObject(PluginStringList list, string value, nint obj) { _ = list.Add(value, obj); }
     public static void TStringListInsert(PluginStringList list, int index, string value) => list.Insert(index, value);
     public static void TStringListInsertObject(PluginStringList list, int index, string value, nint obj) => list.Insert(index, value, obj);
     public static void TStringListRemove(PluginStringList list, string value) => list.Remove(value);
@@ -63,7 +133,7 @@ public static class PluginImplement
     public static void TStringListCopyTo(PluginStringList source, PluginStringList destination) => destination.Assign(source);
 
     public static PluginMemoryStream TMemoryStreamCreate() => new();
-    public static void TMemoryStreamFree(PluginMemoryStream stream) => stream.Dispose();
+    public static void TMemoryStreamFree(PluginMemoryStream? stream) => stream?.Dispose();
     public static long TMemoryStreamGetSize(PluginMemoryStream stream) => stream.Length;
     public static void TMemoryStreamSetSize(PluginMemoryStream stream, int size) => stream.SetLength(size);
     public static void TMemoryStreamClear(PluginMemoryStream stream) => stream.Clear();
@@ -110,8 +180,9 @@ public sealed class PluginTList : IDisposable
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(source);
+        nint[] items = source.Snapshot();
         _items.Clear();
-        _items.AddRange(source.Snapshot());
+        if (!ReferenceEquals(source, this)) _items.AddRange(items);
     }
 
     internal nint[] Snapshot() { ThrowIfDisposed(); return _items.ToArray(); }
@@ -123,34 +194,52 @@ public enum PluginDuplicates { Ignore, Accept }
 
 /// <summary>
 /// Managed TStringList compatibility subset used by plugin helper functions.
-/// Encoding is injected because PAnsiChar depends on the server's active ANSI code page.
+/// Bridge buffers use the injected server ANSI code page; file I/O tracks the
+/// TStrings file encoding separately so BOM detection does not change PAnsiChar.
 /// </summary>
 public sealed class PluginStringList : IDisposable
 {
+    private static readonly byte[] Utf8Preamble = Encoding.UTF8.GetPreamble();
+    private static readonly byte[] Utf16LePreamble = Encoding.Unicode.GetPreamble();
+    private static readonly byte[] Utf16BePreamble = Encoding.BigEndianUnicode.GetPreamble();
+
     private readonly List<Entry> _items = new();
-    private readonly Encoding _encoding;
+    private Encoding _defaultEncoding;
+    private Encoding? _fileEncoding;
     private StringComparer _comparer;
+    private bool _caseSensitive;
+    private bool _sorted;
+    private PluginDuplicates _duplicates;
     private bool _disposed;
 
     private readonly record struct Entry(string Text, nint ObjectHandle);
 
+    public PluginStringList() : this(ResolveDefaultAnsiEncoding()) { }
+
     public PluginStringList(Encoding ansiEncoding, StringComparer? comparer = null)
     {
-        _encoding = ansiEncoding ?? throw new ArgumentNullException(nameof(ansiEncoding));
+        _defaultEncoding = ansiEncoding ?? throw new ArgumentNullException(nameof(ansiEncoding));
         _comparer = comparer ?? StringComparer.OrdinalIgnoreCase;
-        Duplicates = PluginDuplicates.Ignore;
+        _caseSensitive = _comparer.Equals(StringComparer.Ordinal);
+        _duplicates = PluginDuplicates.Ignore;
     }
 
     public int Count { get { ThrowIfDisposed(); return _items.Count; } }
     public bool CaseSensitive
     {
-        get { ThrowIfDisposed(); return _comparer.Equals(StringComparer.Ordinal); }
+        get { ThrowIfDisposed(); return _caseSensitive; }
         set
         {
             ThrowIfDisposed();
-            if (CaseSensitive == value) return;
+            if (_caseSensitive == value) return;
+            _caseSensitive = value;
             _comparer = value ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
-            if (_sorted) SortItems();
+            if (_sorted)
+            {
+                _sorted = false;
+                SortItems();
+                _sorted = true;
+            }
         }
     }
     public bool Sorted
@@ -160,12 +249,15 @@ public sealed class PluginStringList : IDisposable
         {
             ThrowIfDisposed();
             if (_sorted == value) return;
-            _sorted = value;
             if (value) SortItems();
+            _sorted = value;
         }
     }
-    private bool _sorted;
-    public PluginDuplicates Duplicates { get; set; }
+    public PluginDuplicates Duplicates
+    {
+        get { ThrowIfDisposed(); return _duplicates; }
+        set { ThrowIfDisposed(); _duplicates = value; }
+    }
 
     public int Add(string text) => Add(text, 0);
 
@@ -176,7 +268,7 @@ public sealed class PluginStringList : IDisposable
         if (_sorted)
         {
             bool found = Find(text, out int index);
-            if (found && Duplicates == PluginDuplicates.Ignore) return index;
+            if (found && _duplicates == PluginDuplicates.Ignore) return index;
             _items.Insert(index, new Entry(text, objectHandle));
             return index;
         }
@@ -188,8 +280,8 @@ public sealed class PluginStringList : IDisposable
     public void Insert(int index, string text, nint objectHandle)
     {
         ThrowIfDisposed();
-        ArgumentNullException.ThrowIfNull(text);
         if (_sorted) throw new InvalidOperationException("Cannot insert into a sorted list.");
+        ArgumentNullException.ThrowIfNull(text);
         _items.Insert(index, new Entry(text, objectHandle));
     }
 
@@ -201,33 +293,47 @@ public sealed class PluginStringList : IDisposable
 
     public void Delete(int index) { ThrowIfDisposed(); _items.RemoveAt(index); }
     public string GetString(int index) { ThrowIfDisposed(); return _items[index].Text; }
-    public void SetString(int index, string text) { ThrowIfDisposed(); ArgumentNullException.ThrowIfNull(text); _items[index] = _items[index] with { Text = text }; }
+    public void SetString(int index, string text)
+    {
+        ThrowIfDisposed();
+        if (_sorted) throw new InvalidOperationException("Cannot replace an item in a sorted list.");
+        ArgumentNullException.ThrowIfNull(text);
+        _items[index] = _items[index] with { Text = text };
+    }
     public nint GetObject(int index) { ThrowIfDisposed(); return _items[index].ObjectHandle; }
     public void SetObject(int index, nint value) { ThrowIfDisposed(); _items[index] = _items[index] with { ObjectHandle = value }; }
     public int IndexOfObject(nint value) { ThrowIfDisposed(); return _items.FindIndex(entry => entry.ObjectHandle == value); }
-    public int IndexOf(string text) { ThrowIfDisposed(); return _items.FindIndex(entry => _comparer.Equals(entry.Text, text)); }
+    public int IndexOf(string text)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(text);
+        if (_sorted) return Find(text, out int index) ? index : -1;
+        return _items.FindIndex(entry => _comparer.Equals(entry.Text, text));
+    }
 
     public bool Find(string text, out int index)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(text);
-        if (!_sorted)
-        {
-            index = IndexOf(text);
-            return index >= 0;
-        }
-
+        bool found = false;
         int low = 0, high = _items.Count - 1;
         while (low <= high)
         {
             int middle = low + ((high - low) >> 1);
             int comparison = _comparer.Compare(_items[middle].Text, text);
             if (comparison < 0) low = middle + 1;
-            else if (comparison > 0) high = middle - 1;
-            else { index = middle; return true; }
+            else
+            {
+                high = middle - 1;
+                if (comparison == 0)
+                {
+                    found = true;
+                    if (_duplicates != PluginDuplicates.Accept) low = middle;
+                }
+            }
         }
         index = low;
-        return false;
+        return found;
     }
 
     public void Exchange(int first, int second)
@@ -242,19 +348,21 @@ public sealed class PluginStringList : IDisposable
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(source);
+        Entry[] items = source.Snapshot();
+        _defaultEncoding = source._defaultEncoding;
+        _fileEncoding = source._fileEncoding;
+        _comparer = source._comparer;
+        _caseSensitive = source._caseSensitive;
+        _sorted = source._sorted;
+        _duplicates = source._duplicates;
         _items.Clear();
-        _items.AddRange(source.Snapshot());
-        _sorted = source.Sorted;
-        Duplicates = source.Duplicates;
-        CaseSensitive = source.CaseSensitive;
+        if (!ReferenceEquals(source, this)) _items.AddRange(items);
     }
 
     public byte[] GetTextBytes()
     {
         ThrowIfDisposed();
-        if (_items.Count == 0) return Array.Empty<byte>();
-        string text = string.Concat(_items.Select(entry => entry.Text + "\r\n"));
-        return _encoding.GetBytes(text);
+        return _defaultEncoding.GetBytes(GetText());
     }
 
     /// <summary>Mirrors the Delphi buffer contract: capacity must include one trailing NUL byte.</summary>
@@ -263,13 +371,41 @@ public sealed class PluginStringList : IDisposable
     public bool CopyItemTo(int index, Span<byte> destination, ref uint destinationLength)
     {
         ThrowIfDisposed();
-        return CopyNullTerminated(_encoding.GetBytes(GetString(index)), destination, ref destinationLength);
+        return CopyNullTerminated(_defaultEncoding.GetBytes(GetString(index)), destination, ref destinationLength);
     }
 
     public void SetText(ReadOnlySpan<byte> source)
     {
         ThrowIfDisposed();
-        string text = _encoding.GetString(source);
+        SetTextCore(_defaultEncoding.GetString(source));
+    }
+
+    /// <summary>Loads a file using Delphi TStrings BOM detection and updates the file encoding.</summary>
+    public void LoadFromFile(string fileName)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(fileName);
+        byte[] data = File.ReadAllBytes(fileName);
+        (Encoding encoding, int preambleLength) = DetectFileEncoding(data, _defaultEncoding);
+        _fileEncoding = encoding;
+        SetTextCore(encoding.GetString(data, preambleLength, data.Length - preambleLength));
+    }
+
+    /// <summary>Writes the Delphi TStrings text and any encoding preamble with exclusive create.</summary>
+    public void SaveToFile(string fileName)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(fileName);
+        using FileStream file = new(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
+        Encoding encoding = _fileEncoding ?? _defaultEncoding;
+        byte[] content = encoding.GetBytes(GetText());
+        byte[] preamble = encoding.GetPreamble();
+        if (preamble.Length != 0) file.Write(preamble);
+        file.Write(content);
+    }
+
+    private void SetTextCore(string text)
+    {
         _items.Clear();
         if (text.Length == 0) return;
 
@@ -284,20 +420,38 @@ public sealed class PluginStringList : IDisposable
         if (start < text.Length) Add(text[start..]);
     }
 
-    /// <summary>Loads the exact bytes used by Delphi TStringList.LoadFromFile.</summary>
-    public void LoadFromFile(string fileName)
+    private string GetText()
     {
-        ThrowIfDisposed();
-        ArgumentNullException.ThrowIfNull(fileName);
-        SetText(File.ReadAllBytes(fileName));
+        if (_items.Count == 0) return string.Empty;
+        StringBuilder builder = new();
+        foreach (Entry entry in _items)
+        {
+            builder.Append(entry.Text);
+            builder.Append("\r\n");
+        }
+        return builder.ToString();
     }
 
-    /// <summary>Writes BOM-less ANSI bytes and CRLF separators like TStringList.SaveToFile.</summary>
-    public void SaveToFile(string fileName)
+    private static Encoding ResolveDefaultAnsiEncoding()
     {
-        ThrowIfDisposed();
-        ArgumentNullException.ThrowIfNull(fileName);
-        File.WriteAllBytes(fileName, GetTextBytes());
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        try
+        {
+            return Encoding.GetEncoding(0);
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
+        {
+            return Encoding.Default;
+        }
+    }
+
+    private static (Encoding Encoding, int PreambleLength) DetectFileEncoding(byte[] data, Encoding defaultEncoding)
+    {
+        ReadOnlySpan<byte> bytes = data;
+        if (bytes.StartsWith(Utf8Preamble)) return (Encoding.UTF8, Utf8Preamble.Length);
+        if (bytes.StartsWith(Utf16LePreamble)) return (Encoding.Unicode, Utf16LePreamble.Length);
+        if (bytes.StartsWith(Utf16BePreamble)) return (Encoding.BigEndianUnicode, Utf16BePreamble.Length);
+        return (defaultEncoding, 0);
     }
 
     private static bool CopyNullTerminated(ReadOnlySpan<byte> bytes, Span<byte> destination, ref uint length)
@@ -325,42 +479,113 @@ public sealed class PluginStringList : IDisposable
 /// <summary>Memory stream adapter preserving Delphi's TSeekOrigin ordinal values.</summary>
 public sealed class PluginMemoryStream : IDisposable
 {
-    private readonly MemoryStream _stream = new();
+    private const int MemoryDelta = 0x2000;
+
+    private byte[] _buffer = Array.Empty<byte>();
+    private int _length;
+    private long _position;
     private GCHandle _memoryPin;
-    private byte[]? _memorySnapshot;
     private bool _disposed;
-    public long Length { get { ThrowIfDisposed(); return _stream.Length; } }
-    public long Position { get { ThrowIfDisposed(); return _stream.Position; } set { ThrowIfDisposed(); _stream.Position = value; } }
-    public int Read(Span<byte> buffer) { ThrowIfDisposed(); return _stream.Read(buffer); }
-    public int Write(ReadOnlySpan<byte> buffer) { ThrowIfDisposed(); ReleaseMemoryPin(); _stream.Write(buffer); return buffer.Length; }
-    public byte[] ToArray() { ThrowIfDisposed(); return _stream.ToArray(); }
+
+    public long Length { get { ThrowIfDisposed(); return _length; } }
+    public long Position { get { ThrowIfDisposed(); return _position; } set { ThrowIfDisposed(); _position = value; } }
+
+    public int Read(Span<byte> buffer)
+    {
+        ThrowIfDisposed();
+        if (_position < 0 || _position >= _length) return 0;
+        int offset = (int)_position;
+        int count = Math.Min(buffer.Length, _length - offset);
+        _buffer.AsSpan(offset, count).CopyTo(buffer);
+        _position += count;
+        return count;
+    }
+
+    public int Write(ReadOnlySpan<byte> buffer)
+    {
+        ThrowIfDisposed();
+        if (_position < 0) return 0;
+        long end = unchecked(_position + buffer.Length);
+        if (end <= 0) return 0;
+        if (end > int.MaxValue)
+            throw new IOException("The memory stream size exceeds the supported range.");
+
+        int newLength = (int)end;
+        if (newLength > _length)
+        {
+            EnsureCapacity(newLength);
+            if (newLength > _length) _buffer.AsSpan(_length, newLength - _length).Clear();
+            _length = newLength;
+        }
+
+        buffer.CopyTo(_buffer.AsSpan((int)_position, buffer.Length));
+        _position = end;
+        return buffer.Length;
+    }
+
+    public byte[] ToArray()
+    {
+        ThrowIfDisposed();
+        return _buffer.AsSpan(0, _length).ToArray();
+    }
+
     /// <summary>
-    /// Returns a temporary pinned snapshot suitable for the native Memory
-    /// helper.  The pointer remains valid until the next call, mutation, or
-    /// disposal; callers must copy the bytes before then.
+    /// Pins and returns the stream's actual backing bytes. Writes through the
+    /// pointer are visible to the stream. The pointer is invalidated when the
+    /// buffer is cleared, reallocated, replaced, or disposed.
     /// </summary>
     public nint Memory()
     {
         ThrowIfDisposed();
-        ReleaseMemoryPin();
-        _memorySnapshot = _stream.ToArray();
-        if (_memorySnapshot.Length == 0) return 0;
-        _memoryPin = GCHandle.Alloc(_memorySnapshot, GCHandleType.Pinned);
+        if (_length == 0) return 0;
+        if (!_memoryPin.IsAllocated) _memoryPin = GCHandle.Alloc(_buffer, GCHandleType.Pinned);
         return _memoryPin.AddrOfPinnedObject();
     }
-    public void Clear() { ThrowIfDisposed(); ReleaseMemoryPin(); _stream.SetLength(0); _stream.Position = 0; }
-    public void SetLength(int size) { ThrowIfDisposed(); _stream.SetLength(size); ReleaseMemoryPin(); }
+
+    public void Clear()
+    {
+        ThrowIfDisposed();
+        ReleaseMemoryPin();
+        _buffer = Array.Empty<byte>();
+        _length = 0;
+        _position = 0;
+    }
+
+    public void SetLength(int size)
+    {
+        ThrowIfDisposed();
+        if (size < 0) throw new ArgumentOutOfRangeException(nameof(size));
+
+        if (size == 0)
+        {
+            ReleaseMemoryPin();
+            _buffer = Array.Empty<byte>();
+        }
+        else if (size > _buffer.Length)
+        {
+            byte[] replacement = new byte[RoundCapacity(size)];
+            Buffer.BlockCopy(_buffer, 0, replacement, 0, _length);
+            ReleaseMemoryPin();
+            _buffer = replacement;
+        }
+        else if (size > _length)
+        {
+            _buffer.AsSpan(_length, size - _length).Clear();
+        }
+
+        _length = size;
+        if (_position > size) _position = size;
+    }
 
     public void LoadFromFile(string fileName)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(fileName);
-        _stream.SetLength(0);
-        _stream.Position = 0;
-        using FileStream file = new(fileName, FileMode.Open, FileAccess.Read, FileShare.Read);
-        file.CopyTo(_stream);
-        _stream.Position = 0;
+        byte[] data = File.ReadAllBytes(fileName);
         ReleaseMemoryPin();
+        _buffer = data;
+        _length = data.Length;
+        if (_position > _length) _position = _length;
     }
 
     public void SaveToFile(string fileName)
@@ -368,31 +593,61 @@ public sealed class PluginMemoryStream : IDisposable
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(fileName);
         using FileStream file = new(fileName, FileMode.Create, FileAccess.Write, FileShare.None);
-        long position = _stream.Position;
-        _stream.Position = 0;
-        _stream.CopyTo(file);
-        _stream.Position = position;
+        if (_length != 0) file.Write(_buffer.AsSpan(0, _length));
     }
 
     public int Seek(int offset, ushort origin)
     {
         ThrowIfDisposed();
-        SeekOrigin seekOrigin = origin switch
+        switch (origin)
         {
-            0 => SeekOrigin.Begin,
-            1 => SeekOrigin.Current,
-            2 => SeekOrigin.End,
-            _ => throw new ArgumentOutOfRangeException(nameof(origin), "Delphi TSeekOrigin must be 0, 1, or 2.")
-        };
-        return checked((int)_stream.Seek(offset, seekOrigin));
+            case 0:
+                _position = offset;
+                break;
+            case 1:
+                _position += offset;
+                break;
+            case 2:
+                _position = _length + (long)offset;
+                break;
+        }
+        return unchecked((int)_position);
+    }
+
+    private void EnsureCapacity(int required)
+    {
+        if (required <= _buffer.Length) return;
+        byte[] replacement = new byte[RoundCapacity(required)];
+        Buffer.BlockCopy(_buffer, 0, replacement, 0, _length);
+        ReleaseMemoryPin();
+        _buffer = replacement;
+    }
+
+    private static int RoundCapacity(int required)
+    {
+        long rounded = ((long)required + (MemoryDelta - 1)) & ~(long)(MemoryDelta - 1);
+        return rounded > int.MaxValue ? required : (int)rounded;
     }
 
     private void ThrowIfDisposed() { ObjectDisposedException.ThrowIf(_disposed, this); }
     private void ReleaseMemoryPin()
     {
         if (_memoryPin.IsAllocated) _memoryPin.Free();
-        _memorySnapshot = null;
     }
 
-    public void Dispose() { if (_disposed) return; ReleaseMemoryPin(); _stream.Dispose(); _disposed = true; }
+    public void Dispose()
+    {
+        if (_disposed) return;
+        ReleaseMemoryPin();
+        _buffer = Array.Empty<byte>();
+        _length = 0;
+        _position = 0;
+        _disposed = true;
+        GC.SuppressFinalize(this);
+    }
+
+    ~PluginMemoryStream()
+    {
+        Dispose();
+    }
 }

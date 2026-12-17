@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using System.Globalization;
 
 namespace GameOfGeeM2.CSharp.M2Engine;
 
@@ -152,7 +153,9 @@ public sealed class MySqlUserShopDB : IDisposable
         {
             var parameter = command.CreateParameter();
             parameter.ParameterName = "@p" + i;
-            parameter.Value = args[i] ?? DBNull.Value;
+            // The Delphi unit binds every text argument through BindParamText; a nil
+            // AnsiString becomes a zero-length non-NULL value rather than SQL NULL.
+            parameter.Value = args[i] ?? "";
             command.Parameters.Add(parameter);
         }
         return command;
@@ -191,6 +194,14 @@ public sealed class MySqlUserShopDB : IDisposable
         return rows;
     }
 
+    private static T? QueryFirst<T>(DbConnection c, DbTransaction? tx, string sql,
+        Func<DbDataReader, T> map, params object?[] args) where T : class
+    {
+        using var command = Command(c, tx, sql, args);
+        using var reader = command.ExecuteReader();
+        return reader.Read() ? map(reader) : null;
+    }
+
     private static void QueryInto<T>(DbConnection c, DbTransaction? tx, string sql,
         Func<DbDataReader, T> map, ICollection<T> rows, params object?[] args)
     {
@@ -199,11 +210,34 @@ public sealed class MySqlUserShopDB : IDisposable
         while (reader.Read()) rows.Add(map(reader));
     }
 
-    private static int Int(DbDataReader r, int index) => r.IsDBNull(index) ? 0 : Convert.ToInt32(r.GetValue(index));
-    private static long Long(DbDataReader r, int index) => r.IsDBNull(index) ? 0 : Convert.ToInt64(r.GetValue(index));
-    private static bool Bool(DbDataReader r, int index) => !r.IsDBNull(index) && Convert.ToBoolean(r.GetValue(index));
-    private static string Text(DbDataReader r, int index) => r.IsDBNull(index) ? "" : Convert.ToString(r.GetValue(index)) ?? "";
-    private static DateTime Date(DbDataReader r, int index) => r.IsDBNull(index) ? DateTime.MinValue : Convert.ToDateTime(r.GetValue(index));
+    private static readonly DateTime DelphiDateZero = DateTime.FromOADate(0);
+
+    private static int IntValue(object? value)
+    {
+        if (value is null or DBNull) return 0;
+        return value is ulong unsigned64
+            ? unchecked((int)unsigned64)
+            : unchecked((int)Convert.ToInt64(value, CultureInfo.InvariantCulture));
+    }
+
+    private static int Int(DbDataReader r, int index) =>
+        r.IsDBNull(index) ? 0 : IntValue(r.GetValue(index));
+
+    private static long Long(DbDataReader r, int index)
+    {
+        if (r.IsDBNull(index)) return 0;
+        var value = r.GetValue(index);
+        return value is ulong unsigned64
+            ? unchecked((long)unsigned64)
+            : Convert.ToInt64(value, CultureInfo.InvariantCulture);
+    }
+
+    // Delphi's Boolean accessor reads one byte from the bound result buffer.
+    private static bool Bool(DbDataReader r, int index) => unchecked((byte)Int(r, index)) != 0;
+    private static string Text(DbDataReader r, int index) =>
+        r.IsDBNull(index) ? "" : Convert.ToString(r.GetValue(index), CultureInfo.InvariantCulture) ?? "";
+    private static DateTime Date(DbDataReader r, int index) =>
+        r.IsDBNull(index) ? DelphiDateZero : Convert.ToDateTime(r.GetValue(index), CultureInfo.InvariantCulture);
 
     private static UserShopRecord MapShop(DbDataReader r, bool withCounts = true) => new()
     {
@@ -249,14 +283,25 @@ public sealed class MySqlUserShopDB : IDisposable
 
     public bool RenameHuman(string oldName, string newName)
     {
-        EnsureInitialized(); using var c = OpenConnection(); using var tx = c.BeginTransaction();
+        EnsureInitialized(); using var c = OpenConnection();
+        DbTransaction? tx = null;
         try
         {
+            tx = c.BeginTransaction();
             Execute(c, tx, "UPDATE UserShop SET HumanName=@p0 WHERE HumanName=@p1", newName, oldName);
             Execute(c, tx, "UPDATE UserShopItem SET BuyerName=@p0 WHERE BuyerName=@p1", newName, oldName);
             tx.Commit(); return true;
         }
-        catch (Exception ex) { TryRollback(tx); _host.ReportDatabaseError(ex.Message); return false; }
+        catch (Exception ex)
+        {
+            if (tx is not null) TryRollback(tx);
+            _host.ReportDatabaseError(ex.Message);
+            return false;
+        }
+        finally
+        {
+            tx?.Dispose();
+        }
     }
 
     public bool SetHumanBusiness(string humanName, bool isBusiness)
@@ -275,7 +320,7 @@ public sealed class MySqlUserShopDB : IDisposable
     {
         EnsureInitialized(); using var c = OpenConnection();
         const string sql = "SELECT " + ShopProjection + " FROM UserShop A WHERE A.HumanName=@p0";
-        return Query(c, null, sql, r => MapShop(r), humanName).FirstOrDefault();
+        return QueryFirst(c, null, sql, r => MapShop(r), humanName);
     }
 
     public IReadOnlyList<UserShopRecord> GetAllShops(int startIndex, string keyword = "",
@@ -299,7 +344,13 @@ public sealed class MySqlUserShopDB : IDisposable
                 sql += searchHumanName ? " AND A.HumanName LIKE @p0" : " AND A.ShopName LIKE @p0";
                 args.Add("%" + keyword + "%");
             }
-            if (_host.OfflineCloseMyShop) sql += " AND A.IsBusiness=1";
+            if (_host.OfflineCloseMyShop)
+                sql += " AND A.IsBusiness=1";
+            else if (string.IsNullOrEmpty(keyword))
+            {
+                // The prepared shop statement requires the complete source flag range 0..1.
+                sql += " AND A.IsBusiness>=0 AND A.IsBusiness<=1";
+            }
             sql += sortType switch
             {
                 0 => " ORDER BY SellItemCount DESC", 1 => " ORDER BY SellItemCount",
@@ -331,8 +382,13 @@ public sealed class MySqlUserShopDB : IDisposable
                 sql += searchHumanName ? " AND HumanName LIKE @p0" : " AND ShopName LIKE @p0";
                 args.Add("%" + keyword + "%");
             }
-            if (_host.OfflineCloseMyShop) sql += " AND IsBusiness=1";
-            return Convert.ToInt32(Scalar(c, null, sql, args.ToArray()) ?? 0);
+            if (_host.OfflineCloseMyShop)
+                sql += " AND IsBusiness=1";
+            else if (string.IsNullOrEmpty(keyword))
+            {
+                sql += " AND IsBusiness>=0 AND IsBusiness<=1";
+            }
+            return IntValue(Scalar(c, null, sql, args.ToArray()));
         }
         catch (Exception ex)
         {
@@ -417,26 +473,26 @@ public sealed class MySqlUserShopDB : IDisposable
             args.Add("%" + keyword + "%");
         }
         if (!string.IsNullOrEmpty(humanName)) { sql += " AND B.HumanName=@p" + args.Count; args.Add(humanName); }
-        if (_host.OfflineCloseMyShop) sql += " AND B.IsBusiness=1";
+        if (_host.OfflineCloseMyShop)
+            sql += " AND B.IsBusiness=1";
+        else if (string.IsNullOrEmpty(keyword))
+        {
+            sql += " AND B.IsBusiness>=0 AND B.IsBusiness<=1";
+        }
         return (sql, args);
     }
 
     private const string ItemProjection = "A.ShopID,A.ItemID,A.MoneyType,A.ItemType,A.IsAllowSell,A.ItemPrice,A.CreateDate," +
         "A.IsGetMoney,A.BuyerName,B.ShopName,B.HumanName";
 
-    private UserShopItemRecord MapItem(DbDataReader r, DbConnection connection, DbTransaction? transaction)
-    {
-        var item = new UserShopItemRecord
+    private static UserShopItemRecord MapItem(DbDataReader r) =>
+        new()
         {
             ShopId = Int(r, 0), ItemId = Int(r, 1), MoneyType = (byte)Int(r, 2),
             ItemType = (byte)Int(r, 3), AllowSell = (byte)Int(r, 4), Price = Int(r, 5),
             CreateDate = Date(r, 6), GetMoney = Bool(r, 7), BuyerName = Text(r, 8),
             ShopName = Text(r, 9), MasterName = Text(r, 10)
         };
-        item.UserItem = _host.LoadItemFromDb(connection, transaction,
-            item.ShopId, _userShopItemType, item.ItemId);
-        return item;
-    }
 
     public IReadOnlyList<UserShopItemRecord> GetSellItems(bool myShop, int startIndex,
         string humanName = "", string keyword = "", int itemType = -1, int moneyType = -1,
@@ -460,7 +516,16 @@ public sealed class MySqlUserShopDB : IDisposable
                 };
             var sql = "SELECT " + ItemProjection + filter.Sql + orderBy +
                 " LIMIT 5 OFFSET " + startIndex.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            QueryInto(c, null, sql, r => MapItem(r, c, null), rows, filter.Args.ToArray());
+            // Delphi buffers the metadata result with mysql_stmt_store_result before
+            // loading payloads. Finish the ADO.NET reader before invoking the host so
+            // hosts using the supplied connection do not nest an active reader.
+            var metadata = Query(c, null, sql, MapItem, filter.Args.ToArray());
+            foreach (var item in metadata)
+            {
+                item.UserItem = _host.LoadItemFromDb(c, null,
+                    item.ShopId, _userShopItemType, item.ItemId);
+                rows.Add(item);
+            }
         }
         catch (Exception ex)
         {
@@ -480,7 +545,7 @@ public sealed class MySqlUserShopDB : IDisposable
             var filter = BuildItemFilter(myShop, humanName, keyword, itemType, moneyType,
                 minPrice, maxPrice, shopItemType, countQuery: true);
             var sql = "SELECT COUNT(A.ShopID)" + filter.Sql;
-            return Convert.ToInt32(Scalar(c, null, sql, filter.Args.ToArray()) ?? 0);
+            return IntValue(Scalar(c, null, sql, filter.Args.ToArray()));
         }
         catch (Exception ex)
         {
@@ -513,7 +578,7 @@ public sealed class MySqlUserShopDB : IDisposable
                 sql += " AND B.HumanName=@p" + args.Count; args.Add(humanName);
             }
             sql += " AND C.MakeIndex=@p" + args.Count; args.Add(makeIndex);
-            var row = Query(c, null, sql, r => new SimpleUserShopItemRecord
+            var row = QueryFirst(c, null, sql, r => new SimpleUserShopItemRecord
             {
                 ShopId = Int(r, 0), ItemId = Int(r, 1), MoneyType = (byte)Int(r, 2),
                 ItemType = (byte)Int(r, 3), AllowSell = (byte)Int(r, 4), Price = Int(r, 5),
@@ -521,7 +586,7 @@ public sealed class MySqlUserShopDB : IDisposable
                 ShopName = Text(r, 9), MasterName = Text(r, 10), MakeIndex = Int(r, 11),
                 ItemIndex = (ushort)Int(r, 12), IsBind = Bool(r, 13), BindOption = (byte)Int(r, 14),
                 Durability = (ushort)Int(r, 15)
-            }, args.ToArray()).FirstOrDefault();
+            }, args.ToArray());
             result = row;
             return row is not null;
         }
@@ -547,7 +612,7 @@ public sealed class MySqlUserShopDB : IDisposable
         EnsureInitialized(); using var c = OpenConnection();
         try
         {
-            var itemId = Convert.ToInt32(Scalar(c, null,
+            var itemId = IntValue(Scalar(c, null,
                 "SELECT IFNULL(MAX(ItemID),0)+1 FROM UserShopItem WHERE ShopID=@p0", shopId) ?? 1);
             using var tx = c.BeginTransaction();
             try
@@ -555,16 +620,17 @@ public sealed class MySqlUserShopDB : IDisposable
                 var customName = _host.GetCustomItemName(item.UserItem);
                 var changedName = !string.IsNullOrEmpty(customName)
                     ? _host.ProcessItemName(customName) : "";
-                var inserted = Execute(c, tx,
+                // TMySqlStatement.Step succeeds when the statement executes, regardless of
+                // its affected-row count. The payload save belongs to the same transaction.
+                _ = Execute(c, tx,
                     "INSERT INTO UserShopItem(ShopID,ItemID,ItemType,CreateDate,IsAllowSell,MoneyType,ItemPrice,IsGetMoney,BuyerName,ItemDBName,ItemName) " +
                     "VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8,@p9,@p10)",
                     shopId, itemId, item.ItemType, item.CreateDate, item.AllowSell, item.MoneyType,
                     item.Price, item.GetMoney, item.BuyerName, itemDatabaseName, changedName);
-                if (inserted > 0)
-                    _host.SaveItemToDb(c, tx, item.UserItem, shopId, _userShopItemType, itemId);
+                _host.SaveItemToDb(c, tx, item.UserItem, shopId, _userShopItemType, itemId);
                 tx.Commit();
-                if (inserted > 0) { item.ShopId = shopId; item.ItemId = itemId; }
-                return inserted > 0;
+                item.ShopId = shopId; item.ItemId = itemId;
+                return true;
             }
             catch { TryRollback(tx); throw; }
         }
@@ -613,27 +679,49 @@ public sealed class MySqlUserShopDB : IDisposable
 
     public bool DeleteItem(int shopId, int itemId)
     {
-        EnsureInitialized(); using var c = OpenConnection(); using var tx = c.BeginTransaction();
+        EnsureInitialized(); using var c = OpenConnection();
+        DbTransaction? tx = null;
         try
         {
+            tx = c.BeginTransaction();
             DeleteItemRows(c, tx, shopId, itemId);
             Execute(c, tx, "DELETE FROM UserShopItem WHERE ShopID=@p0 AND ItemID=@p1", shopId, itemId);
             tx.Commit(); return true;
         }
-        catch (Exception ex) { TryRollback(tx); _host.ReportDatabaseError(ex.Message); return false; }
+        catch (Exception ex)
+        {
+            if (tx is not null) TryRollback(tx);
+            _host.ReportDatabaseError(ex.Message);
+            return false;
+        }
+        finally
+        {
+            tx?.Dispose();
+        }
     }
 
     public bool DeleteShop(int shopId)
     {
-        EnsureInitialized(); using var c = OpenConnection(); using var tx = c.BeginTransaction();
+        EnsureInitialized(); using var c = OpenConnection();
+        DbTransaction? tx = null;
         try
         {
+            tx = c.BeginTransaction();
             DeleteItemRows(c, tx, shopId, null);
             Execute(c, tx, "DELETE FROM UserShopItem WHERE ShopID=@p0", shopId);
             Execute(c, tx, "DELETE FROM UserShop WHERE ShopID=@p0", shopId);
             tx.Commit(); return true;
         }
-        catch (Exception ex) { TryRollback(tx); _host.ReportDatabaseError(ex.Message); return false; }
+        catch (Exception ex)
+        {
+            if (tx is not null) TryRollback(tx);
+            _host.ReportDatabaseError(ex.Message);
+            return false;
+        }
+        finally
+        {
+            tx?.Dispose();
+        }
     }
 
     /// <summary>Implements the source's periodic expiration/transfer of timed listings.</summary>
@@ -652,7 +740,7 @@ public sealed class MySqlUserShopDB : IDisposable
             ShopId = Int(r, 0), ItemId = Int(r, 1), MoneyType = Int(r, 2), ItemType = Int(r, 3),
             Price = Int(r, 5), Master = Text(r, 10), MakeIndex = Int(r, 11), ItemIndex = (ushort)Int(r, 12),
             IsBind = Bool(r, 13), BindOption = (byte)Int(r, 14), Durability = (ushort)Int(r, 15)
-        }, checked(_host.SellItemExpiryMinutes * 60));
+        }, unchecked(_host.SellItemExpiryMinutes * 60));
         foreach (var row in rows)
         {
             if (!_host.IsValidStandardItem(row.ItemIndex)) continue;

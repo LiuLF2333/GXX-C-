@@ -94,7 +94,7 @@ public sealed class TAccessEngine : IDisposable
     private readonly object _criticalSection = new();
     private readonly List<TableEntry> _tables = new();
     private readonly SharedDatabaseState _databaseState;
-    private bool _disposed;
+    private int _disposeState;
 
     public TAccessEngine(string fileName, IAccessDatabaseHost host,
         IDataManageComApartment? comApartment = null)
@@ -105,6 +105,9 @@ public sealed class TAccessEngine : IDisposable
         _comApartment = comApartment ?? new NativeDataManageComApartment();
         _comApartment.Initialize();
 
+        IAccessDatabaseRuntime? pendingConnection = null;
+        IAccessQuery? pendingQuery = null;
+        SharedDatabaseState? pendingState = null;
         try
         {
             // CreateAccessDB's Boolean result was intentionally ignored by the source unit.
@@ -120,17 +123,22 @@ public sealed class TAccessEngine : IDisposable
                 _tables.Add(new TableEntry(table, new TAccessTable(this, table)));
 
             string connectionString = FormatConnectionString(fileName);
-            IAccessDatabaseRuntime connection = _host.CreateRuntime(connectionString);
-            connection.ConnectionString = connectionString;
-            connection.LoginPrompt = false;
-            connection.KeepConnection = true;
-            IAccessQuery query = connection.CreateQuery();
-            query.Prepared = true;
-            _databaseState = new SharedDatabaseState(connection, query);
+            pendingConnection = _host.CreateRuntime(connectionString);
+            pendingConnection.ConnectionString = connectionString;
+            pendingConnection.LoginPrompt = false;
+            pendingConnection.KeepConnection = true;
+            pendingQuery = pendingConnection.CreateQuery();
+            pendingQuery.Prepared = true;
+            SharedDatabaseState state = new(pendingConnection, pendingQuery);
+            pendingState = state;
+            pendingConnection = null;
+            pendingQuery = null;
+            lock (SharedStateGate)
+                SharedStates.Add(state);
 
             try
             {
-                _databaseState.Connection.Connect();
+                state.Connection.Connect();
             }
             catch
             {
@@ -138,15 +146,39 @@ public sealed class TAccessEngine : IDisposable
                 _host.Log("[Exception] TAccessEngine ADOConnection:Connected");
             }
 
-            lock (SharedStateGate)
-                SharedStates.Add(_databaseState);
+            _databaseState = state;
+            pendingState = null;
         }
         catch
         {
-            foreach (TableEntry entry in _tables)
-                entry.Table?.Dispose();
-            _tables.Clear();
-            _comApartment.Uninitialize();
+            try
+            {
+                foreach (TableEntry entry in _tables)
+                    entry.Table?.Dispose();
+                _tables.Clear();
+
+                if (pendingState is not null)
+                {
+                    lock (SharedStateGate)
+                        SharedStates.Remove(pendingState);
+                    pendingState.Dispose();
+                }
+                else
+                {
+                    try
+                    {
+                        pendingQuery?.Dispose();
+                    }
+                    finally
+                    {
+                        pendingConnection?.Dispose();
+                    }
+                }
+            }
+            finally
+            {
+                _comApartment.Uninitialize();
+            }
             throw;
         }
     }
@@ -252,13 +284,13 @@ public sealed class TAccessEngine : IDisposable
     private static string FormatConnectionString(string fileName) =>
         string.Format(CultureInfo.InvariantCulture, JetConnectionFormat, fileName);
 
-    internal void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+    internal void ThrowIfDisposed() =>
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposeState) != 0, this);
 
     public void Dispose()
     {
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposeState, 1) != 0)
             return;
-        _disposed = true;
         try
         {
             foreach (TableEntry entry in _tables)
@@ -278,13 +310,23 @@ public sealed class TAccessEngine : IDisposable
 
     private sealed class SharedDatabaseState(IAccessDatabaseRuntime connection, IAccessQuery query) : IDisposable
     {
+        private int _disposeState;
+
         public IAccessDatabaseRuntime Connection { get; } = connection;
         public IAccessQuery Query { get; } = query;
 
         public void Dispose()
         {
-            Query.Dispose();
-            Connection.Dispose();
+            if (Interlocked.Exchange(ref _disposeState, 1) != 0)
+                return;
+            try
+            {
+                Query.Dispose();
+            }
+            finally
+            {
+                Connection.Dispose();
+            }
         }
     }
 
@@ -298,7 +340,7 @@ public sealed class TAccessEngine : IDisposable
 public sealed class TAccessTable : IDisposable
 {
     private readonly TAccessEngine _engine;
-    private bool _disposed;
+    private int _disposeState;
 
     public TAccessTable(TAccessEngine engine, string tableName)
     {
@@ -321,6 +363,7 @@ public sealed class TAccessTable : IDisposable
     public void Lock() { ThrowIfDisposed(); _engine.Lock(); }
     public void Unlock() => _engine.Unlock();
 
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
-    public void Dispose() => _disposed = true;
+    private void ThrowIfDisposed() =>
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposeState) != 0, this);
+    public void Dispose() => Interlocked.Exchange(ref _disposeState, 1);
 }

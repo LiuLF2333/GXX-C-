@@ -98,6 +98,16 @@ public struct TStdItem
     public TStdItemEffect BodyEffect;
     // The Delphi declaration was changed to Int64 for the 64-bit client build.
     public long Effect;
+
+    /// <summary>Copies the packed record and its managed fixed-array payloads.</summary>
+    public TStdItem Clone()
+    {
+        TStdItem copy = this;
+        if (copy.Name is not null) copy.Name = (byte[])copy.Name.Clone();
+        if (copy.DBName is not null) copy.DBName = (byte[])copy.DBName.Clone();
+        if (copy.Elements is not null) copy.Elements = (ushort[])copy.Elements.Clone();
+        return copy;
+    }
 }
 
 /// <summary>Delphi TCustomProperty, packed record: 17 bytes.</summary>
@@ -110,6 +120,13 @@ public struct TCustomProperty
     public byte Percent;
     public byte HintModule;
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 3, ArraySubType = UnmanagedType.I4)] public int[] Values;
+
+    public TCustomProperty Clone()
+    {
+        TCustomProperty copy = this;
+        if (copy.Values is not null) copy.Values = (int[])copy.Values.Clone();
+        return copy;
+    }
 }
 
 /// <summary>Delphi TUserItemProgress, packed record: 42 bytes.</summary>
@@ -124,6 +141,13 @@ public struct TUserItemProgress
     public ushort Value;
     public ushort Level;
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 32, ArraySubType = UnmanagedType.U1)] public byte[] Name;
+
+    public TUserItemProgress Clone()
+    {
+        TUserItemProgress copy = this;
+        if (copy.Name is not null) copy.Name = (byte[])copy.Name.Clone();
+        return copy;
+    }
 }
 
 /// <summary>Delphi TUserItemProperty, packed record: 470 bytes.</summary>
@@ -133,6 +157,19 @@ public struct TUserItemProperty
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 129, ArraySubType = UnmanagedType.U1)] public byte[] Text;
     public byte TextColor;
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 20, ArraySubType = UnmanagedType.Struct)] public TCustomProperty[] Properties;
+
+    public TUserItemProperty Clone()
+    {
+        TUserItemProperty copy = this;
+        if (copy.Text is not null) copy.Text = (byte[])copy.Text.Clone();
+        if (copy.Properties is not null)
+        {
+            copy.Properties = (TCustomProperty[])copy.Properties.Clone();
+            for (int i = 0; i < copy.Properties.Length; i++)
+                copy.Properties[i] = copy.Properties[i].Clone();
+        }
+        return copy;
+    }
 }
 
 /// <summary>Delphi TItemFormType is a one-byte enum in DBServer.cfg (-$Z1).</summary>
@@ -160,6 +197,15 @@ public struct TUserItemFrom
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 15, ArraySubType = UnmanagedType.U1)] public byte[] MakerName;
     /// <summary>Delphi TDateTime: IEEE-754 double days from 1899-12-30.</summary>
     public double DateTime;
+
+    public TUserItemFrom Clone()
+    {
+        TUserItemFrom copy = this;
+        if (copy.MapName is not null) copy.MapName = (byte[])copy.MapName.Clone();
+        if (copy.MonsterName is not null) copy.MonsterName = (byte[])copy.MonsterName.Clone();
+        if (copy.MakerName is not null) copy.MakerName = (byte[])copy.MakerName.Clone();
+        return copy;
+    }
 }
 
 /// <summary>Delphi TFluteInfo, packed record: four bytes.</summary>
@@ -174,6 +220,10 @@ public struct TFluteInfo
 [StructLayout(LayoutKind.Sequential, Pack = 1, Size = 998)]
 public struct TUserItem
 {
+    public const int AddDataTextCount = 2;
+    public const int AddDataTextLength = 20;
+    public const int AddDataTextSlotSize = AddDataTextLength + 1;
+
     public int MakeIndex;
     public ushort wIndex;
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 61, ArraySubType = UnmanagedType.U1)] public byte[] Name;
@@ -204,6 +254,57 @@ public struct TUserItem
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 10, ArraySubType = UnmanagedType.I4)] public int[] nAddDataInt;
     // Two inline ShortString[20] values; use one flat 42-byte payload to avoid managed jagged arrays.
     [MarshalAs(UnmanagedType.ByValArray, SizeConst = 42, ArraySubType = UnmanagedType.U1)] public byte[] sAddDataText;
+
+    /// <summary>Copies the packed record and every nested managed array.</summary>
+    public TUserItem Clone()
+    {
+        TUserItem copy = this;
+        if (copy.Name is not null) copy.Name = (byte[])copy.Name.Clone();
+        if (copy.btValue is not null) copy.btValue = (int[])copy.btValue.Clone();
+        if (copy.btNewValue is not null) copy.btNewValue = (ushort[])copy.btNewValue.Clone();
+        if (copy.Flutes is not null) copy.Flutes = (TFluteInfo[])copy.Flutes.Clone();
+        if (copy.Progress is not null)
+        {
+            copy.Progress = (TUserItemProgress[])copy.Progress.Clone();
+            for (int i = 0; i < copy.Progress.Length; i++)
+                copy.Progress[i] = copy.Progress[i].Clone();
+        }
+        copy.CustomProperty = copy.CustomProperty.Clone();
+        copy.ItemFrom = copy.ItemFrom.Clone();
+        if (copy.btAddDataByte is not null) copy.btAddDataByte = (byte[])copy.btAddDataByte.Clone();
+        if (copy.nAddDataInt is not null) copy.nAddDataInt = (int[])copy.nAddDataInt.Clone();
+        if (copy.sAddDataText is not null) copy.sAddDataText = (byte[])copy.sAddDataText.Clone();
+        return copy;
+    }
+
+    /// <summary>Reads one of the two inline ShortString[20] slots.</summary>
+    public string GetAddDataText(int index, Encoding encoding)
+    {
+        ArgumentNullException.ThrowIfNull(encoding);
+        ValidateAddDataTextIndex(index);
+        if (sAddDataText is null) return string.Empty;
+        if (sAddDataText.Length != AddDataTextCount * AddDataTextSlotSize)
+            throw new InvalidOperationException("sAddDataText must contain exactly 42 bytes.");
+        return GrobalShortString.Read(
+            sAddDataText.AsSpan(index * AddDataTextSlotSize, AddDataTextSlotSize), encoding);
+    }
+
+    /// <summary>Writes one of the two inline ShortString[20] slots.</summary>
+    public void SetAddDataText(int index, string? value, Encoding encoding)
+    {
+        ArgumentNullException.ThrowIfNull(encoding);
+        ValidateAddDataTextIndex(index);
+        sAddDataText ??= new byte[AddDataTextCount * AddDataTextSlotSize];
+        if (sAddDataText.Length != AddDataTextCount * AddDataTextSlotSize)
+            throw new InvalidOperationException("sAddDataText must contain exactly 42 bytes.");
+        GrobalShortString.Write(
+            value, sAddDataText.AsSpan(index * AddDataTextSlotSize, AddDataTextSlotSize), encoding);
+    }
+
+    private static void ValidateAddDataTextIndex(int index)
+    {
+        if ((uint)index >= AddDataTextCount) throw new ArgumentOutOfRangeException(nameof(index));
+    }
 }
 
 /// <summary>
@@ -212,14 +313,14 @@ public struct TUserItem
 /// </summary>
 public sealed class PTUserItem
 {
-    public PTUserItem(TUserItem value) => Value = value;
+    public PTUserItem(TUserItem value) => Value = value.Clone();
     public TUserItem Value;
 }
 
 /// <summary>Managed reference wrapper corresponding to ^TStdItem.</summary>
 public sealed class PTStdItem
 {
-    public PTStdItem(TStdItem value) => Value = value;
+    public PTStdItem(TStdItem value) => Value = value.Clone();
     public TStdItem Value;
 }
 

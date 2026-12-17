@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../staged/M2Engine/NoticeM.cs" Link="NoticeM.cs" />
+    <Compile Include="Program.cs" />
+    <None Include="../../../../M2Engine/NoticeM.pas" Link="NoticeM.pas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../M2Engine/StringListHelper.pas" Link="StringListHelper.pas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

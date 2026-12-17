@@ -17,7 +17,11 @@ public sealed class NpcCommandRuntime
     private readonly INpcCommandHost _host;
     private readonly List<BatchMoveInfo> _batchMoves = new();
 
-    public NpcCommandRuntime(INpcCommandHost host) => _host = host ?? throw new ArgumentNullException(nameof(host));
+    public NpcCommandRuntime(INpcCommandHost host)
+    {
+        _host = host ?? throw new ArgumentNullException(nameof(host));
+        Array.Fill(StringParameters, string.Empty);
+    }
 
     public string[] StringParameters { get; } = new string[10];
     public int[] NumericParameters { get; } = new int[10];
@@ -52,10 +56,13 @@ public sealed class NpcCommandRuntime
         if (conditions.Items.Count <= conditions.TrueCount)
             conditions.TrueCount = 0;
 
+        List<NpcCommandInfo> items = conditions.Items;
+        int itemCount = items.Count;
         bool result = true;
         int trueCount = 0;
-        foreach (NpcCommandInfo command in conditions.Items)
+        for (int i = 0; i < itemCount; i++)
         {
+            NpcCommandInfo command = items[i];
             NpcCommandContext? context = CreateConditionContext(npc, user, command);
             if (context is null)
             {
@@ -85,8 +92,10 @@ public sealed class NpcCommandRuntime
 
     private bool CheckConditionsOr(object npc, object user, IReadOnlyList<NpcCommandInfo> commands)
     {
-        foreach (NpcCommandInfo command in commands)
+        int commandCount = commands.Count;
+        for (int i = 0; i < commandCount; i++)
         {
+            NpcCommandInfo command = commands[i];
             NpcCommandContext? context = CreateConditionContext(npc, user, command);
             if (context is null)
                 return command.Negate;
@@ -123,7 +132,7 @@ public sealed class NpcCommandRuntime
     {
         ArgumentNullException.ThrowIfNull(actions);
         _batchMoves.Clear();
-        Array.Clear(StringParameters);
+        Array.Fill(StringParameters, string.Empty);
         Array.Clear(NumericParameters);
 
         bool result = true;
@@ -167,13 +176,13 @@ public sealed class NpcCommandRuntime
                     playObject = whileContext.PlayObject;
                     ProcessParameters(command, playObject);
 
-                    // Delphi's WHILE dispatch exposes only boBreakWhile. A
-                    // regular BREAK from the command must not terminate the
-                    // whole action list while the loop is running.
+                    // Delphi passes the single boBreakWhile variable to both the
+                    // header and body handlers. A BREAK there restarts or exits
+                    // the loop without terminating the whole action list.
                     bool ignoredBreak;
                     bool breakWhile;
                     InvokeAction(command, whileContext, ref sendNpcSay, out ignoredBreak, out breakWhile, npc, label,
-                        logHandlerExceptions: false);
+                        logHandlerExceptions: false, requireRegisteredHandler: true);
                     if (breakWhile)
                     {
                         index = whileEnd;
@@ -268,53 +277,65 @@ public sealed class NpcCommandRuntime
     {
         for (int i = 0; i < command.Parameters.Length; i++)
         {
-            NpcCommandParameter parameter = command.Parameters[i];
+            ref NpcCommandParameter parameter = ref command.Parameters[i];
             if (parameter.VariableAttribute <= 0)
                 continue;
 
             bool stopParsing = _host.ResolveRawVariable(playObject, parameter.RawText,
                 ref parameter.Text, ref parameter.Number);
             if (!stopParsing)
-                _host.ResolveVariable(playObject, parameter.Text, ref parameter.Text, ref parameter.Number);
-
-            command.Parameters[i] = parameter;
-            StringParameters[i] = parameter.Text;
-            NumericParameters[i] = parameter.Number;
+            {
+                string expression = parameter.Text;
+                _host.ResolveVariable(playObject, expression, ref parameter.Text, ref parameter.Number);
+            }
         }
     }
 
     private void InvokeAction(NpcCommandInfo command, NpcCommandContext context, ref bool sendNpcSay,
-        out bool breakFlag, out bool breakWhile, object npc, string label, bool logHandlerExceptions = true)
+        out bool breakFlag, out bool breakWhile, object npc, string label,
+        bool logHandlerExceptions = true, bool requireRegisteredHandler = false)
     {
         ActionControl control = new(sendNpcSay, false);
         if (command.CommandCode is > 0 and < MaxNpcCommandCode && _actionCommands[command.CommandCode] is { } handler)
         {
-            if (logHandlerExceptions)
+            try
             {
-                try
+                if (logHandlerExceptions)
                 {
+                    try
+                    {
+                        handler(context, control);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Delphi passes boSendNpcSay by reference, so state set before
+                        // a registered handler throws remains visible to the caller.
+                        sendNpcSay = control.SendNpcSay;
+                        _host.LogScriptException("Action", ex, npc, command, label);
+                        throw;
+                    }
+                }
+                else
                     handler(context, control);
-                }
-                catch (Exception ex)
-                {
-                    _host.LogScriptException("Action", ex, npc, command, label);
-                    throw;
-                }
             }
-            else
+            finally
             {
-                handler(context, control);
+                sendNpcSay = control.SendNpcSay;
             }
-            sendNpcSay = control.SendNpcSay;
             breakFlag = control.Break;
-            breakWhile = control.BreakWhile;
+            breakWhile = control.Break || control.BreakWhile;
+        }
+        else if (requireRegisteredHandler)
+        {
+            throw new InvalidOperationException(
+                $"NPC action command code {command.CommandCode} must be registered before it can run as WHILE.");
         }
         else if (_host.HasPluginManager)
         {
             _host.HookAction(context, control);
             sendNpcSay = control.SendNpcSay;
             breakFlag = control.Break;
-            breakWhile = control.BreakWhile;
+            breakWhile = control.Break || control.BreakWhile;
         }
         else
         {
@@ -341,6 +362,18 @@ public enum NpcConditionListType { And, Or }
 
 public sealed class NpcCommandInfo
 {
+    public NpcCommandInfo()
+    {
+        for (int i = 0; i < Parameters.Length; i++)
+        {
+            Parameters[i] = new NpcCommandParameter
+            {
+                RawText = string.Empty,
+                Text = string.Empty
+            };
+        }
+    }
+
     public int CommandCode { get; init; }
     public bool Negate { get; init; }
     public string CommandLine { get; init; } = string.Empty;
